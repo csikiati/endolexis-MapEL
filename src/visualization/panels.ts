@@ -29,7 +29,7 @@ export interface StatePanelData {
   currentObservation: ReaderInput | null
   currentPassage: Passage | SourcePassage | null
   readerPosition?: { x: number; y: number; z: number }
-  dimensionsUsed?: { x: number; height: number; color: number; heightOffset?: number }
+  dimensionsUsed?: { x: number; height: number; color: number; scale?: number; heightOffset?: number; heightScale?: number }
   notice?: { kind: 'replay' | 'preview'; text: string }
 }
 
@@ -227,7 +227,7 @@ export class PanelController {
           </div>
           ${dimensionsUsed ? `
             <div style="margin-top: 8px; font-size: 0.7rem; color: #a9b7cf;">
-              Vetítés: X = d${dimensionsUsed.x}, Z = d${dimensionsUsed.x + 1}, magasság = ${dimensionsUsed.heightOffset ? `${dimensionsUsed.heightOffset} + ` : ''}d${dimensionsUsed.height}, szín = d${dimensionsUsed.color}
+              Vetítés: X = ${dimensionsUsed.scale ? `${dimensionsUsed.scale} × ` : ''}d${dimensionsUsed.x}, Z = ${dimensionsUsed.scale ? `${dimensionsUsed.scale} × ` : ''}d${dimensionsUsed.x + 1}, magasság = ${dimensionsUsed.heightOffset ? `${dimensionsUsed.heightOffset} + ` : ''}${dimensionsUsed.heightScale ? `${dimensionsUsed.heightScale} × ` : ''}d${dimensionsUsed.height}, szín = d${dimensionsUsed.color}
             </div>
           ` : ''}
         </div>

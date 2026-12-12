@@ -468,7 +468,7 @@ export class EndolexisEngine {
       currentObservation: currentObs,
       currentPassage,
       readerPosition: position,
-      dimensionsUsed: { x: 0, height: 2, color: 3, heightOffset: EndolexisEngine.HEIGHT_OFFSET }
+      dimensionsUsed: { x: 0, height: 2, color: 3, scale: 12, heightOffset: EndolexisEngine.HEIGHT_OFFSET, heightScale: 4.8 }
     })
 
     // Update landscape. All structurally known places are drawn; unvisited
@@ -583,7 +583,7 @@ export class EndolexisEngine {
       currentObservation: null,
       currentPassage: passage,
       readerPosition: position,
-      dimensionsUsed: { x: 0, height: 2, color: 3, heightOffset: EndolexisEngine.HEIGHT_OFFSET },
+      dimensionsUsed: { x: 0, height: 2, color: 3, scale: 12, heightOffset: EndolexisEngine.HEIGHT_OFFSET, heightScale: 4.8 },
       notice: {
         kind: 'preview',
         text: 'Kiválasztott szöveg előnézete – az Olvasó állapota nem változott.'
@@ -607,7 +607,7 @@ export class EndolexisEngine {
       currentObservation: null,
       currentPassage: passage,
       readerPosition: event.replay.position,
-      dimensionsUsed: { x: 0, height: 2, color: 3, heightOffset: EndolexisEngine.HEIGHT_OFFSET },
+      dimensionsUsed: { x: 0, height: 2, color: 3, scale: 12, heightOffset: EndolexisEngine.HEIGHT_OFFSET, heightScale: 4.8 },
       notice: {
         kind: 'replay',
         text: `Visszajátszás: ${new Date(event.timestamp).toLocaleTimeString()} – az akkori szöveg, állapot és koordináta.`

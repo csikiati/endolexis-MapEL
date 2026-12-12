@@ -1,5 +1,5 @@
-!node_modules/*
-!references/*
+node_modules/*
+References/*
 apikey.txt
 *.key
 .env
