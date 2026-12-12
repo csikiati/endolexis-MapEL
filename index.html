@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endolexis - Olvasó-központú szövegvilág</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      min-height: 100vh; 
+      background: #0b1020; 
+      color: #e7edf8; 
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    #app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .header {
+      flex: 0 0 auto;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #10203b, #221942);
+      border-bottom: 1px solid #2c3c5a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 24px;
+    }
+    .header h1 { margin: 0; font-size: clamp(1rem, 2vw, 1.5rem); }
+    .header .status { display: flex; gap: 16px; align-items: center; font-size: 0.85rem; color: #a9b7cf; }
+    .status-badge { 
+      padding: 2px 8px; 
+      border-radius: 12px; 
+      background: #2c3c5a; 
+      font-size: 0.75rem; 
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge.running { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+    .status-badge.stopped { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    .controls { display: flex; gap: 8px; }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #2c3c5a;
+      color: #e7edf8;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    button:hover { background: #3a4f7a; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: #1e40af; }
+    button.primary:hover { background: #1e3a8a; }
+    button.danger { background: #7f1d1d; }
+    button.danger:hover { background: #991b1b; }
+    .main { flex: 1 1 auto; min-height: 0; display: flex; }
+    .sidebar {
+      flex: 0 0 280px;
+      width: 280px;
+      min-height: 0;
+      border-right: 1px solid #2c3c5a;
+      padding: 16px;
+      overflow-y: auto;
+      background: #111a2e;
+    }
+    #visualization-container { flex: 1 1 auto; min-width: 0; min-height: 0; }
+    .sidebar-section { margin-bottom: 24px; }
+    .sidebar h3 { 
+      margin: 0 0 12px; 
+      font-size: 0.85rem; 
+      color: #67e8f9; 
+      text-transform: uppercase; 
+      letter-spacing: 0.1em; 
+    }
+    .doc-list { max-height: 200px; overflow-y: auto; }
+    .doc-item { 
+      padding: 8px 12px; 
+      margin-bottom: 4px; 
+      background: #0b1426; 
+      border-radius: 6px; 
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+    }
+    .doc-item:hover { border-color: #2c3c5a; }
+    .doc-item.active { border-color: #67e8f9; background: rgba(103, 232, 249, 0.1); }
+    .doc-title { font-weight: 500; }
+    .doc-meta { font-size: 0.7rem; color: #a9b7cf; margin-top: 2px; }
+    .log-area { 
+      height: 200px; 
+      overflow-y: auto; 
+      background: #0b1426; 
+      border: 1px solid #2c3c5a; 
+      border-radius: 6px; 
+      padding: 8px; 
+      font-family: monospace; 
+      font-size: 0.7rem; 
+      line-height: 1.5;
+    }
+    .log-entry { margin-bottom: 2px; color: #a9b7cf; white-space: pre-wrap; word-break: break-word; }
+    .log-entry.perception { color: #67e8f9; }
+    .log-entry.action { color: #fbbf24; }
+    .log-entry.outcome { color: #34d399; }
+    .log-entry.error { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>Endolexis - Olvasó-központú szövegvilág</h1>
+      <div class="status">
+        <span class="status-badge stopped" id="session-status">Stopped</span>
+        <span id="step-count">Steps: 0</span>
+        <span id="current-passage">N/A</span>
+      </div>
+      <div class="controls">
+        <button id="btn-load-sample" class="primary">Sample Docs</button>
+        <button id="btn-start" class="primary">Start Session</button>
+        <button id="btn-step" disabled>Step</button>
+        <button id="btn-auto" disabled>Auto Run</button>
+        <button id="btn-stop" disabled class="danger">Stop</button>
+        <button id="btn-report" disabled>Report</button>
+      </div>
+    </header>
+    <div class="main">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h3>Dokumentumok</h3>
+          <div class="doc-list" id="doc-list"></div>
+        </div>
+        <div class="sidebar-section">
+          <h3>Napló</h3>
+          <div class="log-area" id="log-area"></div>
+        </div>
+      </aside>
+      <div id="visualization-container" style="flex: 1;"></div>
+    </div>
+  </div>
+  <script type="module">
+    import { createEngine } from './src/engine.ts'
+
+    // UI Elements
+    const sessionStatus = document.getElementById('session-status')
+    const stepCountEl = document.getElementById('step-count')
+    const currentPassageEl = document.getElementById('current-passage')
+    const docList = document.getElementById('doc-list')
+    const logArea = document.getElementById('log-area')
+    const vizContainer = document.getElementById('visualization-container')
+    const btnLoadSample = document.getElementById('btn-load-sample')
+    const btnStart = document.getElementById('btn-start')
+    const btnStep = document.getElementById('btn-step')
+    const btnAuto = document.getElementById('btn-auto')
+    const btnStop = document.getElementById('btn-stop')
+    const btnReport = document.getElementById('btn-report')
+
+    // Engine
+    const engine = createEngine({
+      seed: 12345,
+      enableVisualization: true,
+      enableSpeech: false,
+      enableObserver: true,
+      visualizationContainer: vizContainer
+    })
+    // Debug handle for the browser console; the Reader never reads it.
+    window.__endolexis = engine
+
+    let autoRunInterval = null
+
+    function log(message, type = '') {
+      const entry = document.createElement('div')
+      entry.className = `log-entry ${type}`
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`
+      logArea.insertBefore(entry, logArea.firstChild)
+      if (logArea.children.length > 100) logArea.removeChild(logArea.lastChild)
+    }
+
+    function updateUI() {
+      const reader = engine.getReader()
+      stepCountEl.textContent = `Steps: ${engine.getStepCount()}`
+      const currentPid = reader.getCurrentPassageId()
+      currentPassageEl.textContent = currentPid ? currentPid.slice(0, 20) : 'N/A'
+      updateDocList()
+    }
+
+    function updateDocList() {
+      const docs = engine.getTextWorld().getAllDocuments()
+      docList.innerHTML = docs.map(doc => `
+        <div class="doc-item" data-id="${doc.documentId}">
+          <div class="doc-title">${doc.title}</div>
+          <div class="doc-meta">${doc.versions.size} version(s), ${engine.getTextWorld().getPassagesByDocument(doc.documentId).length} passages</div>
+        </div>
+      `).join('')
+    }
+
+    function setRunning(running) {
+      sessionStatus.textContent = running ? 'Running' : 'Stopped'
+      sessionStatus.className = `status-badge ${running ? 'running' : 'stopped'}`
+      btnStart.disabled = running
+      btnStep.disabled = !running
+      btnAuto.disabled = !running
+      btnStop.disabled = !running
+      // A finished session can still be reported; only report before any
+      // session exists is unavailable.
+      btnReport.disabled = !engine.getSessionId()
+      btnLoadSample.disabled = running
+    }
+
+    // Load sample documents
+    btnLoadSample.addEventListener('click', () => {
+      const sampleDocs = [
+        {
+          title: 'Bevezetés a kognitív tudományba',
+          content: `Az emberi gondolkodás tanulmányozása évtizedek óta a tudományok központi kérdése. A kognitív tudomány interdiszciplináris mezőként egyesíti a pszichológiát, a mesterséges intelligenciát, a nyelvészetet, a filozófiát és az idegtudományt.
+
+A kognitív tudomány alapvető feltételezése, hogy az elme információfeldolgozó rendszer. A mintázatok felismerése, a szabályok megtanulása és az absztrakciók kialakítása mind ebben a keretben értelmezhetők.
+
+Amodern kutatások három nagy irányt különülten el: a szimbolikus AI, a kapcsolatista modellek és az embodied cognition. Ezek nem zárják ki egymást, hanem kiegészítik egymást.`,
+          metadata: { author: 'Dr. Kovács László', year: 2023, domain: 'cognitive_science' }
+        },
+        {
+          title: 'Neurális hálózatok és mély tanulás',
+          content: `A mesterséges neuronhálózatok biológiai neuronok egyszerűsített modelljei. A perceptrontól a modern transformer architektúrákig tart a fejlődés.
+
+A backpropagation algoritmus lehetővé tette a sokrétegű hálózatok hatékony betanítását. Ez megalapozta a mély tanulás forradalmát.
+
+A transformer architektúra (Vaswani et al., 2017) az attention mechanizmusra épít. Ez lehetővé teszi a párhuzamos feldolgozást és a távolsági függőségek modellezését.
+
+A nagy nyelvi modellek (LLM-ek) milliárdskálájú paraméterekkel rendelkeznek. Ezek a modellek nemcsak szöveget generálnak, de a kontextusukból tanulnak.`,
+          metadata: { author: 'Prof. Nagy Andrea', year: 2024, domain: 'machine_learning' }
+        },
+        {
+          title: 'Embodied cognition és a test szerepe',
+          content: `Az embodied cognition elmélet szerint a gondolkodás nem csupán az agyban történik, hanem a test és a környezet interakciójából emerges.
+
+A fogalmi metaforák (Lakoff & Johnson) mutatják, hogy az absztrakt fogalmaink testbeli élményekre épülnek. Pl. "meleg ember", "nehéz döntés", "magas cél".
+
+A kognitív robotika ezt az elvet alkalmazza: a robotok a fizikai interakció során tanulnak meg fogalmakat. A szenzorimotorikus tapasztalatok alapja a magasabb rendű gondolkodásnak.`,
+          metadata: { author: 'Dr. Szabó Péter', year: 2022, domain: 'embodied_cognition' }
+        }
+      ]
+
+      for (const doc of sampleDocs) {
+        engine.addDocument(doc.title, doc.content, doc.metadata)
+      }
+      log('Sample documents loaded', 'perception')
+      updateDocList()
+    })
+
+    // Start session
+    btnStart.addEventListener('click', () => {
+      if (engine.getTextWorld().getAllDocuments().length === 0) {
+        log('Load documents before starting a session', 'error')
+        return
+      }
+      engine.startSession()
+      setRunning(engine.isSessionActive())
+      log('Session started', 'perception')
+      updateUI()
+    })
+
+    // Single step
+    btnStep.addEventListener('click', async () => {
+      if (btnStep.disabled) return
+      btnStep.disabled = true
+      try {
+        const result = await engine.step()
+        if (result) {
+          log(`Step ${engine.getStepCount()}: ${result.choice.selectedOption.label} -> ${result.handResponse.status}`, 'action')
+          if (result.retrieval.passage) {
+            log(`Retrieved: ${result.retrieval.passage.text.slice(0, 80)}...`, 'outcome')
+          }
+        } else {
+          log('No action available', 'action')
+        }
+      } catch (error) {
+        log(`Step failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
+      } finally {
+        setRunning(engine.isSessionActive())
+        updateUI()
+      }
+    })
+
+    // Auto run
+    btnAuto.addEventListener('click', async () => {
+      btnAuto.textContent = 'Running...'
+      btnAuto.disabled = true
+      btnStep.disabled = true
+      try {
+        await engine.runSteps(20, 1500)
+      } catch (error) {
+        log(`Auto run failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
+      } finally {
+        btnAuto.textContent = 'Auto Run'
+        // The Reader may choose "stop", so do not blindly re-enable the session.
+        setRunning(engine.isSessionActive())
+        updateUI()
+      }
+    })
+
+    // Stop
+    btnStop.addEventListener('click', () => {
+      engine.endSession()
+      setRunning(false)
+      log('Session ended', 'outcome')
+      if (autoRunInterval) clearInterval(autoRunInterval)
+    })
+
+    // Report
+    btnReport.addEventListener('click', async () => {
+      try {
+        const report = await engine.generateSessionReport()
+        if (report) {
+          log('=== SESSION REPORT ===', 'outcome')
+          log(report, 'outcome')
+          console.log(report)
+        } else {
+          log('No session report available', 'error')
+        }
+      } catch (error) {
+        log(`Report failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
+      }
+    })
+
+    // Doc selection
+    docList.addEventListener('click', (e) => {
+      const item = e.target.closest('.doc-item')
+      if (item) {
+        document.querySelectorAll('.doc-item').forEach(i => i.classList.remove('active'))
+        item.classList.add('active')
+        const docId = item.dataset.id
+        log(`Selected document: ${docId}`, 'perception')
+      }
+    })
+
+    // Initial UI
+    updateDocList()
+    log('Endolexis engine initialized. Load sample docs to begin.')
+  </script>
+</body>
+</html>

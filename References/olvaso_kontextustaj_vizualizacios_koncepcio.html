@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Az Olvasó kontextustája – többdimenziós helyzet és mozgás kétdimenziós vizuális megjelenítésének terve."><title>Az Olvasó kontextustája – vizualizációs koncepció</title><style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--ink:#e7edf8;--muted:#a9b7cf;--line:#2c3c5a;--cyan:#67e8f9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3154 0%,var(--bg) 58%);color:var(--ink);font:16px/1.72 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:62px 24px 42px;text-align:center;background:linear-gradient(135deg,#10203b99,#22194266);border-bottom:1px solid var(--line)}header .tag{color:var(--cyan);text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;font-weight:700}header h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.08;max-width:950px;margin:14px auto}header p{max-width:760px;margin:16px auto 0;color:var(--muted);font-size:1.08rem}
+main{width:min(980px,calc(100% - 36px));margin:34px auto 80px;padding:clamp(20px,4vw,48px);background:#10182aee;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px #0003}
+h1,h2,h3{line-height:1.25;color:#f4f7ff}main h1{display:none}h2{font-size:1.55rem;margin:2.2em 0 .7em;padding-bottom:.35em;border-bottom:1px solid var(--line)}h3{font-size:1.12rem;margin:1.5em 0 .5em;color:#d9e8ff}p{margin:.8em 0}strong{color:#fff}a{color:var(--cyan)}ul,ol{padding-left:1.5rem}li{padding:.18rem 0}blockquote{margin:1em 0;padding:10px 18px;border-left:3px solid var(--cyan);background:#15304466}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line)}th{color:var(--cyan);background:#142039}td{color:#d5deed}pre{overflow:auto;background:#080e1a;border:1px solid var(--line);border-radius:12px;padding:18px;color:#cce7f8;line-height:1.5}code{color:#a5f3fc;background:#0b1425;padding:2px 6px;border-radius:5px}.hero{margin:24px 0;border:1px solid #334766;border-radius:15px;overflow:hidden;background:#091426}.hero svg{display:block;width:100%;height:auto}.hero figcaption{font-size:.85rem;color:var(--muted);text-align:center;padding:10px}footer{text-align:center;color:var(--muted);font-size:.84rem;margin:28px 0}
+@media(max-width:640px){main{width:calc(100% - 20px);padding:18px}table{font-size:.9rem}th,td{padding:8px}}@media print{body{background:white;color:#182235}main{background:white;border:0;box-shadow:none}h1,h2,h3,strong{color:#17243b}p,li,td{color:#24334c}.hero{break-inside:avoid}}
+</style></head><body><header><div class="tag">Olvasó-központú rendszer · vizualizációs terv</div><h1>Az Olvasó kontextustája</h1><p>Színes, perspektivikus digitális táj, amely egy többdimenziós kontextustérben mutatja az Olvasó helyzetét, mozgását és szöveges külvilágát.</p></header><main><figure class="hero"><svg viewBox="0 0 1000 390" role="img" aria-label="Színes, perspektivikus kontextustáj fénylő útvonallal"><defs><linearGradient id="terrain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0e7490"/><stop offset=".35" stop-color="#365ca8"/><stop offset=".68" stop-color="#8b4c91"/><stop offset="1" stop-color="#d97736"/></linearGradient><radialGradient id="orb"><stop stop-color="#fff"/><stop offset=".2" stop-color="#a5f3fc"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient><filter id="blur"><feGaussianBlur stdDeviation="10"/></filter></defs><rect width="1000" height="390" fill="#091426"/><path d="M0 170 Q140 80 275 160 T550 135 T1000 100 V390 H0Z" fill="url(#terrain)" opacity=".72"/><path d="M0 215 Q160 105 310 205 T620 165 T1000 145" fill="none" stroke="#a5f3fc" stroke-opacity=".35" stroke-width="2"/><path d="M-20 255 Q160 145 330 248 T660 200 T1020 190" fill="none" stroke="#dbeafe" stroke-opacity=".24" stroke-width="2"/><path d="M-20 295 Q170 190 365 285 T700 240 T1020 230" fill="none" stroke="#a5f3fc" stroke-opacity=".25" stroke-width="2"/><path d="M0 335 Q180 225 395 320 T750 280 T1000 275" fill="none" stroke="#e9d5ff" stroke-opacity=".2" stroke-width="2"/><g fill="#fbbf24"><circle cx="170" cy="145" r="7"/><circle cx="225" cy="177" r="5"/><circle cx="760" cy="154" r="8"/><circle cx="840" cy="125" r="5"/></g><path d="M105 305 Q210 264 335 278 T560 230 T760 213 T895 85" fill="none" stroke="#67e8f9" stroke-opacity=".2" stroke-width="24" stroke-linecap="round" filter="url(#blur)"/><path d="M105 305 Q210 264 335 278 T560 230 T760 213 T895 85" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 9"/><g fill="#e0f2fe"><circle cx="105" cy="305" r="4"/><circle cx="335" cy="278" r="4"/><circle cx="560" cy="230" r="4"/><circle cx="760" cy="213" r="4"/></g><circle cx="895" cy="85" r="58" fill="url(#orb)"/><circle cx="895" cy="85" r="11" fill="#fff" stroke="#67e8f9" stroke-width="4"/><g fill="#dbeafe" font-family="system-ui" font-size="16"><text x="50" y="350">Korábbi pozíciók</text><text x="115" y="118">Szövegcsoport A</text><text x="715" y="112">Szövegcsoport B</text><text x="915" y="67">Olvasó</text></g></svg><figcaption>Sematikus hangulati ábra: domborzat, szöveges objektumok, az Olvasó és az útvonala.</figcaption></figure><h1>Vizualizációs koncepció: az Olvasó kontextustája</h1>
+<h2>Alapötlet</h2>
+<p>A javasolt megoldás nem hagyományos koordinátarendszer, hanem egy <strong>folyamatosan változó, perspektivikus kontextustáj</strong>. Ez egy színes, domborzatszerű, kétdimenziós képernyőn megjelenő világ, amelyben az Olvasó helyzete, útvonala és az őt körülvevő szöveges környezet egyszerre látható.</p>
+<p>Az Olvasó nem egy grafikonon mozog, hanem egy tájon halad keresztül. A táj nem előre megrajzolt földrajz: a szöveges külvilág és az Olvasó aktuális viszonyának vizuális megjelenítése.</p>
+<h2>1. Több dimenzió, több vizuális tulajdonság</h2>
+<p>A rendszer belsőleg többdimenziós koordinátavektort kezel:</p>
+<p>[
+\mathbf{x}(t)=(d_1(t),d_2(t),\ldots,d_n(t))
+]</p>
+<p>A képernyő nem próbál minden dimenziót geometriai tengelyként megjeleníteni. Ehelyett a koordináták különböző vizuális tulajdonságokká alakulnak.</p>
+<table>
+<thead>
+<tr>
+  <th>Belső adat</th>
+  <th>Lehetséges képernyőbeli megjelenés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1. dimenzió</td>
+  <td>Vízszintes pozíció</td>
+</tr>
+<tr>
+  <td>2. dimenzió</td>
+  <td>Mélységi / függőleges pozíció</td>
+</tr>
+<tr>
+  <td>3. dimenzió</td>
+  <td>Domborzatmagasság</td>
+</tr>
+<tr>
+  <td>4. dimenzió</td>
+  <td>Színárnyalat</td>
+</tr>
+<tr>
+  <td>5. dimenzió</td>
+  <td>Színtelítettség</td>
+</tr>
+<tr>
+  <td>6. dimenzió</td>
+  <td>Felületmintázat</td>
+</tr>
+<tr>
+  <td>7. dimenzió</td>
+  <td>Fényerő vagy ragyogás</td>
+</tr>
+<tr>
+  <td>További dimenziók</td>
+  <td>Kiegészítő vizuális rétegek, szűrők</td>
+</tr>
+</tbody>
+</table>
+<p>Ez csak egy lehetséges kiosztás; a dimenziók jelentését egyelőre nem szükséges rögzíteni. A felhasználó kiválaszthatja, hogy éppen mely dimenziókat szeretné látni.</p>
+<p><strong>Tervezési elv:</strong> hat-hét vizuális csatornánál többet nem érdemes egyszerre erősen hangsúlyozni, mert a megjelenítés könnyen áttekinthetetlenné válik.</p>
+<h2>2. A táj felépítése</h2>
+<p>A képernyő központi része egy perspektivikusan ábrázolt terep.</p>
+<ul>
+<li><strong>Domborzat:</strong> egy kiválasztott dimenzió vagy több dimenzió kombinációja határozhatja meg a magasságot.</li>
+<li><strong>Színek:</strong> egy másik dimenzió a színárnyalatot változtathatja. Például kék–türkiz–zöld–sárga–narancs–bíbor átmenet mutathat folytonos változást.</li>
+<li><strong>Mintázatok:</strong> egy további dimenzió a felszín szerkezetét alakíthatja. Alacsony értéknél sima, magasabb értéknél hullámosabb, sűrűbb vagy koncentrikus mintázat jelenhet meg.</li>
+<li><strong>Fény és ragyogás:</strong> egy dimenzió vagy az aktuális aktivitás határozhatja meg a fényerőt. Ez alkalmas lehet az Olvasó helyének kiemelésére.</li>
+</ul>
+<p>A színskála önmagában nem jelent jót vagy rosszat; egy dimenzió értékét kódolja. A használt leképezésnek mindig visszakereshetőnek kell lennie.</p>
+<h2>3. Az Olvasó megjelenítése</h2>
+<p>Az Olvasót egy jól felismerhető, fénylő gömb vagy mag jelképezheti.</p>
+<ul>
+<li>A gömb középpontja az Olvasó aktuális, kétdimenziós vetített pozíciója.</li>
+<li>A gömb mérete például egy kiválasztott intenzitásdimenziót kódolhat.</li>
+<li>A fényudvar az aktuális aktivitást jelezheti.</li>
+<li>A fényudvar elmosódottsága a becslés bizonytalanságát mutathatja.</li>
+</ul>
+<p>A megjelenítés jelezheti, hogy az Olvasó érzékel, feldolgoz, választ vagy megszólal. Ezek a jelzések csak akkor jelenjenek meg, ha a rendszer ténylegesen ismeri az adott eseményt.</p>
+<h2>4. Az útvonal: az Olvasó mozgása</h2>
+<p>Az Olvasó útját nem egyszerű vonalként, hanem <strong>időben változó fénycsóvaként</strong> érdemes kirajzolni.</p>
+<ul>
+<li>Az aktuális pozíció fényes, jól látható gömb.</li>
+<li>A mögötte húzódó útvonal fokozatosan elhalványul.</li>
+<li>A régebbi útvonalszakaszok vékonyabbak és kevésbé fényesek.</li>
+<li>A hosszabb tartózkodás kis fénylő csomópontot hozhat létre.</li>
+<li>A hirtelen irányváltoztatás éles kanyarként látható.</li>
+<li>A mozgás sebessége a fénycsóva hosszával is érzékeltethető.</li>
+</ul>
+<p>Az útvonal színe megőrizheti az adott szakaszban érvényes színárnyalatot. Így a mozgás közbeni belső vagy kontextuális változás is látható marad.</p>
+<h2>5. A szöveges külvilág megjelenítése</h2>
+<p>A táj ne csak absztrakt domborzat legyen: jelenjen meg rajta az Olvasót körülvevő szöveges környezet is.</p>
+<ul>
+<li>Egy szövegrészlet egy kis fénylő pont vagy objektum.</li>
+<li>Egy összetartozó szövegcsoport egy sziget vagy dombvidék.</li>
+<li>Egy visszatérő téma egy jól felismerhető alakzat.</li>
+<li>A már bejárt területek halványan kirajzolódhatnak.</li>
+<li>A fel nem tárt területek ködösebbek vagy kevésbé részletesek lehetnek.</li>
+</ul>
+<p>Egy szövegegység kiválasztásakor megjelenhet maga a szöveg, a forrás, a koordináta és az, hogy az Olvasó milyen útvonalon jutott el hozzá.</p>
+<p>A térkép a helyet és a kapcsolatokat mutatja, de nem helyettesíti a tényleges szöveget.</p>
+<h2>6. A képernyő elrendezése</h2>
+<p>A felület három fő területből állhat:</p>
+<ol>
+<li><strong>Központi kontextustáj:</strong> a képernyő legnagyobb része; itt látszik a domborzat, a szöveges objektumok és az Olvasó.</li>
+<li><strong>Állapot- és részletpanel:</strong> az aktuális koordinátaértékek, az aktív dimenziók, a kiválasztott szövegrészlet és a forrás adatai.</li>
+<li><strong>Idővonal:</strong> az út visszajátszása, időpont kiválasztása és események közötti navigáció.</li>
+</ol>
+<p>A felület sematikus képe:</p>
+<pre><code class="language-text">┌──────────────────────────────────────────────────────────────┐
+│ OLVASÓ – KONTEXTUSTÁJ                              Élő nézet │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│             SZÖVEGES OBJEKTUMOK / SZIGETEK                   │
+│                                                              │
+│       ·            ╭──── domborzati felszín ────╮             │
+│            ·       │                            │             │
+│       ─ ─ ─ ─ ─ ─ ─┘       ◎ Olvasó             │             │
+│    korábbi útvonal          ╲                   │             │
+│                              ╲ fénycsóva        │             │
+│                               ·                 │             │
+│                                                              │
+├──────────────────────────────┬───────────────────────────────┤
+│ Koordináta / állapot         │ Kiválasztott szöveg / forrás  │
+├──────────────────────────────┴───────────────────────────────┤
+│ IDŐVONAL:  kezdet ─────────── események ─────────────── most │
+└──────────────────────────────────────────────────────────────┘
+</code></pre>
+<h2>7. A többdimenziós vetítés kezelése</h2>
+<p>A sokdimenziós tér nem ábrázolható egyértelműen és torzítás nélkül kétdimenziós felületen. Ezért a rendszernek vetítést kell használnia.</p>
+<h3>A. Kiválasztott dimenziók szerinti vetítés</h3>
+<p>A felhasználó kiválasztja, hogy melyik két dimenzió határozza meg a vízszintes és függőleges helyzetet. A többi dimenzió színként, magasságként vagy mintázatként jelenik meg.</p>
+<p>Ez a legérthetőbb és legkönnyebben ellenőrizhető megoldás.</p>
+<h3>B. Összetett vetítés</h3>
+<p>Később olyan algoritmus vezethető be, amely több dimenzió súlyozott kombinációjából állítja elő a képernyőbeli pozíciót:</p>
+<p>[
+\begin{bmatrix}u\v\end{bmatrix}=P\cdot\mathbf{x}
+]</p>
+<p>Itt (P) a vetítési mátrix. Kísérletezni lehet PCA-val vagy nemlineáris módszerekkel is, ha a cél az, hogy a hasonló kontextusok egymáshoz közel kerüljenek.</p>
+<p>A két módszer között fontos különbség van: az első értelmezhető dimenziókat mutat, a második a sokdimenziós tér szerkezetét próbálja megőrizni.</p>
+<p><strong>Stabilitási szabály:</strong> az aktív vetítés ne változzon észrevétlenül mozgás közben. Ha a vetítési rendszer újraszámolódik, a térkép elmozdulhat, és úgy tűnhet, mintha az Olvasó mozgott volna. A vetítés maradjon rögzített egy munkameneten belül, vagy a változás legyen jól látható és visszajátszható.</p>
+<h2>8. Három összekapcsolható nézet</h2>
+<h3>1. Domborzati nézet</h3>
+<p>A teljes kontextustáj látható. Ez alkalmas az Olvasó hosszabb távú útjának, visszatérő területeinek és a szöveges környezetnek a bemutatására.</p>
+<h3>2. Útvonalnézet</h3>
+<p>A domborzat háttérbe húzódik, és az Olvasó útja kerül előtérbe. A mozgás, a megállások, az irányváltások és a visszatérések jól követhetők.</p>
+<h3>3. Dimenziónézet</h3>
+<p>Az egyes dimenziók változása külön-külön vagy egymásra vetítve jelenik meg. Ez segíthet megérteni, hogy az út egy adott szakaszában mi változott.</p>
+<h2>9. Mit jelent mindez az Olvasó szempontjából?</h2>
+<p>A vizualizáció nem csupán technikai diagnosztikai eszköz, hanem az Olvasó működésének külső megjelenítése lehet.</p>
+<p>Példa egy lehetséges útra:</p>
+<ol>
+<li>Az Olvasó érzékel egy szövegrészletet. A térképen megjelenik egy új pont.</li>
+<li>A szövegrészlet hatására megváltozik az Olvasó koordinátavektora. A gömb elmozdul.</li>
+<li>Az Olvasó egy közeli szövegrészlet felé indul. A térképen fénylő útvonal rajzolódik ki.</li>
+<li>Egy újabb szövegegység más irányba változtatja az állapotát. Az útvonal irányt vált.</li>
+<li>Az Olvasó visszatér egy korábbi kontextus közelébe. A térképen láthatóvá válik a visszatérés.</li>
+</ol>
+<p>Ezeket a változásokat nem kell előre meghatározott érzelmi vagy jelentésbeli kategóriákhoz rendelni. A megjelenítés a rendszer által ténylegesen szolgáltatott koordinátákat mutatja. A néző később felismerhet ismétlődő mintázatokat.</p>
+<p>Az útvonal visszajátszható: egy időpontra kattintva megtekinthető az akkori szöveg, állapot és koordináta. Így a vizualizáció összeköti az absztrakt mozgást a konkrét szöveges eseményekkel.</p>
+<h2>10. Megvalósítási terv</h2>
+<p>Az első változatot nem a teljes, dinamikus domborzati rendszerrel érdemes kezdeni. Először egy egyszerű, de látványos prototípus készüljön.</p>
+<ol>
+<li><strong>Alapvető koordinátamegjelenítés:</strong> 2D pozíció, színárnyalat, magasság, fényudvar. Egy gömb mozog a képernyőn, mögötte megjelenik az útvonala.</li>
+<li><strong>Domborzat:</strong> a koordinátákból színes, hullámos terep generálódik. Az Olvasó mozgása ezen a terepen történik.</li>
+<li><strong>Szöveges pontok:</strong> megjelennek a szövegegységek, kattintással előhívható a hozzájuk tartozó tartalom.</li>
+<li><strong>Visszajátszás:</strong> a rendszer rögzíti az időbeli koordinátákat és eseményeket, így az útvonal visszanézhető.</li>
+<li><strong>Interaktív dimenzióválasztás:</strong> a felhasználó kiválaszthatja, mely dimenziók határozzák meg a pozíciót, a magasságot, a színt és a mintázatot.</li>
+</ol>
+<p><strong>Technikai javaslat:</strong> az első prototípushoz WebGL-alapú Three.js használható. Ez alkalmas perspektivikus domborzat, fényhatások, részecskék és mozgó útvonal valós idejű megjelenítésére. A felület köré hagyományos webes kezelőfelület építhető.</p>
+<h2>11. A legfontosabb tervezési döntés</h2>
+<p>A rendszert <strong>nem egy többdimenziós koordinátarendszer kétdimenziós leképezéseként</strong>, hanem egy többdimenziós világ vizuális metaforájaként érdemes kezelni.</p>
+<p>A vizualizáció célja nem feltétlenül az, hogy a néző a képernyőről pontosan vissza tudja számítani az összes koordinátaértéket. Inkább az, hogy intuitívan érzékelje:</p>
+<ul>
+<li>hol tartózkodik az Olvasó;</li>
+<li>merre és hogyan mozog;</li>
+<li>milyen területekre tér vissza;</li>
+<li>mikor változik meg jelentősen a mozgása;</li>
+<li>hogyan alakul a viszonya az őt körülvevő szöveges külvilághoz.</li>
+</ul>
+<p>A végső kép egy <strong>interaktív térkép, egy absztrakt digitális táj és egy élő útvonal-napló</strong> között helyezkedhet el.</p>
+<p>A legfontosabb gondolat: nem egy előre megrajzolt világban mutatja az Olvasót, hanem azt a világot rajzolja ki, amelyet az Olvasó a saját tapasztalatain keresztül bejár.</p>
+<hr />
+<p><em>Megjegyzés: a színek, dimenzió-hozzárendelések és domborzati formák szemléltető jellegűek. A vizualizáció nem bizonyítja önmagában, hogy a belső koordinátatérnek ilyen geometriai szerkezete van.</em></p>
+</main><footer>Az Olvasó kontextustája · vizualizációs koncepció</footer></body></html>

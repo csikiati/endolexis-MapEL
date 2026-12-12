@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endolexis - Olvasó-központú szövegvilág</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      min-height: 100vh; 
+      background: #0b1020; 
+      color: #e7edf8; 
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    #app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .header {
+      flex: 0 0 auto;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #10203b, #221942);
+      border-bottom: 1px solid #2c3c5a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 24px;
+    }
+    .header h1 { margin: 0; font-size: clamp(1rem, 2vw, 1.5rem); }
+    .header .status { display: flex; gap: 16px; align-items: center; font-size: 0.85rem; color: #a9b7cf; }
+    .status-badge { 
+      padding: 2px 8px; 
+      border-radius: 12px; 
+      background: #2c3c5a; 
+      font-size: 0.75rem; 
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge.running { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+    .status-badge.stopped { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    .controls { display: flex; gap: 8px; }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #2c3c5a;
+      color: #e7edf8;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    button:hover { background: #3a4f7a; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: #1e40af; }
+    button.primary:hover { background: #1e3a8a; }
+    button.danger { background: #7f1d1d; }
+    button.danger:hover { background: #991b1b; }
+    .main { flex: 1 1 auto; min-height: 0; display: flex; }
+    .sidebar {
+      flex: 0 0 280px;
+      width: 280px;
+      min-height: 0;
+      border-right: 1px solid #2c3c5a;
+      padding: 16px;
+      overflow-y: auto;
+      background: #111a2e;
+    }
+    #visualization-container { flex: 1 1 auto; min-width: 0; min-height: 0; }
+    .sidebar-section { margin-bottom: 24px; }
+    .sidebar h3 { 
+      margin: 0 0 12px; 
+      font-size: 0.85rem; 
+      color: #67e8f9; 
+      text-transform: uppercase; 
+      letter-spacing: 0.1em; 
+    }
+    .doc-list { max-height: 200px; overflow-y: auto; }
+    .doc-item { 
+      padding: 8px 12px; 
+      margin-bottom: 4px; 
+      background: #0b1426; 
+      border-radius: 6px; 
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+    }
+    .doc-item:hover { border-color: #2c3c5a; }
+    .doc-item.active { border-color: #67e8f9; background: rgba(103, 232, 249, 0.1); }
+    .doc-title { font-weight: 500; }
+    .doc-meta { font-size: 0.7rem; color: #a9b7cf; margin-top: 2px; }
+    .log-area { 
+      height: 200px; 
+      overflow-y: auto; 
+      background: #0b1426; 
+      border: 1px solid #2c3c5a; 
+      border-radius: 6px; 
+      padding: 8px; 
+      font-family: monospace; 
+      font-size: 0.7rem; 
+      line-height: 1.5;
+    }
+    .log-entry { margin-bottom: 2px; color: #a9b7cf; white-space: pre-wrap; word-break: break-word; }
+    .log-entry.perception { color: #67e8f9; }
+    .log-entry.action { color: #fbbf24; }
+    .log-entry.outcome { color: #34d399; }
+    .log-entry.error { color: #ef4444; }
+  </style>
+  <script type="module" crossorigin src="/assets/index--nbjB07N.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>Endolexis - Olvasó-központú szövegvilág</h1>
+      <div class="status">
+        <span class="status-badge stopped" id="session-status">Stopped</span>
+        <span id="step-count">Steps: 0</span>
+        <span id="current-passage">N/A</span>
+      </div>
+      <div class="controls">
+        <button id="btn-load-sample" class="primary">Sample Docs</button>
+        <button id="btn-start" class="primary">Start Session</button>
+        <button id="btn-step" disabled>Step</button>
+        <button id="btn-auto" disabled>Auto Run</button>
+        <button id="btn-stop" disabled class="danger">Stop</button>
+        <button id="btn-report" disabled>Report</button>
+      </div>
+    </header>
+    <div class="main">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h3>Dokumentumok</h3>
+          <div class="doc-list" id="doc-list"></div>
+        </div>
+        <div class="sidebar-section">
+          <h3>Napló</h3>
+          <div class="log-area" id="log-area"></div>
+        </div>
+      </aside>
+      <div id="visualization-container" style="flex: 1;"></div>
+    </div>
+  </div>
+</body>
+</html>
