@@ -6,6 +6,7 @@
 import { Passage, Relation } from '../textworld'
 import { ReaderInput } from './collector'
 import { SensorProfile } from './profiles'
+import { VisualizationProjection } from '../visualization/projection'
 import { v4 as uuidv4 } from 'uuid'
 
 // ============================================================================
@@ -46,6 +47,7 @@ export interface WorldMap {
   isGeometric: boolean // Whether positions are geometric coordinates
   lastUpdated: number
   version: number
+  projection: VisualizationProjection | null // Per-session projection for landscape
 }
 
 export interface NavigationContext {
@@ -73,8 +75,13 @@ export class WorldMapBuilder {
       dimensionCount: initialDimensions,
       isGeometric: false,
       lastUpdated: Date.now(),
-      version: 0
+      version: 0,
+      projection: null
     }
+  }
+
+  setProjection(projection: VisualizationProjection): void {
+    this.map.projection = projection
   }
 
   getMap(): WorldMap {

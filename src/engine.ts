@@ -25,6 +25,7 @@ import { MetricsComputer, createMetricsComputer } from './observer/metrics'
 import { LeakageDetector, createLeakageDetector } from './observer/leakage'
 import { ReportGenerator, createReportGenerator } from './observer/reports'
 import { PanelController, createPanelController, StatePanelData, TimelineEvent } from './visualization/panels'
+import { selectProjection, normalizeDimension, unitDimension, VisualizationProjection } from './visualization/projection'
 import { v4 as uuidv4 } from 'uuid'
 
 // ============================================================================
@@ -64,6 +65,7 @@ export class EndolexisEngine {
   private profileStore: ProfileStore
   private worldMap: WorldMapBuilder
   private reader: ReaderCore
+  private projection: VisualizationProjection | null = null  // per-session dimension ranking
   
   // Hand modules
   private handExecutor: HandExecutor
@@ -111,7 +113,7 @@ export class EndolexisEngine {
     createDefaultChannels(this.channelRegistry)
     this.collector = new AnonymousCollector(this.config.seed)
     this.profileStore = new ProfileStore()
-    this.worldMap = new WorldMapBuilder(10, 0.01)
+    this.worldMap = new WorldMapBuilder(96, 0.01)
     this.reader = new ReaderCore({ ...this.config.reader, seed: this.config.seed })
 
     // Inject dependencies into reader
@@ -121,6 +123,35 @@ export class EndolexisEngine {
     this.reader.setCollector(this.collector)
     this.reader.setProfileStore(this.profileStore)
     this.reader.setWorldMap(this.worldMap)
+
+    // --- Per-session dimension projection ---
+    // Gather observation vectors from enabled channels so we can rank
+    // the six most informative dimensions for the landscape.
+    const sampleVectors: number[][] = []
+    const enabledChannels = this.channelRegistry.getEnabledChannels()
+    for (const ch of enabledChannels) {
+      const sample = this.channelRegistry.extractVector(
+        { structure: { depth: 0, orderIndex: 0, totalSiblings: 0, hasParent: false, hasChildren: false, childCount: 0, positionInDocument: 0, isSectionStart: false, isSectionEnd: false, sectionLevel: 0 }, surface: { charLength: 10, tokenCount: 50, wordCount: 30, sentenceCount: 5, avgSentenceLength: 5, avgWordLength: 4, tokenRhythmEntropy: 0.1, punctuationDensity: 0.05, hasQuestionMark: 0, hasExclamationMark: 0, hasEllipsis: 0, hasQuotes: 0, wordRepetitionRate: 0.01, charRepetitionRate: 0.005, uppercaseRatio: 0.1, titleCaseWords: 2, allCapsWords: 0 }, lexical: { uniqueWordCount: 100, typeTokenRatio: 0.5, hapaxLegomenaRatio: 0.1, charBigramEntropy: 0.1, charTrigramEntropy: 0.08, wordBigramEntropy: 0.1, brunetsIndex: 50, honoresStatistic: 10, nounLikeCount: 30, verbLikeCount: 25, adjectiveLikeCount: 20, functionWordRatio: 0.3, technicalTermDensity: 0.05, numberDensity: 0.01, dateLikePatterns: 2, urlLikePatterns: 0, localCooccurrenceEntropy: 0.05 }, temporal: { documentAge: 0, versionNumber: 0, sequenceIndex: 0, relativePosition: 0, changeMagnitude: 0, precedesEventCount: 0, followsEventCount: 0, isEventBoundary: 0, temporalExpressionCount: 0, hasExplicitDate: 0, hasRelativeTime: 0, hasDuration: 0, tenseDistribution: { past: 0, present: 0, future: 0, visitCount: 0, timeSinceLastVisit: 0 }, visitCount: 0, timeSinceLastVisit: 0 }, relations: { explicitRelationCount: 0, outgoingRelations: [], incomingRelations: [], hasExplicitReference: 0, referenceCount: 0, entityMentionCount: 0, uniqueEntities: [], localClusteringCoefficient: 0, avgConfidence: 0, minConfidence: 0, maxConfidence: 0 }, provenance: { isOriginal: 0, editingMarkers: 0, revisionNumber: 0, speakerConfidence: 0, hasPeerReview: 0, citationCount: 0, sourceReputation: 0 } }, ch.sensorFamilies)
+      sampleVectors.push(sample)
+    }
+    const sampleSpans = enabledChannels.map(c => ({ channelId: c.channelId, start: 0, end: 0 }))
+    const projection = selectProjection(sampleVectors, sampleSpans)
+    this.projection = projection
+
+    // Freeze normalization so every perception uses the same calibration.
+    this.channelRegistry.freezeNormalization()
+
+    // Cache the per-session projection in the world map builder.
+    this.worldMap.setProjection(projection)
+
+    // Seed the surface from the first passage's combined vector.
+    const firstPassages = this.textWorld.getAllPassages().filter(p => p.level === 'paragraph')
+    if (firstPassages.length > 0) {
+      const firstObs = this.perceive(firstPassages[0].passageId)
+      if (firstObs) {
+        this.ensureSurfaceSamples(firstObs.combinedVector)
+      }
+    }
 
     // Hand modules
     this.handExecutor = new HandExecutor(this.textWorld)
@@ -171,6 +202,31 @@ export class EndolexisEngine {
   loadDocuments(docs: Array<{ title: string; content: string; metadata?: Record<string, unknown> }>): void {
     for (const doc of docs) {
       this.addDocument(doc.title, doc.content, doc.metadata || {})
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Surface samples
+  // ---------------------------------------------------------------------------
+
+  private surfaceSamples: SurfaceSample[] = []
+  private surfaceSignature = ''
+
+  private ensureSurfaceSamples(combinedVector: number[]): void {
+    // Project the 96-dim combined vector into the six landscape dimensions.
+    const x = normalizeDimension(this.projection, this.projection.x, combinedVector[this.projection.x])
+    const z = normalizeDimension(this.projection, this.projection.z, combinedVector[this.projection.z])
+    const height = normalizeDimension(this.projection, this.projection.height, combinedVector[this.projection.height])
+    const value = normalizeDimension(this.projection, this.projection.value, combinedVector[this.projection.value])
+    const hue = unitDimension(this.projection, this.projection.hue, combinedVector[this.projection.hue])
+    const saturation = unitDimension(this.projection, this.projection.saturation, combinedVector[this.projection.saturation])
+
+    this.surfaceSamples = [
+      { x, z, height, value, hue, saturation }
+    ]
+    // Rebuild the terrain surface so the orb and objects appear on it.
+    if (this.panelController?.landscapeViz) {
+      this.panelController.landscapeViz.setSurfaceSamples(this.surfaceSamples)
     }
   }
 
@@ -436,14 +492,47 @@ export class EndolexisEngine {
   // Auto-run
   // ---------------------------------------------------------------------------
 
-  async runSteps(count: number, delayMs: number = 1000): Promise<void> {
-    for (let i = 0; i < count && this.isRunning; i++) {
-      await this.step()
+  /**
+   * Run the reader until the user stops the session.
+   * Auto-roams freely; the Reader's own `stop` action is suppressed so only
+   * the user's Stop Session ends it. The delayMs parameter is ignored – the
+   * loop runs as fast as the Reader can choose actions.
+   */
+  async runUntilStopped(delayMs: number = 0): Promise<void> {
+    while (this.isRunning) {
+      // Suppress the Reader's own stop action during auto-roam so only the
+      // user's Stop Session ends the loop.
+      const originalChooseAction = this.reader.chooseAction.bind(this.reader)
+      this.reader.chooseAction = (): any => {
+        // Force 'continue' so the auto-roam never stops on Reader's stop
+        return { selectedActionId: 'act_continue_000000', selectedOption: {
+          actionId: 'act_continue_000000',
+          type: 'continue',
+          targetPassageId: null,
+          label: 'Continue to next passage',
+          features: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          metadata: { relationType: 'structural-next', confidence: 1.0, distance: 1, isVisited: false }
+        } }
+      }
+
+      try {
+        await this.step()
+      } finally {
+        // Restore the original chooseAction
+        this.reader.chooseAction = originalChooseAction
+      }
+
       if (delayMs > 0) {
         await new Promise(r => setTimeout(r, delayMs))
       }
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Session Management
+  // ---------------------------------------------------------------------------
+
+  startSession(): string {
 
   // ---------------------------------------------------------------------------
   // Visualization Updates
@@ -463,12 +552,43 @@ export class EndolexisEngine {
       ? this.projectPosition(currentNode.position)
       : { x: 0, y: 0, z: 0 }
 
+    // Build the per-session projection if not yet done.
+    if (!this.projection) {
+      const sampleVectors: number[][] = []
+      const enabledChannels = this.channelRegistry.getEnabledChannels()
+      for (const ch of enabledChannels) {
+        const sample = this.channelRegistry.extractVector(
+          { structure: { depth: 0, orderIndex: 0, totalSiblings: 0, hasParent: false, hasChildren: false, childCount: 0, positionInDocument: 0, isSectionStart: false, isSectionEnd: false, sectionLevel: 0 }, surface: { charLength: 10, tokenCount: 50, wordCount: 30, sentenceCount: 5, avgSentenceLength: 5, avgWordLength: 4, tokenRhythmEntropy: 0.1, punctuationDensity: 0.05, hasQuestionMark: 0, hasExclamationMark: 0, hasEllipsis: 0, hasQuotes: 0, wordRepetitionRate: 0.01, charRepetitionRate: 0.005, uppercaseRatio: 0.1, titleCaseWords: 2, allCapsWords: 0 }, lexical: { uniqueWordCount: 100, typeTokenRatio: 0.5, hapaxLegomenaRatio: 0.1, charBigramEntropy: 0.1, charTrigramEntropy: 0.08, wordBigramEntropy: 0.1, brunetsIndex: 50, honoresStatistic: 10, nounLikeCount: 30, verbLikeCount: 25, adjectiveLikeCount: 20, functionWordRatio: 0.3, technicalTermDensity: 0.05, numberDensity: 0.01, dateLikePatterns: 2, urlLikePatterns: 0, localCooccurrenceEntropy: 0.05 }, temporal: { documentAge: 0, versionNumber: 0, sequenceIndex: 0, relativePosition: 0, changeMagnitude: 0, precedesEventCount: 0, followsEventCount: 0, isEventBoundary: 0, temporalExpressionCount: 0, hasExplicitDate: 0, hasRelativeTime: 0, hasDuration: 0, tenseDistribution: { past: 0, present: 0, future: 0, visitCount: 0, timeSinceLastVisit: 0 }, visitCount: 0, timeSinceLastVisit: 0 }, relations: { explicitRelationCount: 0, outgoingRelations: [], incomingRelations: [], hasExplicitReference: 0, referenceCount: 0, entityMentionCount: 0, uniqueEntities: [], localClusteringCoefficient: 0, avgConfidence: 0, minConfidence: 0, maxConfidence: 0 }, provenance: { isOriginal: 0, editingMarkers: 0, revisionNumber: 0, speakerConfidence: 0, hasPeerReview: 0, citationCount: 0, sourceReputation: 0 } }, ch.sensorFamilies)
+        sampleVectors.push(sample)
+      }
+      const sampleSpans = enabledChannels.map(c => ({ channelId: c.channelId, start: 0, end: 0 }))
+      const projection = selectProjection(sampleVectors, sampleSpans)
+      this.projection = projection
+      this.channelRegistry.freezeNormalization()
+      this.worldMap.setProjection(projection)
+    }
+
+    // Pass projection legend to the state panel.
+    const projectionLegend = this.projection
+      ? {
+          x: this.projection.labels.x,
+          z: this.projection.labels.z,
+          height: this.projection.labels.height,
+          value: this.projection.labels.value,
+          hue: this.projection.labels.hue,
+          saturation: this.projection.labels.saturation,
+          scale: this.projection.scale,
+          heightScale: this.projection.heightScale
+        }
+      : undefined
+
     this.panelController.updateStatePanel({
       snapshot,
       currentObservation: currentObs,
       currentPassage,
       readerPosition: position,
-      dimensionsUsed: { x: 0, height: 2, color: 3, scale: 12, heightOffset: EndolexisEngine.HEIGHT_OFFSET, heightScale: 4.8 }
+      projection: projectionLegend,
+      dimensionsUsed: undefined
     })
 
     // Update landscape. All structurally known places are drawn; unvisited
@@ -492,24 +612,26 @@ export class EndolexisEngine {
   }
 
   /**
-   * Project the learned multi-dimensional map position onto the landscape:
-   * d1 -> X, d2 -> Z, d3 -> height, d4 -> colour (colour is chosen in the
-   * renderer from the trail/height for now). The projection is fixed for the
-   * whole session, as required by the stability rule of the concept.
+   * Project a multi-dimensional observation vector onto the per-session
+   * visualization projection (X, Z, height, value, hue, saturation).
+   * All remaining dimensions are flattened out.
    */
-  /**
-   * Height is lifted above the terrain: the raw d2 value would otherwise put
-   * the orb and text objects inside the hill mesh. The offset is a fixed part
-   * of this session's projection, same as the axis choice.
-   */
-  private static readonly HEIGHT_OFFSET = 22
+  projectPosition(p: number[]): { x: number; y: number; z: number } {
+    if (!this.projection) return { x: 0, y: 0, z: 0 }
 
-  private projectPosition(p: number[]): { x: number; y: number; z: number } {
-    const scale = 12
+    const normalize = (index: number, raw: number) => {
+      const range = this.projection.ranges[index] ?? DEFAULT_RANGE
+      const unit = (raw - range.center) / range.halfRange
+      return Math.max(-1, Math.min(1, unit))
+    }
+
+    const scale = this.projection.scale ?? 14
+    const heightScale = this.projection.heightScale ?? 12
+
     return {
-      x: (p[0] || 0) * scale,
-      y: (p[2] || 0) * scale * 0.4 + EndolexisEngine.HEIGHT_OFFSET,
-      z: (p[1] || 0) * scale
+      x: normalize(this.projection.x, p[this.projection.x] || 0) * scale,
+      y: normalize(this.projection.height, p[this.projection.height] || 0) * heightScale + 2,
+      z: normalize(this.projection.z, p[this.projection.z] || 0) * scale
     }
   }
 

@@ -288,12 +288,13 @@ A kognitív robotika ezt az elvet alkalmazza: a robotok a fizikai interakció so
       btnAuto.disabled = true
       btnStep.disabled = true
       try {
-        await engine.runSteps(20, 1500)
+        await engine.runUntilStopped()
       } catch (error) {
         log(`Auto run failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
       } finally {
         btnAuto.textContent = 'Auto Run'
-        // The Reader may choose "stop", so do not blindly re-enable the session.
+        // The Reader's stop is suppressed during auto-roam; only the user's
+        // Stop Session ends it. Update UI to reflect current session state.
         setRunning(engine.isSessionActive())
         updateUI()
       }

@@ -5,7 +5,6 @@
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { ReaderInput } from '../context/collector'
 
 // ============================================================================
 // Types
@@ -55,6 +54,21 @@ export interface TextObject {
   metadata: Record<string, unknown>
 }
 
+/**
+ * One observed place projected into the landscape. Height is the third selected
+ * dimension; value/hue/saturation are the next three. All colour channels are
+ * already in [0, 1]. The surface is interpolated from these samples only, so it
+ * carries sensor structure instead of procedural noise.
+ */
+export interface SurfaceSample {
+  x: number
+  z: number
+  height: number
+  value: number
+  hue: number
+  saturation: number
+}
+
 // ============================================================================
 // Main Visualization Class
 // ============================================================================
@@ -81,6 +95,11 @@ export class ContextLandscapeVisualization {
   // Text objects
   private textObjectGroup: THREE.Group
   private textObjects: Map<string, TextObject> = new Map()
+
+  // Data-driven surface. Samples are the projected observations; the mesh and
+  // every object height are interpolated from them, never from noise.
+  private surfaceSamples: SurfaceSample[] = []
+  private surfaceSignature = ''
   
   // Animation
   private animationId: number | null = null
@@ -102,9 +121,9 @@ export class ContextLandscapeVisualization {
     this.config = {
       width: config.width || config.container.clientWidth || 800,
       height: config.height || config.container.clientHeight || 600,
-      terrainSize: 100,
+      terrainSize: 48,
       terrainResolution: 128,
-      terrainHeightScale: 10,
+      terrainHeightScale: 12,
       orbSize: 1.5,
       orbGlowIntensity: 2.0,
       trailMaxLength: 200,
@@ -210,31 +229,22 @@ export class ContextLandscapeVisualization {
   private orbPointLight!: THREE.PointLight
 
   private buildTerrain(): void {
-    const { terrainSize, terrainResolution, terrainHeightScale } = this.config
-    
+    const { terrainSize, terrainResolution } = this.config
+
     this.terrainGeometry = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainResolution - 1, terrainResolution - 1)
     this.terrainGeometry.rotateX(-Math.PI / 2)
 
-    // Initialize terrain data with noise
+    // The mesh starts flat and neutral; setSurfaceSamples() lifts it once the
+    // session projection is known.
     const positions = this.terrainGeometry.attributes.position
     for (let i = 0; i < positions.count; i++) {
-      const x = positions.getX(i)
-      const z = positions.getZ(i)
-      // Multi-octave noise
-      let height = 0
-      height += this.noise2D(x * 0.05, z * 0.05) * 1.0
-      height += this.noise2D(x * 0.1, z * 0.1) * 0.5
-      height += this.noise2D(x * 0.2, z * 0.2) * 0.25
-      positions.setY(i, height * terrainHeightScale)
-      this.state.terrainData[i] = height * terrainHeightScale
+      positions.setY(i, 0)
+      this.state.terrainData[i] = 0
     }
-
     this.terrainGeometry.computeVertexNormals()
 
-    // Terrain material with height-based coloring
     const terrainMaterial = new THREE.MeshStandardMaterial({
-      // White base lets the height palette (vertex colours) show through;
-      // a dark base colour multiplied every vertex colour down to near-black.
+      // White base lets the data palette (vertex colours) show through.
       color: 0xffffff,
       roughness: 0.85,
       metalness: 0.05,
@@ -243,15 +253,12 @@ export class ContextLandscapeVisualization {
       opacity: 0.95
     })
 
-    // Add vertex colors based on height
     const colors = new Float32Array(positions.count * 3)
+    const base = new THREE.Color(0x24324a)
     for (let i = 0; i < positions.count; i++) {
-      const y = positions.getY(i)
-      const normalized = Math.max(0, Math.min(1, (y + terrainHeightScale) / (terrainHeightScale * 2)))
-      const color = this.getHeightColor(normalized)
-      colors[i * 3] = color.r
-      colors[i * 3 + 1] = color.g
-      colors[i * 3 + 2] = color.b
+      colors[i * 3] = base.r
+      colors[i * 3 + 1] = base.g
+      colors[i * 3 + 2] = base.b
     }
     this.terrainGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
 
@@ -328,20 +335,25 @@ export class ContextLandscapeVisualization {
   // ---------------------------------------------------------------------------
 
   updateReaderPosition(position: THREE.Vector3, velocity?: THREE.Vector3): void {
-    this.state.readerPosition.copy(position)
+    // The Reader's vertical coordinate is the surface under it, plus the orb
+    // radius. This keeps the orb visually on the terrain at every step.
+    const ground = this.heightAt(position.x, position.z)
+    const grounded = new THREE.Vector3(position.x, ground + this.config.orbSize, position.z)
+
+    this.state.readerPosition.copy(grounded)
     if (velocity) this.state.readerVelocity.copy(velocity)
-    
+
     // Update orb
     if (this.orbMesh) {
-      this.orbMesh.position.lerp(position, 0.1)
+      this.orbMesh.position.lerp(grounded, 0.1)
       this.orbPointLight.position.copy(this.orbMesh.position)
     }
 
     // Add to trail only when the Reader actually moved; repeated UI updates at
     // the same position must not stack duplicate points.
     const last = this.state.trailPoints[this.state.trailPoints.length - 1]
-    if (!last || last.distanceToSquared(position) > 0.0001) {
-      this.addTrailPoint(position.clone())
+    if (!last || last.distanceToSquared(grounded) > 0.0001) {
+      this.addTrailPoint(grounded.clone())
     }
   }
 
@@ -397,26 +409,33 @@ export class ContextLandscapeVisualization {
   addTextObject(passageId: string, position: THREE.Vector3, metadata: Record<string, unknown> = {}): void {
     if (this.textObjects.has(passageId)) return
 
-    const { textObjectSize, textObjectGlowIntensity } = this.config
+    const { textObjectSize } = this.config
+    const sample = this.interpolateSurface(position.x, position.z)
+    const color = new THREE.Color().setHSL(
+      sample.weight > 1e-4 ? sample.hue : 0.13,
+      Math.max(0.25, sample.saturation),
+      Math.max(0.28, sample.value * 0.6 + 0.25)
+    )
+    const y = this.heightAt(position.x, position.z) + 0.9
 
     // Main object (octahedron for text)
     const geometry = new THREE.OctahedronGeometry(textObjectSize, 0)
     const material = new THREE.MeshStandardMaterial({
-      color: 0xffcc00,
-      emissive: 0xffcc00,
+      color,
+      emissive: color,
       emissiveIntensity: 0.5,
       metalness: 0.5,
       roughness: 0.3
     })
     const mesh = new THREE.Mesh(geometry, material)
-    mesh.position.copy(position)
+    mesh.position.set(position.x, y, position.z)
     mesh.castShadow = true
     mesh.userData = { passageId }
 
     // Glow
     const glowGeometry = new THREE.SphereGeometry(textObjectSize * 2, 16, 16)
     const glowMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffcc00,
+      color,
       transparent: true,
       opacity: 0.2,
       depthWrite: false,
@@ -428,7 +447,7 @@ export class ContextLandscapeVisualization {
     const textObject: TextObject = {
       id: `txt_${Date.now()}`,
       passageId,
-      position,
+      position: new THREE.Vector3(position.x, y, position.z),
       mesh,
       glowMesh,
       isVisited: false,
@@ -449,8 +468,7 @@ export class ContextLandscapeVisualization {
       const meshMat = obj.mesh.material as THREE.MeshStandardMaterial
       const glowMat = obj.glowMesh.material as THREE.MeshBasicMaterial
       meshMat.emissiveIntensity = updates.visited ? 0.3 : 0.5
-      meshMat.color.setHex(updates.visited ? 0x88aa00 : 0xffcc00)
-      glowMat.color.setHex(updates.visited ? 0x88aa00 : 0xffcc00)
+      glowMat.opacity = updates.visited ? 0.12 : 0.2
     }
 
     if (updates.current !== undefined) {
@@ -460,8 +478,23 @@ export class ContextLandscapeVisualization {
     }
 
     if (updates.position) {
-      obj.position.copy(updates.position)
-      obj.mesh.position.copy(updates.position)
+      const y = this.heightAt(updates.position.x, updates.position.z) + 0.9
+      obj.position.set(updates.position.x, y, updates.position.z)
+      obj.mesh.position.set(updates.position.x, y, updates.position.z)
+
+      // Keep the object's colour tied to the surface value/hue/saturation at
+      // its place.
+      const sample = this.interpolateSurface(updates.position.x, updates.position.z)
+      if (sample.weight > 1e-4) {
+        const color = new THREE.Color().setHSL(
+          sample.hue,
+          Math.max(0.25, sample.saturation),
+          Math.max(0.28, sample.value * 0.6 + 0.25)
+        )
+        ;(obj.mesh.material as THREE.MeshStandardMaterial).color.copy(color)
+        ;(obj.mesh.material as THREE.MeshStandardMaterial).emissive.copy(color)
+        ;(obj.glowMesh.material as THREE.MeshBasicMaterial).color.copy(color)
+      }
     }
   }
 
@@ -508,38 +541,40 @@ export class ContextLandscapeVisualization {
     this.textObjects.delete(passageId)
   }
 
-  setTerrainFromObservations(observations: ReaderInput[]): void {
+  /**
+   * Rebuild the landscape surface from projected observations.
+   *
+   * Each sample contributes a Gaussian-weighted height and colour. That makes
+   * the relief a smooth function of the sensor data: nearby observations blend
+   * into hills and valleys, with no procedural noise anywhere.
+   */
+  setSurfaceSamples(samples: SurfaceSample[]): void {
     if (!this.terrainGeometry || !this.terrainMesh) return
 
-    const { terrainResolution, terrainHeightScale } = this.config
+    const signature = samples
+      .map(s => `${s.x.toFixed(3)},${s.z.toFixed(3)},${s.height.toFixed(3)},${s.value.toFixed(3)},${s.hue.toFixed(3)},${s.saturation.toFixed(3)}`)
+      .join('|')
+    if (signature === this.surfaceSignature) return
+    this.surfaceSignature = signature
+    this.surfaceSamples = samples.map(s => ({ ...s }))
+
     const positions = this.terrainGeometry.attributes.position
     const colors = this.terrainGeometry.attributes.color.array as Float32Array
+    const color = new THREE.Color()
 
-    // Use observation vectors to modulate terrain
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i)
       const z = positions.getZ(i)
-      
-      // Base noise
-      let height = 0
-      height += this.noise2D(x * 0.05, z * 0.05) * 1.0
-      height += this.noise2D(x * 0.1, z * 0.1) * 0.5
-      
-      // Modulate with observation data if available
-      if (observations.length > 0) {
-        const obsIdx = Math.floor((i / positions.count) * observations.length)
-        const obs = observations[obsIdx]
-        // Use first few dimensions of combined vector
-        for (let d = 0; d < Math.min(3, obs.combinedVector.length); d++) {
-          height += obs.combinedVector[d] * 0.1
-        }
+      const sample = this.interpolateSurface(x, z)
+
+      positions.setY(i, sample.height)
+      this.state.terrainData[i] = sample.height
+
+      if (sample.weight > 1e-4) {
+        color.setHSL(sample.hue, Math.max(0.15, sample.saturation), Math.max(0.18, sample.value * 0.75 + 0.08))
+      } else {
+        color.setHex(0x24324a)
       }
-      
-      positions.setY(i, height * terrainHeightScale)
-      
-      // Update color
-      const normalized = Math.max(0, Math.min(1, (height + 1) / 2))
-      const color = this.getHeightColor(normalized)
       colors[i * 3] = color.r
       colors[i * 3 + 1] = color.g
       colors[i * 3 + 2] = color.b
@@ -548,8 +583,72 @@ export class ContextLandscapeVisualization {
     this.terrainGeometry.attributes.position.needsUpdate = true
     this.terrainGeometry.attributes.color.needsUpdate = true
     this.terrainGeometry.computeVertexNormals()
-    this.terrainMesh.geometry = this.terrainGeometry
+
+    // Keep already placed objects on the new surface.
+    for (const obj of this.textObjects.values()) {
+      const y = this.heightAt(obj.mesh.position.x, obj.mesh.position.z) + 0.9
+      obj.position.y = y
+      obj.mesh.position.y = y
+    }
+    if (this.orbMesh) {
+      const y = this.heightAt(this.state.readerPosition.x, this.state.readerPosition.z) + this.config.orbSize
+      this.orbMesh.position.y = y
+    }
   }
+
+  /** Surface height at a world (x, z) position. */
+  heightAt(x: number, z: number): number {
+    return this.interpolateSurface(x, z).height
+  }
+
+  private interpolateSurface(x: number, z: number): {
+    height: number
+    value: number
+    hue: number
+    saturation: number
+    weight: number
+  } {
+    const samples = this.surfaceSamples
+    if (samples.length === 0) return { height: 0, value: 0, hue: 0.58, saturation: 0, weight: 0 }
+
+    // Gaussian kernel: C-infinity, so the surface stays smooth between samples.
+    const sigma = Math.max(this.config.terrainSize * 0.20, 8)
+    const denom = 2 * sigma * sigma
+
+    let total = 0
+    let height = 0
+    let value = 0
+    let saturation = 0
+    let hueSin = 0
+    let hueCos = 0
+
+    for (const sample of samples) {
+      const dx = x - sample.x
+      const dz = z - sample.z
+      const w = Math.exp(-(dx * dx + dz * dz) / denom)
+      if (w < 1e-9) continue
+
+      total += w
+      height += sample.height * w
+      value += sample.value * w
+      saturation += sample.saturation * w
+      const angle = sample.hue * Math.PI * 2
+      hueSin += Math.sin(angle) * w
+      hueCos += Math.cos(angle) * w
+    }
+
+    if (total < 1e-9) return { height: 0, value: 0, hue: 0.58, saturation: 0, weight: 0 }
+
+    const hue = ((Math.atan2(hueSin, hueCos) / (Math.PI * 2)) + 1) % 1
+    return {
+      height: height / total,
+      value: value / total,
+      hue,
+      saturation: saturation / total,
+      weight: Math.min(1, total)
+    }
+  }
+
 
   // ---------------------------------------------------------------------------
   // Animation Loop
@@ -609,12 +708,6 @@ export class ContextLandscapeVisualization {
   // ---------------------------------------------------------------------------
   // Utility
   // ---------------------------------------------------------------------------
-
-  private noise2D(x: number, z: number): number {
-    // Simple 2D noise (placeholder for proper simplex/perlin)
-    const n = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453
-    return n - Math.floor(n)
-  }
 
   private getHeightColor(normalized: number): THREE.Color {
     const index = normalized * (this.colorScale.length - 1)

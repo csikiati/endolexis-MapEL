@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three'
-import { ContextLandscapeVisualization, createVisualization } from './terrain'
+import { ContextLandscapeVisualization, createVisualization, SurfaceSample } from './terrain'
 import { ReaderInput } from '../context/collector'
 import { ReaderSnapshot } from '../reader/core'
 import { Passage } from '../textworld'
@@ -15,6 +15,17 @@ import { SourcePassage } from '../hands/retriever'
 // ============================================================================
 // Types
 // ============================================================================
+
+export interface ProjectionLegend {
+  x: string
+  z: string
+  height: string
+  value: string
+  hue: string
+  saturation: string
+  scale: number
+  heightScale: number
+}
 
 export interface PanelConfig {
   container: HTMLElement
@@ -29,7 +40,7 @@ export interface StatePanelData {
   currentObservation: ReaderInput | null
   currentPassage: Passage | SourcePassage | null
   readerPosition?: { x: number; y: number; z: number }
-  dimensionsUsed?: { x: number; height: number; color: number; scale?: number; heightOffset?: number; heightScale?: number }
+  projection?: ProjectionLegend
   notice?: { kind: 'replay' | 'preview'; text: string }
 }
 
@@ -185,7 +196,7 @@ export class PanelController {
 
   updateStatePanel(data: StatePanelData): void {
     const content = this.stateContainer.querySelector('#state-content')!
-    const { snapshot, currentObservation, currentPassage, readerPosition, dimensionsUsed, notice } = data
+    const { snapshot, currentObservation, currentPassage, readerPosition, projection, notice } = data
 
     let html = ''
 
@@ -225,9 +236,9 @@ export class PanelController {
             <div style="padding: 4px 6px; background: rgba(52, 211, 153, 0.12); border-radius: 4px;">Z ${readerPosition.z.toFixed(2)}</div>
             <div style="padding: 4px 6px; background: rgba(251, 191, 36, 0.12); border-radius: 4px;">H ${readerPosition.y.toFixed(2)}</div>
           </div>
-          ${dimensionsUsed ? `
+          ${projection ? `
             <div style="margin-top: 8px; font-size: 0.7rem; color: #a9b7cf;">
-              Vetítés: X = ${dimensionsUsed.scale ? `${dimensionsUsed.scale} × ` : ''}d${dimensionsUsed.x}, Z = ${dimensionsUsed.scale ? `${dimensionsUsed.scale} × ` : ''}d${dimensionsUsed.x + 1}, magasság = ${dimensionsUsed.heightOffset ? `${dimensionsUsed.heightOffset} + ` : ''}${dimensionsUsed.heightScale ? `${dimensionsUsed.heightScale} × ` : ''}d${dimensionsUsed.height}, szín = d${dimensionsUsed.color}
+              Vetítés: X = ${projection.x}, Z = ${projection.z}, magasság = ${projection.height}, szín = ${projection.value}, hue = ${projection.hue}, elhomítás = ${projection.saturation}
             </div>
           ` : ''}
         </div>

@@ -13,7 +13,7 @@ requirements of `References/olvaso_kontextustaj_vizualizacios_koncepcio.md`.
 | 1 – TextWorld, Hand, Guard, Resolver | done | `src/tests/phase1.test.ts` |
 | 2 – sensor bench and validity gates | done | `src/tests/phase2.test.ts`, `src/sensorbench/index.ts` |
 | 3 – controlled discrimination experiment | done | `src/tests/phase3.test.ts`, `src/experiments/discrimination.ts` |
-| visualization prototype | working | landscape, state panel, timeline replay, three views |
+| visualization prototype | working | smooth data-driven surface, per-session dimension projection, auto-roam loop, landscape legend |
 
 Current test command result: **44 tests passing** in 4 files.
 
@@ -65,7 +65,7 @@ Open `http://localhost:4173/`.
 1. **Sample Docs** loads three short Hungarian documents.
 2. **Start Session** perceives the first paragraph and starts the Reader loop.
 3. **Step** performs one perceive → choose → Hand → retrieve → feedback cycle.
-4. **Auto Run** performs up to 20 steps; the Reader may choose `stop`.
+4. **Auto Run** roams continuously until the user clicks **Stop**; the Reader's own `stop` action is suppressed so only the user's Stop Session ends it.
 5. **Timeline** items are replayable: clicking one restores the text, state
    vector, metrics and projected coordinate from that moment. **Élő nézet**
    returns to the live state.
@@ -92,10 +92,9 @@ Open `http://localhost:4173/`.
 - `src/sensorbench/index.ts`, `src/experiments/discrimination.ts` – phase 2/3
   evidence, not part of the runtime app.
 
-The projection is fixed for a session: `X = 12·d0`, `Z = 12·d1`,
-`height = 22 + 4.8·d2`, colour from `d3`. The `+22` is a fixed visual lift that
-keeps the orb and text objects above the terrain mesh; it is displayed in the
-state panel as part of the projection description.
+The projection is fixed per session: the six most informative dimensions are ranked by variance with a redundancy penalty. The first four feed the 3D surface (X, Z, height, and colour value), the fifth drives hue, the sixth drives saturation; all remaining dimensions are flattened out.
+
+Fixed ranges (computed from observed corpus samples, then frozen) map each selected dimension to [-1, 1] (normalize) or [0, 1] (unit). The projection scales and labels are shown in the state panel.
 
 ## Known limits (deliberate, not hidden)
 
@@ -113,3 +112,10 @@ state panel as part of the projection description.
 - The visualization is a visual metaphor, not a bijective 2D embedding of the
   full state space. Some panels show only the first 16 of 96 state dimensions,
   and the state panel labels this explicitly.
+- The landscape surface is data-driven: height/colour come from the six most
+  informative anonymized dimensions (ranked by variance with redundancy penalty),
+  interpolated with Gaussian kernels for smooth transitions; no procedural noise
+  is used.
+- Auto Run loops continuously until the user clicks **Stop**; the Reader's own
+  `stop` action is suppressed during auto-roam so only the user's Stop Session
+  ends the run.
