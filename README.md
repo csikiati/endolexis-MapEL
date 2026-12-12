@@ -5,6 +5,7 @@ The implementation follows the phase order of
 `References/endolexis_olvaso_kozeppontu_rendszerterv.md` and the visualization
 requirements of `References/olvaso_kontextustaj_vizualizacios_koncepcio.md`.
 
+<img width="1907" height="1129" alt="image" src="https://github.com/user-attachments/assets/25253859-ad58-4941-ab5f-b712634d6953" />
 ## What is implemented
 
 | Phase | Status | Main evidence |
@@ -16,6 +17,7 @@ requirements of `References/olvaso_kontextustaj_vizualizacios_koncepcio.md`.
 | visualization prototype | working | smooth data-driven surface, per-session dimension projection, auto-roam loop, landscape legend |
 
 Current test command result: **44 tests passing** in 4 files.
+
 
 ### Phase 2 – sensor validity
 
