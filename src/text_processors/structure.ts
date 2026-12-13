@@ -29,14 +29,10 @@ export class StructureProcessor {
     const { passage, structuralNeighbors, documentContext } = observation
     
     // Calculate depth from parent chain
-    let depth = 0
-    let current = passage
-    while (current.parentId) {
-      depth++
-      const parent = structuralNeighbors.parent || (current.parentId ? observation.structuralNeighbors.parent : undefined)
-      if (!parent) break
-      current = parent
-    }
+    // Only the direct parent is observed, so depth is 0, 1 or 2. (The old loop
+    // kept stepping to the same parent and never ended if that parent had a parent.)
+    const parent = structuralNeighbors.parent
+    const depth = passage.parentId ? (parent?.parentId ? 2 : 1) : 0
 
     // Determine section level from metadata
     const sectionLevel = (passage.metadata.sectionLevel as number) || 

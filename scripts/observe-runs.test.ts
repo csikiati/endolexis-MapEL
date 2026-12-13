@@ -10,29 +10,19 @@
  * reports/observe-runs-<date>.json. Observer only: nothing here feeds back.
  */
 import { describe, it } from 'vitest'
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync, appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createEngine } from '../src/engine'
-import { SAMPLE_DOCS } from '../src/sample_docs'
+import { corpus } from './corpora'
 
 const STEPS = Number(process.env.STEPS ?? 2000)
 const SEEDS = (process.env.SEEDS ?? '1,2,3,4,5').split(',').map(Number)
 const CORPORA = (process.env.CORPORA ?? 'sample,references').split(',')
 const ROOT = join(__dirname, '..')
 
-function corpus(name: string) {
-  if (name === 'sample') return SAMPLE_DOCS
-  // Attila's own Hungarian notes on Olvasó: a larger, real, heading-structured corpus.
-  const dir = join(ROOT, 'References')
-  return readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => ({
-    title: f.replace(/\.md$/, ''),
-    content: readFileSync(join(dir, f), 'utf-8'),
-    metadata: { source: f }
-  }))
-}
-
 describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
   it('walks every corpus × seed × policy', async () => {
+    mkdirSync(join(ROOT, 'reports'), { recursive: true })
     const out: unknown[] = []
     for (const c of CORPORA) {
       const docs = corpus(c)
@@ -78,6 +68,8 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
             seconds: +((Date.now() - t0) / 1000).toFixed(1)
           }
           out.push(row)
+          // Progress goes to a file too: vitest holds console output until the end.
+          appendFileSync(join(ROOT, 'reports', '.observe-progress.log'), JSON.stringify({ corpus: c, seed, policy: bodyPolicy, coverage: row.coverage, seconds: row.seconds }) + '\n')
           console.log(JSON.stringify({ corpus: c, seed, policy: bodyPolicy, coverage: row.coverage, seconds: row.seconds }))
         }
       }

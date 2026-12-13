@@ -179,7 +179,7 @@
     "pausesPer100": 8.6
    }
   ],
-  "seconds": 3.1
+  "seconds": 3.6
  },
  {
   "corpus": "sample",
@@ -361,7 +361,7 @@
     "pausesPer100": 8.5
    }
   ],
-  "seconds": 3.4
+  "seconds": 3.8
  },
  {
   "corpus": "sample",
@@ -543,7 +543,7 @@
     "pausesPer100": 9.1
    }
   ],
-  "seconds": 2.7
+  "seconds": 3.9
  },
  {
   "corpus": "sample",
@@ -725,7 +725,7 @@
     "pausesPer100": 8.3
    }
   ],
-  "seconds": 3.6
+  "seconds": 4
  },
  {
   "corpus": "sample",
@@ -907,7 +907,7 @@
     "pausesPer100": 10.3
    }
   ],
-  "seconds": 2.9
+  "seconds": 2.5
  },
  {
   "corpus": "sample",
@@ -1089,7 +1089,7 @@
     "pausesPer100": 7.5
    }
   ],
-  "seconds": 3.4
+  "seconds": 4
  },
  {
   "corpus": "sample",
@@ -1271,7 +1271,7 @@
     "pausesPer100": 9.1
    }
   ],
-  "seconds": 2.7
+  "seconds": 3.4
  },
  {
   "corpus": "sample",
@@ -1453,7 +1453,7 @@
     "pausesPer100": 7.1
    }
   ],
-  "seconds": 3.3
+  "seconds": 3.1
  },
  {
   "corpus": "sample",
@@ -1635,7 +1635,7 @@
     "pausesPer100": 9.9
    }
   ],
-  "seconds": 2.8
+  "seconds": 3.3
  },
  {
   "corpus": "sample",
@@ -1817,7 +1817,7 @@
     "pausesPer100": 7
    }
   ],
-  "seconds": 3.1
+  "seconds": 3.5
  },
  {
   "corpus": "sample",
@@ -1999,7 +1999,7 @@
     "pausesPer100": 9.5
    }
   ],
-  "seconds": 2.4
+  "seconds": 2.7
  },
  {
   "corpus": "sample",
@@ -2181,7 +2181,7 @@
     "pausesPer100": 6.9
    }
   ],
-  "seconds": 2.7
+  "seconds": 3.8
  },
  {
   "corpus": "sample",
@@ -2363,7 +2363,7 @@
     "pausesPer100": 8.9
    }
   ],
-  "seconds": 2.6
+  "seconds": 3.7
  },
  {
   "corpus": "sample",
@@ -2545,7 +2545,7 @@
     "pausesPer100": 6.3
    }
   ],
-  "seconds": 2.9
+  "seconds": 3.9
  },
  {
   "corpus": "sample",
@@ -2727,7 +2727,7 @@
     "pausesPer100": 9.2
    }
   ],
-  "seconds": 2.6
+  "seconds": 3
  },
  {
   "corpus": "sample",
@@ -2909,7 +2909,7 @@
     "pausesPer100": 7.3
    }
   ],
-  "seconds": 2.9
+  "seconds": 3.4
  },
  {
   "corpus": "references",
@@ -2917,181 +2917,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.357,
-  "sleeps": 74,
+  "coverage": 0.366,
+  "sleeps": 68,
   "patterns": 100,
-  "patternsBorn": 664,
-  "patternsMerged": 292,
-  "patternsForgotten": 272,
+  "patternsBorn": 620,
+  "patternsMerged": 268,
+  "patternsForgotten": 252,
   "signature": {
    "steps": 10001,
-   "places": 687,
+   "places": 704,
    "documents": 4,
-   "moveShare": 0.293,
+   "moveShare": 0.34,
    "rates": {
-    "return": 22.4,
-    "pause": 8.16,
-    "turn": 19.88,
-    "acceleration": 7.92,
-    "slowing": 7.75,
-    "detour": 3.33,
-    "threshold": 6.74
+    "return": 27.01,
+    "pause": 8.26,
+    "turn": 23.36,
+    "acceleration": 7.42,
+    "slowing": 7.49,
+    "detour": 4.58,
+    "threshold": 6.3
    },
-   "meaningfulReturnShare": 0.702,
-   "innerMovingPauseShare": 0.38,
-   "meanTurnAngle": 124.9,
-   "textSpeed": 0.147,
-   "innerSpeed": 0.632,
-   "loopsPerPlace": 0.706,
-   "branchingShare": 0.546,
-   "reconnectionsPer100": 14.58,
-   "crossDocumentShare": 0.32,
+   "meaningfulReturnShare": 0.672,
+   "innerMovingPauseShare": 0.37,
+   "meanTurnAngle": 125.8,
+   "textSpeed": 0.169,
+   "innerSpeed": 0.678,
+   "loopsPerPlace": 0.818,
+   "branchingShare": 0.591,
+   "reconnectionsPer100": 17.46,
+   "crossDocumentShare": 0.375,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 569
+     "count": 785
     },
     {
      "chain": "turn>return>turn",
-     "count": 439
+     "count": 625
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 319
+     "count": 350
     },
     {
      "chain": "pause>return>turn",
-     "count": 287
+     "count": 303
     },
     {
-     "chain": "acceleration>return>turn",
-     "count": 255
+     "chain": "detour>return>turn",
+     "count": 292
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 17.9,
-   "meaningfulReturnShare": 0.623,
-   "moveShare": 0.318,
-   "restShare": 0.607,
-   "placesSeen": 348,
-   "firstVisits": 348,
-   "newPatterns": 216,
-   "pausesPer100": 7.5
+   "returnsPer100": 20.8,
+   "meaningfulReturnShare": 0.55,
+   "moveShare": 0.346,
+   "restShare": 0.586,
+   "placesSeen": 347,
+   "firstVisits": 347,
+   "newPatterns": 220,
+   "pausesPer100": 8.1
   },
   "lastQuarter": {
-   "returnsPer100": 24.4,
-   "meaningfulReturnShare": 0.737,
-   "moveShare": 0.261,
-   "restShare": 0.681,
-   "placesSeen": 219,
-   "firstVisits": 45,
-   "newPatterns": 147,
-   "pausesPer100": 8.3
+   "returnsPer100": 28,
+   "meaningfulReturnShare": 0.702,
+   "moveShare": 0.312,
+   "restShare": 0.566,
+   "placesSeen": 288,
+   "firstVisits": 79,
+   "newPatterns": 136,
+   "pausesPer100": 7.8
   },
   "deciles": [
    {
-    "returnsPer100": 14.6,
-    "meaningfulReturnShare": 0.562,
-    "moveShare": 0.361,
-    "restShare": 0.569,
-    "placesSeen": 216,
-    "firstVisits": 216,
-    "newPatterns": 128,
+    "returnsPer100": 19.1,
+    "meaningfulReturnShare": 0.325,
+    "moveShare": 0.436,
+    "restShare": 0.513,
+    "placesSeen": 246,
+    "firstVisits": 246,
+    "newPatterns": 124,
     "pausesPer100": 7.8
    },
    {
-    "returnsPer100": 21.8,
-    "meaningfulReturnShare": 0.661,
-    "moveShare": 0.325,
-    "restShare": 0.606,
-    "placesSeen": 159,
-    "firstVisits": 107,
-    "newPatterns": 53,
-    "pausesPer100": 7.6
-   },
-   {
-    "returnsPer100": 19.2,
-    "meaningfulReturnShare": 0.698,
-    "moveShare": 0.25,
-    "restShare": 0.672,
-    "placesSeen": 118,
-    "firstVisits": 58,
-    "newPatterns": 75,
-    "pausesPer100": 7.4
-   },
-   {
-    "returnsPer100": 23.3,
+    "returnsPer100": 22,
     "meaningfulReturnShare": 0.682,
-    "moveShare": 0.291,
-    "restShare": 0.655,
-    "placesSeen": 132,
-    "firstVisits": 58,
-    "newPatterns": 56,
-    "pausesPer100": 8.2
-   },
-   {
-    "returnsPer100": 20.5,
-    "meaningfulReturnShare": 0.698,
-    "moveShare": 0.239,
-    "restShare": 0.682,
-    "placesSeen": 103,
-    "firstVisits": 34,
-    "newPatterns": 63,
-    "pausesPer100": 7.9
-   },
-   {
-    "returnsPer100": 26.6,
-    "meaningfulReturnShare": 0.774,
-    "moveShare": 0.315,
-    "restShare": 0.647,
-    "placesSeen": 168,
-    "firstVisits": 49,
-    "newPatterns": 57,
-    "pausesPer100": 8.8
-   },
-   {
-    "returnsPer100": 22.8,
-    "meaningfulReturnShare": 0.706,
-    "moveShare": 0.299,
-    "restShare": 0.666,
-    "placesSeen": 155,
-    "firstVisits": 71,
+    "moveShare": 0.272,
+    "restShare": 0.641,
+    "placesSeen": 93,
+    "firstVisits": 52,
     "newPatterns": 64,
+    "pausesPer100": 8.3
+   },
+   {
+    "returnsPer100": 27.5,
+    "meaningfulReturnShare": 0.713,
+    "moveShare": 0.372,
+    "restShare": 0.596,
+    "placesSeen": 205,
+    "firstVisits": 97,
+    "newPatterns": 56,
+    "pausesPer100": 7.8
+   },
+   {
+    "returnsPer100": 29.3,
+    "meaningfulReturnShare": 0.72,
+    "moveShare": 0.357,
+    "restShare": 0.604,
+    "placesSeen": 182,
+    "firstVisits": 64,
+    "newPatterns": 56,
+    "pausesPer100": 9.8
+   },
+   {
+    "returnsPer100": 25.7,
+    "meaningfulReturnShare": 0.755,
+    "moveShare": 0.3,
+    "restShare": 0.622,
+    "placesSeen": 123,
+    "firstVisits": 43,
+    "newPatterns": 56,
     "pausesPer100": 9
    },
    {
-    "returnsPer100": 26.8,
-    "meaningfulReturnShare": 0.69,
-    "moveShare": 0.326,
-    "restShare": 0.637,
-    "placesSeen": 165,
-    "firstVisits": 58,
-    "newPatterns": 56,
-    "pausesPer100": 9.5
-   },
-   {
-    "returnsPer100": 22,
-    "meaningfulReturnShare": 0.773,
-    "moveShare": 0.232,
-    "restShare": 0.697,
-    "placesSeen": 87,
-    "firstVisits": 12,
-    "newPatterns": 64,
+    "returnsPer100": 30,
+    "meaningfulReturnShare": 0.703,
+    "moveShare": 0.35,
+    "restShare": 0.643,
+    "placesSeen": 169,
+    "firstVisits": 50,
+    "newPatterns": 48,
     "pausesPer100": 7.9
    },
    {
-    "returnsPer100": 26.4,
+    "returnsPer100": 31.7,
+    "meaningfulReturnShare": 0.647,
+    "moveShare": 0.378,
+    "restShare": 0.589,
+    "placesSeen": 179,
+    "firstVisits": 61,
+    "newPatterns": 56,
+    "pausesPer100": 8.5
+   },
+   {
+    "returnsPer100": 30.6,
     "meaningfulReturnShare": 0.716,
-    "moveShare": 0.288,
-    "restShare": 0.666,
-    "placesSeen": 130,
-    "firstVisits": 24,
-    "newPatterns": 48,
-    "pausesPer100": 7.5
+    "moveShare": 0.335,
+    "restShare": 0.613,
+    "placesSeen": 188,
+    "firstVisits": 29,
+    "newPatterns": 55,
+    "pausesPer100": 8.3
+   },
+   {
+    "returnsPer100": 31.5,
+    "meaningfulReturnShare": 0.644,
+    "moveShare": 0.361,
+    "restShare": 0.54,
+    "placesSeen": 182,
+    "firstVisits": 46,
+    "newPatterns": 49,
+    "pausesPer100": 7.4
+   },
+   {
+    "returnsPer100": 22.7,
+    "meaningfulReturnShare": 0.722,
+    "moveShare": 0.243,
+    "restShare": 0.563,
+    "placesSeen": 80,
+    "firstVisits": 16,
+    "newPatterns": 56,
+    "pausesPer100": 7.8
    }
   ],
-  "seconds": 12.8
+  "seconds": 13
  },
  {
   "corpus": "references",
@@ -3101,8 +3101,8 @@
   "passages": 1925,
   "coverage": 0.458,
   "sleeps": 65,
-  "patterns": 99,
-  "patternsBorn": 596,
+  "patterns": 100,
+  "patternsBorn": 597,
   "patternsMerged": 256,
   "patternsForgotten": 241,
   "signature": {
@@ -3114,13 +3114,13 @@
     "return": 49.3,
     "pause": 4.3,
     "turn": 39.34,
-    "acceleration": 7.66,
-    "slowing": 7.8,
+    "acceleration": 7.68,
+    "slowing": 7.78,
     "detour": 6.53,
-    "threshold": 6.06
+    "threshold": 6.07
    },
-   "meaningfulReturnShare": 0.542,
-   "innerMovingPauseShare": 0.656,
+   "meaningfulReturnShare": 0.53,
+   "innerMovingPauseShare": 0.712,
    "meanTurnAngle": 124.4,
    "textSpeed": 0.303,
    "innerSpeed": 0.59,
@@ -3131,29 +3131,29 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 1916
+     "count": 1945
     },
     {
      "chain": "turn>return>turn",
-     "count": 1409
+     "count": 1428
     },
     {
      "chain": "return>return>turn",
-     "count": 562
+     "count": 575
     },
     {
      "chain": "turn>return>return",
-     "count": 393
+     "count": 408
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 387
+     "count": 394
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 39.9,
-   "meaningfulReturnShare": 0.45,
+   "meaningfulReturnShare": 0.476,
    "moveShare": 0.615,
    "restShare": 0.245,
    "placesSeen": 541,
@@ -3163,18 +3163,18 @@
   },
   "lastQuarter": {
    "returnsPer100": 52.9,
-   "meaningfulReturnShare": 0.572,
+   "meaningfulReturnShare": 0.565,
    "moveShare": 0.555,
    "restShare": 0.243,
    "placesSeen": 360,
    "firstVisits": 64,
-   "newPatterns": 135,
+   "newPatterns": 136,
    "pausesPer100": 4.7
   },
   "deciles": [
    {
     "returnsPer100": 27.1,
-    "meaningfulReturnShare": 0.317,
+    "meaningfulReturnShare": 0.299,
     "moveShare": 0.58,
     "restShare": 0.259,
     "placesSeen": 310,
@@ -3184,27 +3184,27 @@
    },
    {
     "returnsPer100": 47.8,
-    "meaningfulReturnShare": 0.487,
+    "meaningfulReturnShare": 0.51,
     "moveShare": 0.668,
     "restShare": 0.228,
     "placesSeen": 323,
     "firstVisits": 190,
-    "newPatterns": 56,
+    "newPatterns": 55,
     "pausesPer100": 2.7
    },
    {
     "returnsPer100": 51.3,
-    "meaningfulReturnShare": 0.507,
+    "meaningfulReturnShare": 0.561,
     "moveShare": 0.582,
     "restShare": 0.245,
     "placesSeen": 220,
     "firstVisits": 69,
-    "newPatterns": 48,
+    "newPatterns": 49,
     "pausesPer100": 3.5
    },
    {
     "returnsPer100": 53,
-    "meaningfulReturnShare": 0.555,
+    "meaningfulReturnShare": 0.506,
     "moveShare": 0.6,
     "restShare": 0.229,
     "placesSeen": 237,
@@ -3214,7 +3214,7 @@
    },
    {
     "returnsPer100": 52.7,
-    "meaningfulReturnShare": 0.584,
+    "meaningfulReturnShare": 0.497,
     "moveShare": 0.577,
     "restShare": 0.28,
     "placesSeen": 217,
@@ -3224,27 +3224,27 @@
    },
    {
     "returnsPer100": 55.3,
-    "meaningfulReturnShare": 0.577,
+    "meaningfulReturnShare": 0.537,
     "moveShare": 0.6,
     "restShare": 0.284,
     "placesSeen": 237,
     "firstVisits": 47,
-    "newPatterns": 54,
-    "pausesPer100": 4.6
-   },
-   {
-    "returnsPer100": 51.9,
-    "meaningfulReturnShare": 0.605,
-    "moveShare": 0.585,
-    "restShare": 0.249,
-    "placesSeen": 246,
-    "firstVisits": 66,
     "newPatterns": 50,
     "pausesPer100": 4.6
    },
    {
+    "returnsPer100": 51.9,
+    "meaningfulReturnShare": 0.613,
+    "moveShare": 0.585,
+    "restShare": 0.249,
+    "placesSeen": 246,
+    "firstVisits": 66,
+    "newPatterns": 54,
+    "pausesPer100": 4.6
+   },
+   {
     "returnsPer100": 45.6,
-    "meaningfulReturnShare": 0.498,
+    "meaningfulReturnShare": 0.529,
     "moveShare": 0.481,
     "restShare": 0.244,
     "placesSeen": 125,
@@ -3254,26 +3254,26 @@
    },
    {
     "returnsPer100": 51.8,
-    "meaningfulReturnShare": 0.593,
+    "meaningfulReturnShare": 0.579,
     "moveShare": 0.545,
     "restShare": 0.252,
     "placesSeen": 212,
     "firstVisits": 27,
-    "newPatterns": 52,
+    "newPatterns": 56,
     "pausesPer100": 4.6
    },
    {
     "returnsPer100": 56.4,
-    "meaningfulReturnShare": 0.575,
+    "meaningfulReturnShare": 0.559,
     "moveShare": 0.592,
     "restShare": 0.235,
     "placesSeen": 231,
     "firstVisits": 28,
-    "newPatterns": 59,
+    "newPatterns": 56,
     "pausesPer100": 4.2
    }
   ],
-  "seconds": 17.7
+  "seconds": 17.6
  },
  {
   "corpus": "references",
@@ -3281,181 +3281,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.372,
-  "sleeps": 73,
+  "coverage": 0.396,
+  "sleeps": 68,
   "patterns": 100,
-  "patternsBorn": 668,
-  "patternsMerged": 292,
-  "patternsForgotten": 276,
+  "patternsBorn": 628,
+  "patternsMerged": 272,
+  "patternsForgotten": 256,
   "signature": {
    "steps": 10001,
-   "places": 717,
+   "places": 763,
    "documents": 4,
-   "moveShare": 0.3,
+   "moveShare": 0.342,
    "rates": {
-    "return": 22.87,
-    "pause": 6.73,
-    "turn": 20.57,
-    "acceleration": 6.92,
-    "slowing": 6.93,
-    "detour": 3.52,
-    "threshold": 6.78
+    "return": 26.54,
+    "pause": 8.13,
+    "turn": 23.27,
+    "acceleration": 7.61,
+    "slowing": 7.67,
+    "detour": 4.51,
+    "threshold": 6.38
    },
-   "meaningfulReturnShare": 0.689,
-   "innerMovingPauseShare": 0.406,
-   "meanTurnAngle": 127.8,
-   "textSpeed": 0.169,
-   "innerSpeed": 0.663,
-   "loopsPerPlace": 0.749,
-   "branchingShare": 0.57,
-   "reconnectionsPer100": 13.84,
-   "crossDocumentShare": 0.336,
+   "meaningfulReturnShare": 0.713,
+   "innerMovingPauseShare": 0.39,
+   "meanTurnAngle": 125.6,
+   "textSpeed": 0.177,
+   "innerSpeed": 0.643,
+   "loopsPerPlace": 0.806,
+   "branchingShare": 0.595,
+   "reconnectionsPer100": 16.33,
+   "crossDocumentShare": 0.343,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 679
+     "count": 709
     },
     {
      "chain": "turn>return>turn",
-     "count": 539
+     "count": 585
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 268
+     "count": 368
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 318
     },
     {
      "chain": "acceleration>return>turn",
-     "count": 238
-    },
-    {
-     "chain": "detour>return>turn",
-     "count": 214
+     "count": 254
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 17.8,
-   "meaningfulReturnShare": 0.659,
-   "moveShare": 0.328,
-   "restShare": 0.616,
-   "placesSeen": 376,
-   "firstVisits": 376,
-   "newPatterns": 220,
-   "pausesPer100": 8.8
+   "returnsPer100": 23.3,
+   "meaningfulReturnShare": 0.519,
+   "moveShare": 0.418,
+   "restShare": 0.524,
+   "placesSeen": 464,
+   "firstVisits": 464,
+   "newPatterns": 218,
+   "pausesPer100": 7.4
   },
   "lastQuarter": {
-   "returnsPer100": 34.6,
-   "meaningfulReturnShare": 0.758,
-   "moveShare": 0.393,
-   "restShare": 0.547,
-   "placesSeen": 340,
-   "firstVisits": 119,
+   "returnsPer100": 29.3,
+   "meaningfulReturnShare": 0.786,
+   "moveShare": 0.327,
+   "restShare": 0.619,
+   "placesSeen": 292,
+   "firstVisits": 83,
    "newPatterns": 136,
-   "pausesPer100": 6.9
+   "pausesPer100": 8.7
   },
   "deciles": [
    {
-    "returnsPer100": 15,
-    "meaningfulReturnShare": 0.54,
-    "moveShare": 0.37,
-    "restShare": 0.573,
-    "placesSeen": 221,
-    "firstVisits": 221,
+    "returnsPer100": 17.9,
+    "meaningfulReturnShare": 0.358,
+    "moveShare": 0.41,
+    "restShare": 0.533,
+    "placesSeen": 232,
+    "firstVisits": 232,
     "newPatterns": 132,
-    "pausesPer100": 8.6
+    "pausesPer100": 7.5
    },
    {
-    "returnsPer100": 20.6,
-    "meaningfulReturnShare": 0.665,
-    "moveShare": 0.329,
-    "restShare": 0.622,
-    "placesSeen": 179,
-    "firstVisits": 123,
-    "newPatterns": 56,
-    "pausesPer100": 8.9
+    "returnsPer100": 25.5,
+    "meaningfulReturnShare": 0.49,
+    "moveShare": 0.416,
+    "restShare": 0.522,
+    "placesSeen": 230,
+    "firstVisits": 161,
+    "newPatterns": 54,
+    "pausesPer100": 7.5
    },
    {
-    "returnsPer100": 18.3,
-    "meaningfulReturnShare": 0.743,
-    "moveShare": 0.224,
-    "restShare": 0.675,
-    "placesSeen": 84,
-    "firstVisits": 41,
-    "newPatterns": 79,
-    "pausesPer100": 7.9
+    "returnsPer100": 28.3,
+    "meaningfulReturnShare": 0.77,
+    "moveShare": 0.378,
+    "restShare": 0.564,
+    "placesSeen": 184,
+    "firstVisits": 95,
+    "newPatterns": 58,
+    "pausesPer100": 8.3
    },
    {
-    "returnsPer100": 16.7,
-    "meaningfulReturnShare": 0.515,
-    "moveShare": 0.233,
-    "restShare": 0.583,
-    "placesSeen": 114,
-    "firstVisits": 66,
-    "newPatterns": 57,
-    "pausesPer100": 3.9
+    "returnsPer100": 26.8,
+    "meaningfulReturnShare": 0.795,
+    "moveShare": 0.322,
+    "restShare": 0.627,
+    "placesSeen": 152,
+    "firstVisits": 54,
+    "newPatterns": 51,
+    "pausesPer100": 8.4
    },
    {
-    "returnsPer100": 14,
-    "meaningfulReturnShare": 0.486,
-    "moveShare": 0.162,
-    "restShare": 0.61,
-    "placesSeen": 57,
-    "firstVisits": 22,
-    "newPatterns": 48,
-    "pausesPer100": 4
-   },
-   {
-    "returnsPer100": 11.4,
-    "meaningfulReturnShare": 0.675,
-    "moveShare": 0.144,
-    "restShare": 0.655,
-    "placesSeen": 77,
-    "firstVisits": 30,
-    "newPatterns": 72,
-    "pausesPer100": 4
+    "returnsPer100": 27.6,
+    "meaningfulReturnShare": 0.725,
+    "moveShare": 0.324,
+    "restShare": 0.598,
+    "placesSeen": 151,
+    "firstVisits": 48,
+    "newPatterns": 53,
+    "pausesPer100": 7.5
    },
    {
     "returnsPer100": 27.5,
-    "meaningfulReturnShare": 0.724,
-    "moveShare": 0.341,
-    "restShare": 0.608,
-    "placesSeen": 162,
-    "firstVisits": 66,
+    "meaningfulReturnShare": 0.76,
+    "moveShare": 0.332,
+    "restShare": 0.592,
+    "placesSeen": 175,
+    "firstVisits": 57,
+    "newPatterns": 54,
+    "pausesPer100": 8
+   },
+   {
+    "returnsPer100": 22.8,
+    "meaningfulReturnShare": 0.702,
+    "moveShare": 0.249,
+    "restShare": 0.66,
+    "placesSeen": 85,
+    "firstVisits": 21,
+    "newPatterns": 58,
+    "pausesPer100": 8.3
+   },
+   {
+    "returnsPer100": 28.8,
+    "meaningfulReturnShare": 0.799,
+    "moveShare": 0.309,
+    "restShare": 0.636,
+    "placesSeen": 135,
+    "firstVisits": 21,
+    "newPatterns": 56,
+    "pausesPer100": 9.4
+   },
+   {
+    "returnsPer100": 26.8,
+    "meaningfulReturnShare": 0.825,
+    "moveShare": 0.3,
+    "restShare": 0.648,
+    "placesSeen": 133,
+    "firstVisits": 32,
     "newPatterns": 64,
-    "pausesPer100": 8.7
+    "pausesPer100": 8.4
    },
    {
-    "returnsPer100": 35.4,
-    "meaningfulReturnShare": 0.689,
-    "moveShare": 0.406,
-    "restShare": 0.528,
-    "placesSeen": 171,
-    "firstVisits": 52,
+    "returnsPer100": 33.4,
+    "meaningfulReturnShare": 0.751,
+    "moveShare": 0.376,
+    "restShare": 0.568,
+    "placesSeen": 167,
+    "firstVisits": 42,
     "newPatterns": 48,
-    "pausesPer100": 7.1
-   },
-   {
-    "returnsPer100": 35.7,
-    "meaningfulReturnShare": 0.784,
-    "moveShare": 0.415,
-    "restShare": 0.524,
-    "placesSeen": 191,
-    "firstVisits": 58,
-    "newPatterns": 56,
-    "pausesPer100": 7
-   },
-   {
-    "returnsPer100": 34.1,
-    "meaningfulReturnShare": 0.783,
-    "moveShare": 0.379,
-    "restShare": 0.57,
-    "placesSeen": 195,
-    "firstVisits": 38,
-    "newPatterns": 56,
-    "pausesPer100": 7.2
+    "pausesPer100": 8
    }
   ],
-  "seconds": 13.5
+  "seconds": 13.3
  },
  {
   "corpus": "references",
@@ -3466,9 +3466,9 @@
   "coverage": 0.484,
   "sleeps": 65,
   "patterns": 100,
-  "patternsBorn": 592,
-  "patternsMerged": 255,
-  "patternsForgotten": 237,
+  "patternsBorn": 594,
+  "patternsMerged": 256,
+  "patternsForgotten": 238,
   "signature": {
    "steps": 10001,
    "places": 932,
@@ -3479,12 +3479,12 @@
     "pause": 4.37,
     "turn": 39.26,
     "acceleration": 7.59,
-    "slowing": 7.79,
+    "slowing": 7.78,
     "detour": 6.61,
-    "threshold": 6.02
+    "threshold": 6.04
    },
-   "meaningfulReturnShare": 0.623,
-   "innerMovingPauseShare": 0.497,
+   "meaningfulReturnShare": 0.627,
+   "innerMovingPauseShare": 0.529,
    "meanTurnAngle": 123.6,
    "textSpeed": 0.306,
    "innerSpeed": 0.592,
@@ -3495,70 +3495,70 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 1899
+     "count": 1900
     },
     {
      "chain": "turn>return>turn",
-     "count": 1384
+     "count": 1387
     },
     {
      "chain": "return>return>turn",
-     "count": 563
+     "count": 572
     },
     {
      "chain": "turn>return>return",
-     "count": 441
+     "count": 440
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 400
+     "count": 404
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 41.6,
-   "meaningfulReturnShare": 0.548,
+   "meaningfulReturnShare": 0.549,
    "moveShare": 0.631,
    "restShare": 0.241,
    "placesSeen": 540,
    "firstVisits": 540,
-   "newPatterns": 200,
+   "newPatterns": 202,
    "pausesPer100": 3.6
   },
   "lastQuarter": {
    "returnsPer100": 56.5,
-   "meaningfulReturnShare": 0.691,
+   "meaningfulReturnShare": 0.694,
    "moveShare": 0.601,
    "restShare": 0.254,
    "placesSeen": 420,
    "firstVisits": 91,
-   "newPatterns": 129,
+   "newPatterns": 128,
    "pausesPer100": 4.2
   },
   "deciles": [
    {
     "returnsPer100": 31.8,
-    "meaningfulReturnShare": 0.509,
+    "meaningfulReturnShare": 0.516,
     "moveShare": 0.631,
     "restShare": 0.249,
     "placesSeen": 314,
     "firstVisits": 314,
-    "newPatterns": 113,
+    "newPatterns": 119,
     "pausesPer100": 3.6
    },
    {
     "returnsPer100": 44,
-    "meaningfulReturnShare": 0.557,
+    "meaningfulReturnShare": 0.552,
     "moveShare": 0.614,
     "restShare": 0.246,
     "placesSeen": 304,
     "firstVisits": 174,
-    "newPatterns": 63,
+    "newPatterns": 59,
     "pausesPer100": 4.1
    },
    {
     "returnsPer100": 51.5,
-    "meaningfulReturnShare": 0.555,
+    "meaningfulReturnShare": 0.553,
     "moveShare": 0.632,
     "restShare": 0.213,
     "placesSeen": 267,
@@ -3568,7 +3568,7 @@
    },
    {
     "returnsPer100": 50.6,
-    "meaningfulReturnShare": 0.569,
+    "meaningfulReturnShare": 0.575,
     "moveShare": 0.565,
     "restShare": 0.237,
     "placesSeen": 225,
@@ -3578,7 +3578,7 @@
    },
    {
     "returnsPer100": 49.8,
-    "meaningfulReturnShare": 0.594,
+    "meaningfulReturnShare": 0.596,
     "moveShare": 0.528,
     "restShare": 0.24,
     "placesSeen": 174,
@@ -3588,7 +3588,7 @@
    },
    {
     "returnsPer100": 55,
-    "meaningfulReturnShare": 0.675,
+    "meaningfulReturnShare": 0.684,
     "moveShare": 0.598,
     "restShare": 0.244,
     "placesSeen": 257,
@@ -3598,7 +3598,7 @@
    },
    {
     "returnsPer100": 47.2,
-    "meaningfulReturnShare": 0.602,
+    "meaningfulReturnShare": 0.617,
     "moveShare": 0.534,
     "restShare": 0.23,
     "placesSeen": 238,
@@ -3608,7 +3608,7 @@
    },
    {
     "returnsPer100": 52.2,
-    "meaningfulReturnShare": 0.69,
+    "meaningfulReturnShare": 0.692,
     "moveShare": 0.575,
     "restShare": 0.267,
     "placesSeen": 234,
@@ -3618,7 +3618,7 @@
    },
    {
     "returnsPer100": 55.5,
-    "meaningfulReturnShare": 0.69,
+    "meaningfulReturnShare": 0.699,
     "moveShare": 0.601,
     "restShare": 0.241,
     "placesSeen": 244,
@@ -3628,7 +3628,7 @@
    },
    {
     "returnsPer100": 58.6,
-    "meaningfulReturnShare": 0.709,
+    "meaningfulReturnShare": 0.707,
     "moveShare": 0.615,
     "restShare": 0.266,
     "placesSeen": 242,
@@ -3637,7 +3637,7 @@
     "pausesPer100": 3.9
    }
   ],
-  "seconds": 19
+  "seconds": 17.7
  },
  {
   "corpus": "references",
@@ -3645,181 +3645,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.362,
-  "sleeps": 80,
-  "patterns": 93,
-  "patternsBorn": 709,
-  "patternsMerged": 316,
-  "patternsForgotten": 300,
+  "coverage": 0.345,
+  "sleeps": 77,
+  "patterns": 100,
+  "patternsBorn": 693,
+  "patternsMerged": 304,
+  "patternsForgotten": 289,
   "signature": {
    "steps": 10001,
-   "places": 697,
+   "places": 664,
    "documents": 4,
-   "moveShare": 0.297,
+   "moveShare": 0.286,
    "rates": {
-    "return": 22.72,
-    "pause": 7.4,
-    "turn": 20.41,
-    "acceleration": 7.1,
-    "slowing": 7.28,
-    "detour": 3.68,
-    "threshold": 7.19
+    "return": 21.93,
+    "pause": 7.68,
+    "turn": 19.6,
+    "acceleration": 7.33,
+    "slowing": 7.61,
+    "detour": 2.95,
+    "threshold": 7.03
    },
-   "meaningfulReturnShare": 0.731,
-   "innerMovingPauseShare": 0.419,
-   "meanTurnAngle": 125.4,
-   "textSpeed": 0.15,
-   "innerSpeed": 0.658,
-   "loopsPerPlace": 0.742,
-   "branchingShare": 0.564,
-   "reconnectionsPer100": 14.45,
-   "crossDocumentShare": 0.348,
+   "meaningfulReturnShare": 0.761,
+   "innerMovingPauseShare": 0.449,
+   "meanTurnAngle": 125.3,
+   "textSpeed": 0.146,
+   "innerSpeed": 0.663,
+   "loopsPerPlace": 0.801,
+   "branchingShare": 0.586,
+   "reconnectionsPer100": 13.99,
+   "crossDocumentShare": 0.32,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 624
+     "count": 567
     },
     {
      "chain": "turn>return>turn",
-     "count": 508
+     "count": 478
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 294
+     "count": 306
     },
     {
      "chain": "pause>return>turn",
-     "count": 250
+     "count": 277
     },
     {
      "chain": "acceleration>return>turn",
-     "count": 246
+     "count": 248
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 17.2,
-   "meaningfulReturnShare": 0.672,
-   "moveShare": 0.285,
-   "restShare": 0.606,
-   "placesSeen": 284,
-   "firstVisits": 284,
-   "newPatterns": 220,
-   "pausesPer100": 7.2
+   "returnsPer100": 14.7,
+   "meaningfulReturnShare": 0.665,
+   "moveShare": 0.256,
+   "restShare": 0.693,
+   "placesSeen": 273,
+   "firstVisits": 273,
+   "newPatterns": 253,
+   "pausesPer100": 8
   },
   "lastQuarter": {
-   "returnsPer100": 30.3,
-   "meaningfulReturnShare": 0.752,
-   "moveShare": 0.357,
-   "restShare": 0.606,
-   "placesSeen": 349,
-   "firstVisits": 135,
-   "newPatterns": 130,
-   "pausesPer100": 7.7
+   "returnsPer100": 24.2,
+   "meaningfulReturnShare": 0.845,
+   "moveShare": 0.281,
+   "restShare": 0.652,
+   "placesSeen": 267,
+   "firstVisits": 96,
+   "newPatterns": 160,
+   "pausesPer100": 7.9
   },
   "deciles": [
    {
-    "returnsPer100": 16.8,
-    "meaningfulReturnShare": 0.565,
-    "moveShare": 0.365,
-    "restShare": 0.562,
-    "placesSeen": 198,
-    "firstVisits": 198,
-    "newPatterns": 132,
-    "pausesPer100": 7.5
+    "returnsPer100": 14,
+    "meaningfulReturnShare": 0.571,
+    "moveShare": 0.318,
+    "restShare": 0.647,
+    "placesSeen": 179,
+    "firstVisits": 179,
+    "newPatterns": 133,
+    "pausesPer100": 8
    },
    {
-    "returnsPer100": 16,
-    "meaningfulReturnShare": 0.744,
-    "moveShare": 0.21,
-    "restShare": 0.658,
-    "placesSeen": 75,
-    "firstVisits": 50,
-    "newPatterns": 64,
-    "pausesPer100": 6.7
-   },
-   {
-    "returnsPer100": 15.3,
-    "meaningfulReturnShare": 0.797,
-    "moveShare": 0.189,
-    "restShare": 0.651,
-    "placesSeen": 60,
-    "firstVisits": 36,
-    "newPatterns": 48,
-    "pausesPer100": 6.7
-   },
-   {
-    "returnsPer100": 19.1,
-    "meaningfulReturnShare": 0.801,
-    "moveShare": 0.268,
-    "restShare": 0.667,
-    "placesSeen": 153,
-    "firstVisits": 77,
-    "newPatterns": 96,
-    "pausesPer100": 5
-   },
-   {
-    "returnsPer100": 21.7,
-    "meaningfulReturnShare": 0.733,
-    "moveShare": 0.294,
-    "restShare": 0.64,
-    "placesSeen": 160,
-    "firstVisits": 77,
+    "returnsPer100": 15.8,
+    "meaningfulReturnShare": 0.734,
+    "moveShare": 0.228,
+    "restShare": 0.715,
+    "placesSeen": 114,
+    "firstVisits": 70,
     "newPatterns": 80,
-    "pausesPer100": 7.7
+    "pausesPer100": 8.2
    },
    {
-    "returnsPer100": 23,
-    "meaningfulReturnShare": 0.687,
-    "moveShare": 0.285,
-    "restShare": 0.654,
-    "placesSeen": 138,
-    "firstVisits": 55,
-    "newPatterns": 72,
-    "pausesPer100": 9.1
+    "returnsPer100": 17.5,
+    "meaningfulReturnShare": 0.72,
+    "moveShare": 0.244,
+    "restShare": 0.691,
+    "placesSeen": 132,
+    "firstVisits": 69,
+    "newPatterns": 64,
+    "pausesPer100": 8.2
    },
    {
-    "returnsPer100": 26.5,
-    "meaningfulReturnShare": 0.74,
-    "moveShare": 0.315,
-    "restShare": 0.641,
-    "placesSeen": 158,
-    "firstVisits": 50,
-    "newPatterns": 57,
-    "pausesPer100": 8.5
+    "returnsPer100": 27.8,
+    "meaningfulReturnShare": 0.705,
+    "moveShare": 0.359,
+    "restShare": 0.58,
+    "placesSeen": 187,
+    "firstVisits": 81,
+    "newPatterns": 56,
+    "pausesPer100": 7.3
    },
    {
-    "returnsPer100": 29.4,
-    "meaningfulReturnShare": 0.697,
-    "moveShare": 0.35,
-    "restShare": 0.593,
-    "placesSeen": 170,
-    "firstVisits": 56,
-    "newPatterns": 55,
-    "pausesPer100": 7.8
+    "returnsPer100": 22.8,
+    "meaningfulReturnShare": 0.75,
+    "moveShare": 0.282,
+    "restShare": 0.627,
+    "placesSeen": 155,
+    "firstVisits": 54,
+    "newPatterns": 52,
+    "pausesPer100": 8.3
    },
    {
-    "returnsPer100": 28.5,
-    "meaningfulReturnShare": 0.765,
-    "moveShare": 0.357,
-    "restShare": 0.612,
-    "placesSeen": 200,
-    "firstVisits": 72,
-    "newPatterns": 54,
+    "returnsPer100": 25.3,
+    "meaningfulReturnShare": 0.708,
+    "moveShare": 0.314,
+    "restShare": 0.559,
+    "placesSeen": 149,
+    "firstVisits": 61,
+    "newPatterns": 52,
+    "pausesPer100": 6.7
+   },
+   {
+    "returnsPer100": 22.2,
+    "meaningfulReturnShare": 0.797,
+    "moveShare": 0.256,
+    "restShare": 0.621,
+    "placesSeen": 116,
+    "firstVisits": 34,
+    "newPatterns": 67,
+    "pausesPer100": 6.2
+   },
+   {
+    "returnsPer100": 25.7,
+    "meaningfulReturnShare": 0.856,
+    "moveShare": 0.29,
+    "restShare": 0.619,
+    "placesSeen": 112,
+    "firstVisits": 33,
+    "newPatterns": 61,
+    "pausesPer100": 8.2
+   },
+   {
+    "returnsPer100": 24.2,
+    "meaningfulReturnShare": 0.843,
+    "moveShare": 0.278,
+    "restShare": 0.666,
+    "placesSeen": 142,
+    "firstVisits": 36,
+    "newPatterns": 64,
+    "pausesPer100": 8.1
+   },
+   {
+    "returnsPer100": 24,
+    "meaningfulReturnShare": 0.829,
+    "moveShare": 0.287,
+    "restShare": 0.647,
+    "placesSeen": 141,
+    "firstVisits": 47,
+    "newPatterns": 64,
     "pausesPer100": 7.6
-   },
-   {
-    "returnsPer100": 30.9,
-    "meaningfulReturnShare": 0.761,
-    "moveShare": 0.335,
-    "restShare": 0.618,
-    "placesSeen": 150,
-    "firstVisits": 26,
-    "newPatterns": 51,
-    "pausesPer100": 7.4
    }
   ],
-  "seconds": 14.3
+  "seconds": 12.7
  },
  {
   "corpus": "references",
@@ -3847,8 +3847,8 @@
     "detour": 5.89,
     "threshold": 6.09
    },
-   "meaningfulReturnShare": 0.567,
-   "innerMovingPauseShare": 0.422,
+   "meaningfulReturnShare": 0.608,
+   "innerMovingPauseShare": 0.631,
    "meanTurnAngle": 124.4,
    "textSpeed": 0.311,
    "innerSpeed": 0.596,
@@ -3859,29 +3859,29 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 1934
+     "count": 1944
     },
     {
      "chain": "turn>return>turn",
-     "count": 1387
+     "count": 1405
     },
     {
      "chain": "return>return>turn",
-     "count": 607
+     "count": 613
     },
     {
      "chain": "turn>return>return",
-     "count": 437
+     "count": 438
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 394
+     "count": 399
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 37,
-   "meaningfulReturnShare": 0.405,
+   "meaningfulReturnShare": 0.481,
    "moveShare": 0.572,
    "restShare": 0.245,
    "placesSeen": 504,
@@ -3891,7 +3891,7 @@
   },
   "lastQuarter": {
    "returnsPer100": 54.6,
-   "meaningfulReturnShare": 0.664,
+   "meaningfulReturnShare": 0.674,
    "moveShare": 0.587,
    "restShare": 0.254,
    "placesSeen": 415,
@@ -3902,7 +3902,7 @@
   "deciles": [
    {
     "returnsPer100": 31,
-    "meaningfulReturnShare": 0.371,
+    "meaningfulReturnShare": 0.381,
     "moveShare": 0.602,
     "restShare": 0.235,
     "placesSeen": 293,
@@ -3912,67 +3912,67 @@
    },
    {
     "returnsPer100": 38.9,
-    "meaningfulReturnShare": 0.393,
+    "meaningfulReturnShare": 0.494,
     "moveShare": 0.529,
     "restShare": 0.249,
     "placesSeen": 237,
     "firstVisits": 140,
-    "newPatterns": 50,
+    "newPatterns": 48,
     "pausesPer100": 4.8
    },
    {
     "returnsPer100": 45.7,
-    "meaningfulReturnShare": 0.42,
+    "meaningfulReturnShare": 0.58,
     "moveShare": 0.569,
     "restShare": 0.233,
     "placesSeen": 242,
     "firstVisits": 112,
-    "newPatterns": 54,
+    "newPatterns": 56,
     "pausesPer100": 5.1
    },
    {
     "returnsPer100": 51.7,
-    "meaningfulReturnShare": 0.528,
+    "meaningfulReturnShare": 0.594,
     "moveShare": 0.616,
     "restShare": 0.247,
     "placesSeen": 259,
     "firstVisits": 99,
-    "newPatterns": 48,
+    "newPatterns": 55,
     "pausesPer100": 4.2
    },
    {
     "returnsPer100": 49,
-    "meaningfulReturnShare": 0.631,
+    "meaningfulReturnShare": 0.614,
     "moveShare": 0.557,
     "restShare": 0.26,
     "placesSeen": 221,
     "firstVisits": 67,
-    "newPatterns": 56,
+    "newPatterns": 49,
     "pausesPer100": 4.6
    },
    {
     "returnsPer100": 56.2,
-    "meaningfulReturnShare": 0.612,
+    "meaningfulReturnShare": 0.642,
     "moveShare": 0.614,
     "restShare": 0.233,
     "placesSeen": 239,
     "firstVisits": 52,
-    "newPatterns": 53,
+    "newPatterns": 54,
     "pausesPer100": 3.3
    },
    {
     "returnsPer100": 53.2,
-    "meaningfulReturnShare": 0.615,
+    "meaningfulReturnShare": 0.639,
     "moveShare": 0.596,
     "restShare": 0.249,
     "placesSeen": 266,
     "firstVisits": 64,
-    "newPatterns": 51,
+    "newPatterns": 50,
     "pausesPer100": 3.6
    },
    {
     "returnsPer100": 55.8,
-    "meaningfulReturnShare": 0.633,
+    "meaningfulReturnShare": 0.659,
     "moveShare": 0.593,
     "restShare": 0.265,
     "placesSeen": 210,
@@ -3982,7 +3982,7 @@
    },
    {
     "returnsPer100": 54.3,
-    "meaningfulReturnShare": 0.589,
+    "meaningfulReturnShare": 0.617,
     "moveShare": 0.554,
     "restShare": 0.244,
     "placesSeen": 197,
@@ -4001,7 +4001,7 @@
     "pausesPer100": 3.7
    }
   ],
-  "seconds": 18.6
+  "seconds": 18.7
  },
  {
   "corpus": "references",
@@ -4009,181 +4009,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.368,
-  "sleeps": 75,
-  "patterns": 99,
-  "patternsBorn": 675,
-  "patternsMerged": 300,
-  "patternsForgotten": 276,
+  "coverage": 0.41,
+  "sleeps": 67,
+  "patterns": 100,
+  "patternsBorn": 620,
+  "patternsMerged": 268,
+  "patternsForgotten": 252,
   "signature": {
    "steps": 10001,
-   "places": 709,
+   "places": 789,
    "documents": 4,
-   "moveShare": 0.258,
+   "moveShare": 0.349,
    "rates": {
-    "return": 18.73,
-    "pause": 6.92,
-    "turn": 18.27,
-    "acceleration": 6.97,
-    "slowing": 7.24,
-    "detour": 2.26,
-    "threshold": 6.85
+    "return": 27.02,
+    "pause": 7.4,
+    "turn": 23.37,
+    "acceleration": 7.15,
+    "slowing": 7.19,
+    "detour": 3.89,
+    "threshold": 6.3
    },
-   "meaningfulReturnShare": 0.696,
-   "innerMovingPauseShare": 0.536,
-   "meanTurnAngle": 130.4,
-   "textSpeed": 0.138,
-   "innerSpeed": 0.671,
-   "loopsPerPlace": 0.578,
-   "branchingShare": 0.509,
-   "reconnectionsPer100": 9.43,
-   "crossDocumentShare": 0.241,
+   "meaningfulReturnShare": 0.64,
+   "innerMovingPauseShare": 0.477,
+   "meanTurnAngle": 124.8,
+   "textSpeed": 0.186,
+   "innerSpeed": 0.693,
+   "loopsPerPlace": 0.843,
+   "branchingShare": 0.63,
+   "reconnectionsPer100": 16.43,
+   "crossDocumentShare": 0.311,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 522
+     "count": 785
     },
     {
      "chain": "turn>return>turn",
-     "count": 457
+     "count": 610
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 253
+     "count": 329
     },
     {
      "chain": "pause>return>turn",
-     "count": 252
+     "count": 287
     },
     {
      "chain": "acceleration>return>turn",
-     "count": 244
+     "count": 257
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 16,
-   "meaningfulReturnShare": 0.622,
-   "moveShare": 0.294,
-   "restShare": 0.646,
-   "placesSeen": 338,
-   "firstVisits": 338,
-   "newPatterns": 244,
-   "pausesPer100": 7.3
+   "returnsPer100": 22.1,
+   "meaningfulReturnShare": 0.495,
+   "moveShare": 0.38,
+   "restShare": 0.545,
+   "placesSeen": 398,
+   "firstVisits": 398,
+   "newPatterns": 219,
+   "pausesPer100": 8.2
   },
   "lastQuarter": {
-   "returnsPer100": 21.8,
-   "meaningfulReturnShare": 0.727,
-   "moveShare": 0.279,
-   "restShare": 0.589,
-   "placesSeen": 284,
-   "firstVisits": 154,
-   "newPatterns": 135,
-   "pausesPer100": 8.1
+   "returnsPer100": 26.2,
+   "meaningfulReturnShare": 0.724,
+   "moveShare": 0.29,
+   "restShare": 0.551,
+   "placesSeen": 235,
+   "firstVisits": 69,
+   "newPatterns": 131,
+   "pausesPer100": 6.3
   },
   "deciles": [
    {
-    "returnsPer100": 13.5,
-    "meaningfulReturnShare": 0.459,
-    "moveShare": 0.272,
-    "restShare": 0.661,
-    "placesSeen": 138,
-    "firstVisits": 138,
-    "newPatterns": 120,
-    "pausesPer100": 7.7
+    "returnsPer100": 20,
+    "meaningfulReturnShare": 0.25,
+    "moveShare": 0.391,
+    "restShare": 0.512,
+    "placesSeen": 192,
+    "firstVisits": 192,
+    "newPatterns": 129,
+    "pausesPer100": 8.1
    },
    {
-    "returnsPer100": 15.6,
-    "meaningfulReturnShare": 0.705,
-    "moveShare": 0.286,
-    "restShare": 0.653,
-    "placesSeen": 156,
-    "firstVisits": 130,
-    "newPatterns": 100,
+    "returnsPer100": 22.1,
+    "meaningfulReturnShare": 0.692,
+    "moveShare": 0.374,
+    "restShare": 0.574,
+    "placesSeen": 207,
+    "firstVisits": 153,
+    "newPatterns": 59,
+    "pausesPer100": 8
+   },
+   {
+    "returnsPer100": 26.1,
+    "meaningfulReturnShare": 0.609,
+    "moveShare": 0.38,
+    "restShare": 0.536,
+    "placesSeen": 206,
+    "firstVisits": 119,
+    "newPatterns": 55,
+    "pausesPer100": 8
+   },
+   {
+    "returnsPer100": 24.5,
+    "meaningfulReturnShare": 0.698,
+    "moveShare": 0.315,
+    "restShare": 0.618,
+    "placesSeen": 165,
+    "firstVisits": 70,
+    "newPatterns": 57,
+    "pausesPer100": 8.3
+   },
+   {
+    "returnsPer100": 29,
+    "meaningfulReturnShare": 0.607,
+    "moveShare": 0.354,
+    "restShare": 0.565,
+    "placesSeen": 185,
+    "firstVisits": 64,
+    "newPatterns": 56,
+    "pausesPer100": 7.5
+   },
+   {
+    "returnsPer100": 27.8,
+    "meaningfulReturnShare": 0.644,
+    "moveShare": 0.325,
+    "restShare": 0.553,
+    "placesSeen": 148,
+    "firstVisits": 47,
+    "newPatterns": 56,
+    "pausesPer100": 7.9
+   },
+   {
+    "returnsPer100": 34,
+    "meaningfulReturnShare": 0.674,
+    "moveShare": 0.381,
+    "restShare": 0.564,
+    "placesSeen": 182,
+    "firstVisits": 41,
+    "newPatterns": 48,
+    "pausesPer100": 7.4
+   },
+   {
+    "returnsPer100": 38.7,
+    "meaningfulReturnShare": 0.656,
+    "moveShare": 0.439,
+    "restShare": 0.503,
+    "placesSeen": 209,
+    "firstVisits": 52,
+    "newPatterns": 56,
     "pausesPer100": 6.5
    },
    {
-    "returnsPer100": 23.6,
-    "meaningfulReturnShare": 0.708,
-    "moveShare": 0.388,
-    "restShare": 0.585,
-    "placesSeen": 238,
-    "firstVisits": 152,
-    "newPatterns": 56,
-    "pausesPer100": 7.6
+    "returnsPer100": 22.2,
+    "meaningfulReturnShare": 0.757,
+    "moveShare": 0.248,
+    "restShare": 0.561,
+    "placesSeen": 77,
+    "firstVisits": 26,
+    "newPatterns": 50,
+    "pausesPer100": 6.5
    },
    {
-    "returnsPer100": 23.3,
-    "meaningfulReturnShare": 0.751,
-    "moveShare": 0.309,
-    "restShare": 0.607,
-    "placesSeen": 143,
-    "firstVisits": 76,
-    "newPatterns": 48,
-    "pausesPer100": 6.9
-   },
-   {
-    "returnsPer100": 21.7,
-    "meaningfulReturnShare": 0.728,
-    "moveShare": 0.275,
-    "restShare": 0.637,
-    "placesSeen": 134,
-    "firstVisits": 58,
-    "newPatterns": 64,
-    "pausesPer100": 7.2
-   },
-   {
-    "returnsPer100": 10,
-    "meaningfulReturnShare": 0.74,
-    "moveShare": 0.1,
-    "restShare": 0.736,
-    "placesSeen": 16,
-    "firstVisits": 0,
-    "newPatterns": 72,
-    "pausesPer100": 4.3
-   },
-   {
-    "returnsPer100": 20.6,
-    "meaningfulReturnShare": 0.68,
-    "moveShare": 0.207,
-    "restShare": 0.628,
-    "placesSeen": 18,
-    "firstVisits": 1,
-    "newPatterns": 52,
-    "pausesPer100": 7.3
-   },
-   {
-    "returnsPer100": 16.1,
-    "meaningfulReturnShare": 0.646,
-    "moveShare": 0.191,
-    "restShare": 0.578,
-    "placesSeen": 74,
-    "firstVisits": 30,
-    "newPatterns": 56,
+    "returnsPer100": 25.8,
+    "meaningfulReturnShare": 0.733,
+    "moveShare": 0.283,
+    "restShare": 0.541,
+    "placesSeen": 106,
+    "firstVisits": 25,
+    "newPatterns": 54,
     "pausesPer100": 5.8
-   },
-   {
-    "returnsPer100": 20.1,
-    "meaningfulReturnShare": 0.687,
-    "moveShare": 0.261,
-    "restShare": 0.605,
-    "placesSeen": 117,
-    "firstVisits": 60,
-    "newPatterns": 52,
-    "pausesPer100": 7.8
-   },
-   {
-    "returnsPer100": 22.8,
-    "meaningfulReturnShare": 0.768,
-    "moveShare": 0.292,
-    "restShare": 0.577,
-    "placesSeen": 138,
-    "firstVisits": 64,
-    "newPatterns": 55,
-    "pausesPer100": 8.1
    }
   ],
-  "seconds": 13.2
+  "seconds": 15.4
  },
  {
   "corpus": "references",
@@ -4194,9 +4194,9 @@
   "coverage": 0.468,
   "sleeps": 65,
   "patterns": 100,
-  "patternsBorn": 598,
+  "patternsBorn": 599,
   "patternsMerged": 258,
-  "patternsForgotten": 240,
+  "patternsForgotten": 241,
   "signature": {
    "steps": 10001,
    "places": 900,
@@ -4209,10 +4209,10 @@
     "acceleration": 7.55,
     "slowing": 7.6,
     "detour": 6.24,
-    "threshold": 6.08
+    "threshold": 6.09
    },
-   "meaningfulReturnShare": 0.528,
-   "innerMovingPauseShare": 0.43,
+   "meaningfulReturnShare": 0.557,
+   "innerMovingPauseShare": 0.594,
    "meanTurnAngle": 124.6,
    "textSpeed": 0.3,
    "innerSpeed": 0.586,
@@ -4223,60 +4223,60 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 1938
+     "count": 1950
     },
     {
      "chain": "turn>return>turn",
-     "count": 1432
+     "count": 1433
     },
     {
      "chain": "return>return>turn",
-     "count": 599
+     "count": 595
     },
     {
      "chain": "turn>return>return",
-     "count": 461
+     "count": 466
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 402
+     "count": 399
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 38.3,
-   "meaningfulReturnShare": 0.38,
+   "meaningfulReturnShare": 0.402,
    "moveShare": 0.585,
    "restShare": 0.253,
    "placesSeen": 506,
    "firstVisits": 506,
-   "newPatterns": 206,
+   "newPatterns": 204,
    "pausesPer100": 4.8
   },
   "lastQuarter": {
    "returnsPer100": 55.7,
-   "meaningfulReturnShare": 0.573,
+   "meaningfulReturnShare": 0.632,
    "moveShare": 0.597,
    "restShare": 0.256,
    "placesSeen": 413,
    "firstVisits": 99,
-   "newPatterns": 133,
+   "newPatterns": 131,
    "pausesPer100": 4.5
   },
   "deciles": [
    {
     "returnsPer100": 27.6,
-    "meaningfulReturnShare": 0.33,
+    "meaningfulReturnShare": 0.326,
     "moveShare": 0.585,
     "restShare": 0.242,
     "placesSeen": 310,
     "firstVisits": 310,
-    "newPatterns": 126,
+    "newPatterns": 127,
     "pausesPer100": 4.9
    },
    {
     "returnsPer100": 43.7,
-    "meaningfulReturnShare": 0.391,
+    "meaningfulReturnShare": 0.394,
     "moveShare": 0.593,
     "restShare": 0.264,
     "placesSeen": 271,
@@ -4286,7 +4286,7 @@
    },
    {
     "returnsPer100": 51.3,
-    "meaningfulReturnShare": 0.501,
+    "meaningfulReturnShare": 0.534,
     "moveShare": 0.605,
     "restShare": 0.242,
     "placesSeen": 254,
@@ -4296,47 +4296,47 @@
    },
    {
     "returnsPer100": 45.9,
-    "meaningfulReturnShare": 0.514,
+    "meaningfulReturnShare": 0.499,
     "moveShare": 0.574,
     "restShare": 0.23,
     "placesSeen": 252,
     "firstVisits": 115,
-    "newPatterns": 56,
+    "newPatterns": 55,
     "pausesPer100": 5
    },
    {
     "returnsPer100": 49.4,
-    "meaningfulReturnShare": 0.441,
+    "meaningfulReturnShare": 0.453,
     "moveShare": 0.532,
     "restShare": 0.245,
     "placesSeen": 135,
     "firstVisits": 38,
-    "newPatterns": 48,
+    "newPatterns": 49,
     "pausesPer100": 5.7
    },
    {
     "returnsPer100": 53.6,
-    "meaningfulReturnShare": 0.588,
+    "meaningfulReturnShare": 0.616,
     "moveShare": 0.579,
     "restShare": 0.263,
     "placesSeen": 221,
     "firstVisits": 43,
-    "newPatterns": 55,
+    "newPatterns": 49,
     "pausesPer100": 4.4
    },
    {
     "returnsPer100": 57.4,
-    "meaningfulReturnShare": 0.659,
+    "meaningfulReturnShare": 0.681,
     "moveShare": 0.61,
     "restShare": 0.253,
     "placesSeen": 216,
     "firstVisits": 36,
-    "newPatterns": 49,
+    "newPatterns": 55,
     "pausesPer100": 3.6
    },
    {
     "returnsPer100": 53.9,
-    "meaningfulReturnShare": 0.566,
+    "meaningfulReturnShare": 0.631,
     "moveShare": 0.572,
     "restShare": 0.237,
     "placesSeen": 210,
@@ -4346,7 +4346,7 @@
    },
    {
     "returnsPer100": 57.9,
-    "meaningfulReturnShare": 0.549,
+    "meaningfulReturnShare": 0.603,
     "moveShare": 0.613,
     "restShare": 0.259,
     "placesSeen": 222,
@@ -4356,7 +4356,7 @@
    },
    {
     "returnsPer100": 56.5,
-    "meaningfulReturnShare": 0.595,
+    "meaningfulReturnShare": 0.654,
     "moveShare": 0.608,
     "restShare": 0.256,
     "placesSeen": 241,
@@ -4365,7 +4365,7 @@
     "pausesPer100": 3.7
    }
   ],
-  "seconds": 18
+  "seconds": 19.4
  },
  {
   "corpus": "references",
@@ -4373,181 +4373,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.394,
-  "sleeps": 73,
-  "patterns": 100,
-  "patternsBorn": 663,
-  "patternsMerged": 288,
-  "patternsForgotten": 275,
+  "coverage": 0.303,
+  "sleeps": 99,
+  "patterns": 91,
+  "patternsBorn": 861,
+  "patternsMerged": 396,
+  "patternsForgotten": 374,
   "signature": {
    "steps": 10001,
-   "places": 759,
+   "places": 583,
    "documents": 4,
-   "moveShare": 0.325,
+   "moveShare": 0.245,
    "rates": {
-    "return": 24.93,
-    "pause": 8.58,
-    "turn": 21.99,
-    "acceleration": 8.04,
-    "slowing": 7.8,
-    "detour": 4.39,
-    "threshold": 6.73
+    "return": 18.71,
+    "pause": 7.64,
+    "turn": 16.76,
+    "acceleration": 7.62,
+    "slowing": 8.15,
+    "detour": 3.43,
+    "threshold": 8.71
    },
-   "meaningfulReturnShare": 0.704,
-   "innerMovingPauseShare": 0.338,
-   "meanTurnAngle": 125.7,
-   "textSpeed": 0.175,
-   "innerSpeed": 0.633,
-   "loopsPerPlace": 0.715,
-   "branchingShare": 0.551,
-   "reconnectionsPer100": 15.31,
-   "crossDocumentShare": 0.369,
+   "meaningfulReturnShare": 0.74,
+   "innerMovingPauseShare": 0.399,
+   "meanTurnAngle": 126.7,
+   "textSpeed": 0.135,
+   "innerSpeed": 0.584,
+   "loopsPerPlace": 0.748,
+   "branchingShare": 0.587,
+   "reconnectionsPer100": 11.53,
+   "crossDocumentShare": 0.371,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 644
+     "count": 417
     },
     {
      "chain": "turn>return>turn",
-     "count": 527
+     "count": 335
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 341
+     "count": 276
     },
     {
-     "chain": "pause>return>turn",
-     "count": 311
+     "chain": "acceleration>return>turn",
+     "count": 247
     },
     {
      "chain": "detour>return>turn",
-     "count": 263
+     "count": 201
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 19.2,
-   "meaningfulReturnShare": 0.573,
-   "moveShare": 0.354,
-   "restShare": 0.59,
-   "placesSeen": 406,
-   "firstVisits": 406,
-   "newPatterns": 224,
-   "pausesPer100": 6.8
+   "returnsPer100": 19.9,
+   "meaningfulReturnShare": 0.629,
+   "moveShare": 0.324,
+   "restShare": 0.622,
+   "placesSeen": 314,
+   "firstVisits": 314,
+   "newPatterns": 218,
+   "pausesPer100": 8.3
   },
   "lastQuarter": {
-   "returnsPer100": 28,
-   "meaningfulReturnShare": 0.734,
-   "moveShare": 0.302,
-   "restShare": 0.659,
-   "placesSeen": 261,
-   "firstVisits": 56,
-   "newPatterns": 164,
-   "pausesPer100": 9.2
+   "returnsPer100": 21.8,
+   "meaningfulReturnShare": 0.758,
+   "moveShare": 0.254,
+   "restShare": 0.695,
+   "placesSeen": 241,
+   "firstVisits": 91,
+   "newPatterns": 222,
+   "pausesPer100": 7.5
   },
   "deciles": [
    {
-    "returnsPer100": 19.9,
-    "meaningfulReturnShare": 0.352,
-    "moveShare": 0.481,
-    "restShare": 0.473,
-    "placesSeen": 283,
-    "firstVisits": 283,
-    "newPatterns": 127,
-    "pausesPer100": 5.5
+    "returnsPer100": 16.5,
+    "meaningfulReturnShare": 0.552,
+    "moveShare": 0.36,
+    "restShare": 0.589,
+    "placesSeen": 196,
+    "firstVisits": 196,
+    "newPatterns": 128,
+    "pausesPer100": 8.2
    },
    {
-    "returnsPer100": 20.8,
-    "meaningfulReturnShare": 0.726,
-    "moveShare": 0.307,
-    "restShare": 0.635,
-    "placesSeen": 152,
-    "firstVisits": 99,
-    "newPatterns": 56,
-    "pausesPer100": 8
+    "returnsPer100": 22,
+    "meaningfulReturnShare": 0.632,
+    "moveShare": 0.317,
+    "restShare": 0.632,
+    "placesSeen": 155,
+    "firstVisits": 97,
+    "newPatterns": 63,
+    "pausesPer100": 8.5
+   },
+   {
+    "returnsPer100": 22,
+    "meaningfulReturnShare": 0.736,
+    "moveShare": 0.284,
+    "restShare": 0.663,
+    "placesSeen": 146,
+    "firstVisits": 64,
+    "newPatterns": 57,
+    "pausesPer100": 8.5
+   },
+   {
+    "returnsPer100": 19.5,
+    "meaningfulReturnShare": 0.774,
+    "moveShare": 0.248,
+    "restShare": 0.702,
+    "placesSeen": 119,
+    "firstVisits": 53,
+    "newPatterns": 64,
+    "pausesPer100": 8.8
+   },
+   {
+    "returnsPer100": 19.1,
+    "meaningfulReturnShare": 0.775,
+    "moveShare": 0.239,
+    "restShare": 0.715,
+    "placesSeen": 122,
+    "firstVisits": 48,
+    "newPatterns": 72,
+    "pausesPer100": 8.9
    },
    {
     "returnsPer100": 16.6,
-    "meaningfulReturnShare": 0.783,
-    "moveShare": 0.222,
-    "restShare": 0.711,
-    "placesSeen": 112,
-    "firstVisits": 56,
-    "newPatterns": 72,
-    "pausesPer100": 7.7
+    "meaningfulReturnShare": 0.855,
+    "moveShare": 0.181,
+    "restShare": 0.738,
+    "placesSeen": 68,
+    "firstVisits": 15,
+    "newPatterns": 88,
+    "pausesPer100": 6.9
    },
    {
-    "returnsPer100": 28.6,
-    "meaningfulReturnShare": 0.72,
-    "moveShare": 0.374,
-    "restShare": 0.604,
-    "placesSeen": 198,
-    "firstVisits": 88,
-    "newPatterns": 48,
-    "pausesPer100": 9.1
+    "returnsPer100": 8.2,
+    "meaningfulReturnShare": 0.829,
+    "moveShare": 0.083,
+    "restShare": 0.799,
+    "placesSeen": 7,
+    "firstVisits": 1,
+    "newPatterns": 128,
+    "pausesPer100": 4.2
    },
    {
-    "returnsPer100": 25.4,
-    "meaningfulReturnShare": 0.72,
-    "moveShare": 0.319,
-    "restShare": 0.628,
-    "placesSeen": 142,
-    "firstVisits": 65,
-    "newPatterns": 63,
-    "pausesPer100": 9.1
+    "returnsPer100": 19.5,
+    "meaningfulReturnShare": 0.774,
+    "moveShare": 0.243,
+    "restShare": 0.699,
+    "placesSeen": 132,
+    "firstVisits": 48,
+    "newPatterns": 88,
+    "pausesPer100": 8.3
    },
    {
-    "returnsPer100": 29.5,
-    "meaningfulReturnShare": 0.766,
-    "moveShare": 0.333,
-    "restShare": 0.63,
-    "placesSeen": 161,
+    "returnsPer100": 22.2,
+    "meaningfulReturnShare": 0.757,
+    "moveShare": 0.26,
+    "restShare": 0.697,
+    "placesSeen": 125,
     "firstVisits": 38,
-    "newPatterns": 49,
-    "pausesPer100": 9.2
+    "newPatterns": 69,
+    "pausesPer100": 7.3
    },
    {
-    "returnsPer100": 25.6,
-    "meaningfulReturnShare": 0.723,
-    "moveShare": 0.296,
-    "restShare": 0.668,
-    "placesSeen": 149,
-    "firstVisits": 40,
-    "newPatterns": 56,
-    "pausesPer100": 9.3
-   },
-   {
-    "returnsPer100": 25.7,
-    "meaningfulReturnShare": 0.735,
-    "moveShare": 0.308,
-    "restShare": 0.675,
-    "placesSeen": 169,
-    "firstVisits": 51,
-    "newPatterns": 73,
-    "pausesPer100": 9.2
-   },
-   {
-    "returnsPer100": 26.4,
-    "meaningfulReturnShare": 0.708,
-    "moveShare": 0.281,
-    "restShare": 0.667,
-    "placesSeen": 85,
-    "firstVisits": 17,
-    "newPatterns": 48,
-    "pausesPer100": 9.6
-   },
-   {
-    "returnsPer100": 30.8,
-    "meaningfulReturnShare": 0.74,
-    "moveShare": 0.33,
-    "restShare": 0.632,
-    "placesSeen": 159,
-    "firstVisits": 22,
-    "newPatterns": 71,
-    "pausesPer100": 9.1
+    "returnsPer100": 21.5,
+    "meaningfulReturnShare": 0.763,
+    "moveShare": 0.238,
+    "restShare": 0.703,
+    "placesSeen": 114,
+    "firstVisits": 23,
+    "newPatterns": 104,
+    "pausesPer100": 6.8
    }
   ],
-  "seconds": 15.4
+  "seconds": 13.6
  },
  {
   "corpus": "references",
@@ -4570,13 +4570,13 @@
     "return": 51.39,
     "pause": 4.07,
     "turn": 41.1,
-    "acceleration": 7.76,
+    "acceleration": 7.77,
     "slowing": 7.67,
     "detour": 6.37,
     "threshold": 6.14
    },
-   "meaningfulReturnShare": 0.593,
-   "innerMovingPauseShare": 0.69,
+   "meaningfulReturnShare": 0.57,
+   "innerMovingPauseShare": 0.708,
    "meanTurnAngle": 124.7,
    "textSpeed": 0.31,
    "innerSpeed": 0.579,
@@ -4587,39 +4587,39 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 2102
+     "count": 2107
     },
     {
      "chain": "turn>return>turn",
-     "count": 1562
+     "count": 1571
     },
     {
      "chain": "return>return>turn",
-     "count": 557
+     "count": 561
     },
     {
      "chain": "turn>return>return",
-     "count": 435
+     "count": 437
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 418
+     "count": 409
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 41.8,
-   "meaningfulReturnShare": 0.477,
+   "meaningfulReturnShare": 0.501,
    "moveShare": 0.645,
    "restShare": 0.226,
    "placesSeen": 568,
    "firstVisits": 568,
-   "newPatterns": 210,
+   "newPatterns": 212,
    "pausesPer100": 3.3
   },
   "lastQuarter": {
    "returnsPer100": 56.4,
-   "meaningfulReturnShare": 0.649,
+   "meaningfulReturnShare": 0.625,
    "moveShare": 0.605,
    "restShare": 0.241,
    "placesSeen": 412,
@@ -4630,7 +4630,7 @@
   "deciles": [
    {
     "returnsPer100": 31.8,
-    "meaningfulReturnShare": 0.472,
+    "meaningfulReturnShare": 0.469,
     "moveShare": 0.669,
     "restShare": 0.232,
     "placesSeen": 352,
@@ -4640,7 +4640,7 @@
    },
    {
     "returnsPer100": 48.1,
-    "meaningfulReturnShare": 0.455,
+    "meaningfulReturnShare": 0.476,
     "moveShare": 0.632,
     "restShare": 0.229,
     "placesSeen": 274,
@@ -4650,7 +4650,7 @@
    },
    {
     "returnsPer100": 50,
-    "meaningfulReturnShare": 0.538,
+    "meaningfulReturnShare": 0.584,
     "moveShare": 0.584,
     "restShare": 0.23,
     "placesSeen": 227,
@@ -4660,57 +4660,57 @@
    },
    {
     "returnsPer100": 52.1,
-    "meaningfulReturnShare": 0.589,
+    "meaningfulReturnShare": 0.553,
     "moveShare": 0.592,
     "restShare": 0.27,
     "placesSeen": 227,
     "firstVisits": 71,
-    "newPatterns": 48,
+    "newPatterns": 50,
     "pausesPer100": 4.4
    },
    {
     "returnsPer100": 45.5,
-    "meaningfulReturnShare": 0.58,
+    "meaningfulReturnShare": 0.536,
     "moveShare": 0.521,
     "restShare": 0.243,
     "placesSeen": 184,
     "firstVisits": 66,
-    "newPatterns": 53,
+    "newPatterns": 54,
     "pausesPer100": 6.4
    },
    {
     "returnsPer100": 56,
-    "meaningfulReturnShare": 0.637,
+    "meaningfulReturnShare": 0.575,
     "moveShare": 0.605,
     "restShare": 0.242,
     "placesSeen": 226,
     "firstVisits": 45,
-    "newPatterns": 55,
+    "newPatterns": 52,
     "pausesPer100": 3.7
    },
    {
     "returnsPer100": 54.3,
-    "meaningfulReturnShare": 0.615,
+    "meaningfulReturnShare": 0.556,
     "moveShare": 0.58,
     "restShare": 0.245,
     "placesSeen": 212,
     "firstVisits": 37,
-    "newPatterns": 51,
+    "newPatterns": 52,
     "pausesPer100": 4.2
    },
    {
     "returnsPer100": 66.5,
-    "meaningfulReturnShare": 0.687,
+    "meaningfulReturnShare": 0.636,
     "moveShare": 0.693,
     "restShare": 0.23,
     "placesSeen": 247,
     "firstVisits": 28,
-    "newPatterns": 57,
+    "newPatterns": 56,
     "pausesPer100": 2.7
    },
    {
     "returnsPer100": 55.6,
-    "meaningfulReturnShare": 0.656,
+    "meaningfulReturnShare": 0.628,
     "moveShare": 0.631,
     "restShare": 0.24,
     "placesSeen": 259,
@@ -4720,7 +4720,7 @@
    },
    {
     "returnsPer100": 54,
-    "meaningfulReturnShare": 0.601,
+    "meaningfulReturnShare": 0.612,
     "moveShare": 0.556,
     "restShare": 0.241,
     "placesSeen": 178,
@@ -4729,7 +4729,7 @@
     "pausesPer100": 5.1
    }
   ],
-  "seconds": 20.2
+  "seconds": 19.4
  },
  {
   "corpus": "references",
@@ -4737,181 +4737,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.391,
-  "sleeps": 73,
+  "coverage": 0.385,
+  "sleeps": 75,
   "patterns": 100,
-  "patternsBorn": 660,
-  "patternsMerged": 288,
-  "patternsForgotten": 272,
+  "patternsBorn": 676,
+  "patternsMerged": 296,
+  "patternsForgotten": 280,
   "signature": {
    "steps": 10001,
-   "places": 753,
+   "places": 742,
    "documents": 4,
-   "moveShare": 0.335,
+   "moveShare": 0.318,
    "rates": {
-    "return": 26,
-    "pause": 8.07,
-    "turn": 22.15,
-    "acceleration": 8.02,
-    "slowing": 7.89,
-    "detour": 4.46,
-    "threshold": 6.7
+    "return": 24.43,
+    "pause": 8.5,
+    "turn": 21.3,
+    "acceleration": 7.81,
+    "slowing": 8.16,
+    "detour": 3.7,
+    "threshold": 6.86
    },
-   "meaningfulReturnShare": 0.721,
-   "innerMovingPauseShare": 0.353,
-   "meanTurnAngle": 122.9,
-   "textSpeed": 0.172,
-   "innerSpeed": 0.644,
-   "loopsPerPlace": 0.823,
-   "branchingShare": 0.59,
-   "reconnectionsPer100": 17.89,
-   "crossDocumentShare": 0.39,
+   "meaningfulReturnShare": 0.712,
+   "innerMovingPauseShare": 0.392,
+   "meanTurnAngle": 124.1,
+   "textSpeed": 0.159,
+   "innerSpeed": 0.637,
+   "loopsPerPlace": 0.705,
+   "branchingShare": 0.543,
+   "reconnectionsPer100": 14.97,
+   "crossDocumentShare": 0.307,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 692
+     "count": 649
     },
     {
      "chain": "turn>return>turn",
-     "count": 536
+     "count": 544
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 313
+     "count": 325
     },
     {
      "chain": "pause>return>turn",
-     "count": 271
+     "count": 299
     },
     {
      "chain": "acceleration>return>turn",
-     "count": 248
+     "count": 224
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 20,
-   "meaningfulReturnShare": 0.627,
-   "moveShare": 0.349,
-   "restShare": 0.606,
-   "placesSeen": 375,
-   "firstVisits": 375,
-   "newPatterns": 220,
-   "pausesPer100": 8.4
+   "returnsPer100": 23.3,
+   "meaningfulReturnShare": 0.527,
+   "moveShare": 0.386,
+   "restShare": 0.557,
+   "placesSeen": 385,
+   "firstVisits": 385,
+   "newPatterns": 204,
+   "pausesPer100": 8
   },
   "lastQuarter": {
-   "returnsPer100": 30.3,
-   "meaningfulReturnShare": 0.756,
-   "moveShare": 0.339,
-   "restShare": 0.609,
-   "placesSeen": 319,
-   "firstVisits": 89,
+   "returnsPer100": 27.7,
+   "meaningfulReturnShare": 0.818,
+   "moveShare": 0.32,
+   "restShare": 0.628,
+   "placesSeen": 312,
+   "firstVisits": 107,
    "newPatterns": 144,
-   "pausesPer100": 7.5
+   "pausesPer100": 8.4
   },
   "deciles": [
    {
-    "returnsPer100": 14.8,
-    "meaningfulReturnShare": 0.432,
-    "moveShare": 0.363,
-    "restShare": 0.584,
-    "placesSeen": 216,
-    "firstVisits": 216,
-    "newPatterns": 131,
-    "pausesPer100": 8.6
-   },
-   {
-    "returnsPer100": 23.7,
-    "meaningfulReturnShare": 0.738,
-    "moveShare": 0.34,
-    "restShare": 0.617,
-    "placesSeen": 166,
-    "firstVisits": 103,
-    "newPatterns": 59,
-    "pausesPer100": 8.2
-   },
-   {
-    "returnsPer100": 24.5,
-    "meaningfulReturnShare": 0.698,
-    "moveShare": 0.362,
-    "restShare": 0.606,
-    "placesSeen": 215,
-    "firstVisits": 117,
-    "newPatterns": 54,
-    "pausesPer100": 8.2
-   },
-   {
-    "returnsPer100": 24.9,
-    "meaningfulReturnShare": 0.767,
-    "moveShare": 0.321,
-    "restShare": 0.63,
-    "placesSeen": 169,
-    "firstVisits": 72,
-    "newPatterns": 56,
-    "pausesPer100": 8.8
-   },
-   {
-    "returnsPer100": 25.6,
-    "meaningfulReturnShare": 0.754,
-    "moveShare": 0.302,
-    "restShare": 0.658,
-    "placesSeen": 143,
-    "firstVisits": 46,
-    "newPatterns": 56,
-    "pausesPer100": 9
-   },
-   {
-    "returnsPer100": 32.6,
-    "meaningfulReturnShare": 0.715,
-    "moveShare": 0.379,
+    "returnsPer100": 14.9,
+    "meaningfulReturnShare": 0.349,
+    "moveShare": 0.333,
     "restShare": 0.586,
-    "placesSeen": 180,
-    "firstVisits": 53,
-    "newPatterns": 55,
+    "placesSeen": 185,
+    "firstVisits": 185,
+    "newPatterns": 123,
+    "pausesPer100": 7.9
+   },
+   {
+    "returnsPer100": 29.2,
+    "meaningfulReturnShare": 0.582,
+    "moveShare": 0.421,
+    "restShare": 0.537,
+    "placesSeen": 195,
+    "firstVisits": 129,
+    "newPatterns": 57,
     "pausesPer100": 8.1
    },
    {
-    "returnsPer100": 27.3,
-    "meaningfulReturnShare": 0.755,
-    "moveShare": 0.32,
-    "restShare": 0.616,
-    "placesSeen": 153,
-    "firstVisits": 47,
-    "newPatterns": 57,
-    "pausesPer100": 7.7
+    "returnsPer100": 27.1,
+    "meaningfulReturnShare": 0.616,
+    "moveShare": 0.382,
+    "restShare": 0.569,
+    "placesSeen": 194,
+    "firstVisits": 111,
+    "newPatterns": 56,
+    "pausesPer100": 8.4
    },
    {
-    "returnsPer100": 25.8,
-    "meaningfulReturnShare": 0.674,
-    "moveShare": 0.281,
-    "restShare": 0.638,
-    "placesSeen": 107,
-    "firstVisits": 23,
-    "newPatterns": 72,
-    "pausesPer100": 6.9
+    "returnsPer100": 22.3,
+    "meaningfulReturnShare": 0.717,
+    "moveShare": 0.311,
+    "restShare": 0.646,
+    "placesSeen": 177,
+    "firstVisits": 88,
+    "newPatterns": 50,
+    "pausesPer100": 9.3
    },
    {
-    "returnsPer100": 30.4,
-    "meaningfulReturnShare": 0.77,
-    "moveShare": 0.331,
-    "restShare": 0.606,
-    "placesSeen": 168,
-    "firstVisits": 27,
+    "returnsPer100": 24.8,
+    "meaningfulReturnShare": 0.766,
+    "moveShare": 0.259,
+    "restShare": 0.661,
+    "placesSeen": 72,
+    "firstVisits": 11,
+    "newPatterns": 84,
+    "pausesPer100": 8.7
+   },
+   {
+    "returnsPer100": 22.8,
+    "meaningfulReturnShare": 0.789,
+    "moveShare": 0.287,
+    "restShare": 0.666,
+    "placesSeen": 155,
+    "firstVisits": 59,
+    "newPatterns": 71,
+    "pausesPer100": 8.9
+   },
+   {
+    "returnsPer100": 22.4,
+    "meaningfulReturnShare": 0.728,
+    "moveShare": 0.266,
+    "restShare": 0.659,
+    "placesSeen": 102,
+    "firstVisits": 42,
     "newPatterns": 62,
-    "pausesPer100": 7.8
+    "pausesPer100": 8.1
    },
    {
-    "returnsPer100": 30.4,
-    "meaningfulReturnShare": 0.77,
-    "moveShare": 0.353,
-    "restShare": 0.605,
-    "placesSeen": 176,
-    "firstVisits": 49,
-    "newPatterns": 58,
-    "pausesPer100": 7.4
+    "returnsPer100": 21.4,
+    "meaningfulReturnShare": 0.832,
+    "moveShare": 0.244,
+    "restShare": 0.686,
+    "placesSeen": 107,
+    "firstVisits": 30,
+    "newPatterns": 66,
+    "pausesPer100": 8.9
+   },
+   {
+    "returnsPer100": 28.2,
+    "meaningfulReturnShare": 0.826,
+    "moveShare": 0.347,
+    "restShare": 0.611,
+    "placesSeen": 184,
+    "firstVisits": 65,
+    "newPatterns": 51,
+    "pausesPer100": 9
+   },
+   {
+    "returnsPer100": 31.2,
+    "meaningfulReturnShare": 0.792,
+    "moveShare": 0.334,
+    "restShare": 0.607,
+    "placesSeen": 134,
+    "firstVisits": 22,
+    "newPatterns": 56,
+    "pausesPer100": 7.7
    }
   ],
-  "seconds": 14.3
+  "seconds": 14.2
  },
  {
   "corpus": "references",
@@ -4921,8 +4921,8 @@
   "passages": 1925,
   "coverage": 0.459,
   "sleeps": 65,
-  "patterns": 100,
-  "patternsBorn": 599,
+  "patterns": 99,
+  "patternsBorn": 598,
   "patternsMerged": 259,
   "patternsForgotten": 240,
   "signature": {
@@ -4937,10 +4937,10 @@
     "acceleration": 7.7,
     "slowing": 7.81,
     "detour": 5.66,
-    "threshold": 6.09
+    "threshold": 6.08
    },
-   "meaningfulReturnShare": 0.58,
-   "innerMovingPauseShare": 0.564,
+   "meaningfulReturnShare": 0.577,
+   "innerMovingPauseShare": 0.566,
    "meanTurnAngle": 125.3,
    "textSpeed": 0.295,
    "innerSpeed": 0.589,
@@ -4951,29 +4951,29 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 1977
+     "count": 1973
     },
     {
      "chain": "turn>return>turn",
-     "count": 1467
+     "count": 1462
     },
     {
      "chain": "return>return>turn",
-     "count": 524
+     "count": 525
     },
     {
      "chain": "turn>return>return",
-     "count": 425
+     "count": 435
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 416
+     "count": 418
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 37.4,
-   "meaningfulReturnShare": 0.513,
+   "meaningfulReturnShare": 0.509,
    "moveShare": 0.583,
    "restShare": 0.229,
    "placesSeen": 523,
@@ -4983,18 +4983,18 @@
   },
   "lastQuarter": {
    "returnsPer100": 58.8,
-   "meaningfulReturnShare": 0.675,
+   "meaningfulReturnShare": 0.676,
    "moveShare": 0.613,
    "restShare": 0.236,
    "placesSeen": 365,
    "firstVisits": 62,
-   "newPatterns": 136,
+   "newPatterns": 135,
    "pausesPer100": 4.1
   },
   "deciles": [
    {
     "returnsPer100": 30.2,
-    "meaningfulReturnShare": 0.407,
+    "meaningfulReturnShare": 0.424,
     "moveShare": 0.598,
     "restShare": 0.213,
     "placesSeen": 297,
@@ -5004,7 +5004,7 @@
    },
    {
     "returnsPer100": 41.2,
-    "meaningfulReturnShare": 0.578,
+    "meaningfulReturnShare": 0.551,
     "moveShare": 0.573,
     "restShare": 0.241,
     "placesSeen": 270,
@@ -5014,37 +5014,37 @@
    },
    {
     "returnsPer100": 47.1,
-    "meaningfulReturnShare": 0.571,
+    "meaningfulReturnShare": 0.563,
     "moveShare": 0.582,
     "restShare": 0.253,
     "placesSeen": 260,
     "firstVisits": 111,
-    "newPatterns": 54,
+    "newPatterns": 55,
     "pausesPer100": 4.3
    },
    {
     "returnsPer100": 47,
-    "meaningfulReturnShare": 0.517,
+    "meaningfulReturnShare": 0.513,
     "moveShare": 0.548,
     "restShare": 0.258,
     "placesSeen": 229,
     "firstVisits": 78,
-    "newPatterns": 57,
+    "newPatterns": 55,
     "pausesPer100": 4.1
    },
    {
     "returnsPer100": 52.7,
-    "meaningfulReturnShare": 0.507,
+    "meaningfulReturnShare": 0.524,
     "moveShare": 0.551,
     "restShare": 0.246,
     "placesSeen": 185,
     "firstVisits": 24,
-    "newPatterns": 48,
+    "newPatterns": 49,
     "pausesPer100": 5.8
    },
    {
     "returnsPer100": 45.9,
-    "meaningfulReturnShare": 0.582,
+    "meaningfulReturnShare": 0.575,
     "moveShare": 0.541,
     "restShare": 0.229,
     "placesSeen": 234,
@@ -5054,7 +5054,7 @@
    },
    {
     "returnsPer100": 50,
-    "meaningfulReturnShare": 0.538,
+    "meaningfulReturnShare": 0.53,
     "moveShare": 0.549,
     "restShare": 0.221,
     "placesSeen": 183,
@@ -5064,7 +5064,7 @@
    },
    {
     "returnsPer100": 49.4,
-    "meaningfulReturnShare": 0.619,
+    "meaningfulReturnShare": 0.609,
     "moveShare": 0.519,
     "restShare": 0.233,
     "placesSeen": 141,
@@ -5074,7 +5074,7 @@
    },
    {
     "returnsPer100": 54.6,
-    "meaningfulReturnShare": 0.65,
+    "meaningfulReturnShare": 0.676,
     "moveShare": 0.58,
     "restShare": 0.255,
     "placesSeen": 237,
@@ -5084,16 +5084,16 @@
    },
    {
     "returnsPer100": 65.8,
-    "meaningfulReturnShare": 0.713,
+    "meaningfulReturnShare": 0.693,
     "moveShare": 0.68,
     "restShare": 0.23,
     "placesSeen": 236,
     "firstVisits": 22,
-    "newPatterns": 56,
+    "newPatterns": 55,
     "pausesPer100": 2.6
    }
   ],
-  "seconds": 17.4
+  "seconds": 20.2
  },
  {
   "corpus": "references",
@@ -5101,181 +5101,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.346,
-  "sleeps": 89,
+  "coverage": 0.407,
+  "sleeps": 87,
   "patterns": 100,
-  "patternsBorn": 782,
-  "patternsMerged": 352,
-  "patternsForgotten": 330,
+  "patternsBorn": 772,
+  "patternsMerged": 344,
+  "patternsForgotten": 328,
   "signature": {
    "steps": 10001,
-   "places": 667,
+   "places": 783,
    "documents": 4,
-   "moveShare": 0.298,
+   "moveShare": 0.308,
    "rates": {
-    "return": 23.16,
-    "pause": 7.72,
-    "turn": 20.01,
-    "acceleration": 7.58,
-    "slowing": 7.73,
-    "detour": 3.93,
-    "threshold": 7.92
+    "return": 22.94,
+    "pause": 7.23,
+    "turn": 21.01,
+    "acceleration": 7.24,
+    "slowing": 7.45,
+    "detour": 3.98,
+    "threshold": 7.82
    },
-   "meaningfulReturnShare": 0.69,
-   "innerMovingPauseShare": 0.404,
-   "meanTurnAngle": 123.5,
-   "textSpeed": 0.147,
-   "innerSpeed": 0.623,
-   "loopsPerPlace": 0.759,
-   "branchingShare": 0.573,
-   "reconnectionsPer100": 15.98,
-   "crossDocumentShare": 0.373,
+   "meaningfulReturnShare": 0.687,
+   "innerMovingPauseShare": 0.411,
+   "meanTurnAngle": 124.7,
+   "textSpeed": 0.161,
+   "innerSpeed": 0.626,
+   "loopsPerPlace": 0.751,
+   "branchingShare": 0.572,
+   "reconnectionsPer100": 15.52,
+   "crossDocumentShare": 0.361,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 578
+     "count": 644
     },
     {
      "chain": "turn>return>turn",
-     "count": 447
+     "count": 508
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 299
+     "count": 307
     },
     {
      "chain": "pause>return>turn",
-     "count": 277
+     "count": 252
     },
     {
-     "chain": "acceleration>return>turn",
-     "count": 221
+     "chain": "detour>return>turn",
+     "count": 231
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 18.2,
-   "meaningfulReturnShare": 0.632,
-   "moveShare": 0.321,
-   "restShare": 0.627,
-   "placesSeen": 349,
-   "firstVisits": 349,
-   "newPatterns": 233,
-   "pausesPer100": 7.5
+   "returnsPer100": 17.1,
+   "meaningfulReturnShare": 0.61,
+   "moveShare": 0.334,
+   "restShare": 0.618,
+   "placesSeen": 409,
+   "firstVisits": 409,
+   "newPatterns": 250,
+   "pausesPer100": 7.6
   },
   "lastQuarter": {
-   "returnsPer100": 28.1,
-   "meaningfulReturnShare": 0.688,
-   "moveShare": 0.319,
-   "restShare": 0.639,
+   "returnsPer100": 31.8,
+   "meaningfulReturnShare": 0.722,
+   "moveShare": 0.344,
+   "restShare": 0.607,
    "placesSeen": 303,
-   "firstVisits": 97,
-   "newPatterns": 176,
-   "pausesPer100": 7.5
+   "firstVisits": 64,
+   "newPatterns": 136,
+   "pausesPer100": 7.6
   },
   "deciles": [
    {
-    "returnsPer100": 13.8,
-    "meaningfulReturnShare": 0.399,
+    "returnsPer100": 14.1,
+    "meaningfulReturnShare": 0.39,
+    "moveShare": 0.344,
+    "restShare": 0.605,
+    "placesSeen": 204,
+    "firstVisits": 204,
+    "newPatterns": 126,
+    "pausesPer100": 8.4
+   },
+   {
+    "returnsPer100": 17.8,
+    "meaningfulReturnShare": 0.742,
     "moveShare": 0.326,
-    "restShare": 0.618,
-    "placesSeen": 189,
-    "firstVisits": 189,
-    "newPatterns": 124,
-    "pausesPer100": 8
+    "restShare": 0.631,
+    "placesSeen": 195,
+    "firstVisits": 148,
+    "newPatterns": 78,
+    "pausesPer100": 7.7
    },
    {
-    "returnsPer100": 22.8,
-    "meaningfulReturnShare": 0.741,
-    "moveShare": 0.348,
-    "restShare": 0.606,
-    "placesSeen": 189,
-    "firstVisits": 120,
-    "newPatterns": 56,
-    "pausesPer100": 7.3
+    "returnsPer100": 17.7,
+    "meaningfulReturnShare": 0.723,
+    "moveShare": 0.285,
+    "restShare": 0.658,
+    "placesSeen": 177,
+    "firstVisits": 108,
+    "newPatterns": 112,
+    "pausesPer100": 6.4
    },
    {
-    "returnsPer100": 18.3,
-    "meaningfulReturnShare": 0.765,
-    "moveShare": 0.242,
-    "restShare": 0.707,
-    "placesSeen": 129,
-    "firstVisits": 59,
-    "newPatterns": 123,
-    "pausesPer100": 6.2
+    "returnsPer100": 15,
+    "meaningfulReturnShare": 0.66,
+    "moveShare": 0.216,
+    "restShare": 0.702,
+    "placesSeen": 140,
+    "firstVisits": 66,
+    "newPatterns": 97,
+    "pausesPer100": 4.8
    },
    {
-    "returnsPer100": 13.9,
-    "meaningfulReturnShare": 0.619,
-    "moveShare": 0.168,
-    "restShare": 0.747,
-    "placesSeen": 58,
-    "firstVisits": 29,
-    "newPatterns": 102,
-    "pausesPer100": 6.1
-   },
-   {
-    "returnsPer100": 23.3,
-    "meaningfulReturnShare": 0.734,
-    "moveShare": 0.306,
-    "restShare": 0.668,
-    "placesSeen": 180,
-    "firstVisits": 73,
-    "newPatterns": 57,
-    "pausesPer100": 9.6
-   },
-   {
-    "returnsPer100": 24.4,
-    "meaningfulReturnShare": 0.701,
-    "moveShare": 0.29,
-    "restShare": 0.655,
-    "placesSeen": 127,
-    "firstVisits": 46,
-    "newPatterns": 59,
+    "returnsPer100": 24.5,
+    "meaningfulReturnShare": 0.718,
+    "moveShare": 0.337,
+    "restShare": 0.628,
+    "placesSeen": 198,
+    "firstVisits": 92,
+    "newPatterns": 71,
     "pausesPer100": 8.2
    },
    {
-    "returnsPer100": 30.8,
-    "meaningfulReturnShare": 0.734,
-    "moveShare": 0.346,
-    "restShare": 0.601,
-    "placesSeen": 168,
-    "firstVisits": 38,
-    "newPatterns": 53,
-    "pausesPer100": 8.8
-   },
-   {
-    "returnsPer100": 29.5,
-    "meaningfulReturnShare": 0.695,
-    "moveShare": 0.329,
-    "restShare": 0.611,
-    "placesSeen": 159,
-    "firstVisits": 34,
+    "returnsPer100": 19.5,
+    "meaningfulReturnShare": 0.641,
+    "moveShare": 0.224,
+    "restShare": 0.659,
+    "placesSeen": 107,
+    "firstVisits": 29,
     "newPatterns": 56,
-    "pausesPer100": 7.6
+    "pausesPer100": 6.2
    },
    {
-    "returnsPer100": 30.1,
-    "meaningfulReturnShare": 0.674,
-    "moveShare": 0.335,
-    "restShare": 0.628,
-    "placesSeen": 149,
-    "firstVisits": 34,
-    "newPatterns": 64,
+    "returnsPer100": 26.7,
+    "meaningfulReturnShare": 0.678,
+    "moveShare": 0.315,
+    "restShare": 0.614,
+    "placesSeen": 167,
+    "firstVisits": 48,
+    "newPatterns": 71,
+    "pausesPer100": 8.2
+   },
+   {
+    "returnsPer100": 28,
+    "meaningfulReturnShare": 0.718,
+    "moveShare": 0.321,
+    "restShare": 0.594,
+    "placesSeen": 166,
+    "firstVisits": 41,
+    "newPatterns": 49,
+    "pausesPer100": 6.9
+   },
+   {
+    "returnsPer100": 32.6,
+    "meaningfulReturnShare": 0.724,
+    "moveShare": 0.348,
+    "restShare": 0.61,
+    "placesSeen": 144,
+    "firstVisits": 22,
+    "newPatterns": 56,
     "pausesPer100": 7.9
    },
    {
-    "returnsPer100": 24.7,
-    "meaningfulReturnShare": 0.7,
-    "moveShare": 0.292,
-    "restShare": 0.677,
-    "placesSeen": 168,
-    "firstVisits": 45,
-    "newPatterns": 88,
-    "pausesPer100": 7.5
+    "returnsPer100": 33.5,
+    "meaningfulReturnShare": 0.728,
+    "moveShare": 0.36,
+    "restShare": 0.61,
+    "placesSeen": 181,
+    "firstVisits": 25,
+    "newPatterns": 56,
+    "pausesPer100": 7.6
    }
   ],
-  "seconds": 14.5
+  "seconds": 14.6
  },
  {
   "corpus": "references",
@@ -5285,8 +5285,8 @@
   "passages": 1925,
   "coverage": 0.477,
   "sleeps": 65,
-  "patterns": 100,
-  "patternsBorn": 604,
+  "patterns": 95,
+  "patternsBorn": 599,
   "patternsMerged": 260,
   "patternsForgotten": 244,
   "signature": {
@@ -5301,10 +5301,10 @@
     "acceleration": 7.57,
     "slowing": 7.72,
     "detour": 6.68,
-    "threshold": 6.14
+    "threshold": 6.09
    },
-   "meaningfulReturnShare": 0.515,
-   "innerMovingPauseShare": 0.736,
+   "meaningfulReturnShare": 0.53,
+   "innerMovingPauseShare": 0.751,
    "meanTurnAngle": 124.5,
    "textSpeed": 0.31,
    "innerSpeed": 0.577,
@@ -5315,50 +5315,50 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 2081
+     "count": 2092
     },
     {
      "chain": "turn>return>turn",
-     "count": 1565
+     "count": 1566
     },
     {
      "chain": "return>return>turn",
-     "count": 570
+     "count": 578
     },
     {
      "chain": "turn>return>return",
-     "count": 447
+     "count": 439
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 397
+     "count": 403
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 37.6,
-   "meaningfulReturnShare": 0.401,
+   "meaningfulReturnShare": 0.423,
    "moveShare": 0.588,
    "restShare": 0.227,
    "placesSeen": 533,
    "firstVisits": 533,
-   "newPatterns": 212,
+   "newPatterns": 210,
    "pausesPer100": 4.1
   },
   "lastQuarter": {
    "returnsPer100": 58.6,
-   "meaningfulReturnShare": 0.602,
+   "meaningfulReturnShare": 0.569,
    "moveShare": 0.611,
    "restShare": 0.249,
    "placesSeen": 406,
    "firstVisits": 63,
-   "newPatterns": 136,
+   "newPatterns": 131,
    "pausesPer100": 4.2
   },
   "deciles": [
    {
     "returnsPer100": 30.6,
-    "meaningfulReturnShare": 0.281,
+    "meaningfulReturnShare": 0.278,
     "moveShare": 0.583,
     "restShare": 0.237,
     "placesSeen": 278,
@@ -5368,27 +5368,27 @@
    },
    {
     "returnsPer100": 40.6,
-    "meaningfulReturnShare": 0.47,
+    "meaningfulReturnShare": 0.495,
     "moveShare": 0.615,
     "restShare": 0.216,
     "placesSeen": 306,
     "firstVisits": 209,
-    "newPatterns": 56,
+    "newPatterns": 50,
     "pausesPer100": 3.9
    },
    {
     "returnsPer100": 48.8,
-    "meaningfulReturnShare": 0.469,
+    "meaningfulReturnShare": 0.506,
     "moveShare": 0.583,
     "restShare": 0.222,
     "placesSeen": 228,
     "firstVisits": 95,
-    "newPatterns": 48,
+    "newPatterns": 54,
     "pausesPer100": 3.8
    },
    {
     "returnsPer100": 56.5,
-    "meaningfulReturnShare": 0.49,
+    "meaningfulReturnShare": 0.568,
     "moveShare": 0.646,
     "restShare": 0.22,
     "placesSeen": 255,
@@ -5398,7 +5398,7 @@
    },
    {
     "returnsPer100": 56.2,
-    "meaningfulReturnShare": 0.495,
+    "meaningfulReturnShare": 0.516,
     "moveShare": 0.617,
     "restShare": 0.245,
     "placesSeen": 246,
@@ -5408,7 +5408,7 @@
    },
    {
     "returnsPer100": 51.8,
-    "meaningfulReturnShare": 0.527,
+    "meaningfulReturnShare": 0.544,
     "moveShare": 0.556,
     "restShare": 0.258,
     "placesSeen": 204,
@@ -5418,7 +5418,7 @@
    },
    {
     "returnsPer100": 59.8,
-    "meaningfulReturnShare": 0.488,
+    "meaningfulReturnShare": 0.562,
     "moveShare": 0.67,
     "restShare": 0.236,
     "placesSeen": 298,
@@ -5428,36 +5428,36 @@
    },
    {
     "returnsPer100": 49.9,
-    "meaningfulReturnShare": 0.551,
+    "meaningfulReturnShare": 0.545,
     "moveShare": 0.547,
     "restShare": 0.267,
     "placesSeen": 211,
     "firstVisits": 48,
-    "newPatterns": 50,
+    "newPatterns": 53,
     "pausesPer100": 5.9
    },
    {
     "returnsPer100": 57.6,
-    "meaningfulReturnShare": 0.649,
+    "meaningfulReturnShare": 0.606,
     "moveShare": 0.611,
     "restShare": 0.259,
     "placesSeen": 255,
     "firstVisits": 35,
-    "newPatterns": 54,
+    "newPatterns": 51,
     "pausesPer100": 3.8
    },
    {
     "returnsPer100": 61.7,
-    "meaningfulReturnShare": 0.602,
+    "meaningfulReturnShare": 0.549,
     "moveShare": 0.624,
     "restShare": 0.224,
     "placesSeen": 221,
     "firstVisits": 7,
-    "newPatterns": 56,
+    "newPatterns": 51,
     "pausesPer100": 3.9
    }
   ],
-  "seconds": 18.4
+  "seconds": 18.6
  },
  {
   "corpus": "references",
@@ -5465,181 +5465,181 @@
   "policy": "wanting",
   "steps": 10000,
   "passages": 1925,
-  "coverage": 0.354,
-  "sleeps": 92,
-  "patterns": 100,
-  "patternsBorn": 784,
-  "patternsMerged": 361,
-  "patternsForgotten": 323,
+  "coverage": 0.352,
+  "sleeps": 76,
+  "patterns": 93,
+  "patternsBorn": 670,
+  "patternsMerged": 303,
+  "patternsForgotten": 274,
   "signature": {
    "steps": 10001,
-   "places": 682,
+   "places": 677,
    "documents": 4,
-   "moveShare": 0.284,
+   "moveShare": 0.282,
    "rates": {
-    "return": 21.64,
-    "pause": 7.61,
-    "turn": 19.7,
-    "acceleration": 7.79,
-    "slowing": 7.97,
-    "detour": 2.97,
-    "threshold": 7.94
+    "return": 21.45,
+    "pause": 7.33,
+    "turn": 19.69,
+    "acceleration": 7.23,
+    "slowing": 7.29,
+    "detour": 3.67,
+    "threshold": 6.8
    },
-   "meaningfulReturnShare": 0.691,
-   "innerMovingPauseShare": 0.415,
-   "meanTurnAngle": 126.9,
-   "textSpeed": 0.149,
-   "innerSpeed": 0.611,
-   "loopsPerPlace": 0.757,
-   "branchingShare": 0.563,
-   "reconnectionsPer100": 13.87,
-   "crossDocumentShare": 0.298,
+   "meaningfulReturnShare": 0.7,
+   "innerMovingPauseShare": 0.435,
+   "meanTurnAngle": 126.4,
+   "textSpeed": 0.144,
+   "innerSpeed": 0.669,
+   "loopsPerPlace": 0.747,
+   "branchingShare": 0.592,
+   "reconnectionsPer100": 13.64,
+   "crossDocumentShare": 0.352,
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 585
+     "count": 580
     },
     {
      "chain": "turn>return>turn",
-     "count": 463
+     "count": 478
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 295
-    },
-    {
-     "chain": "pause>return>turn",
-     "count": 265
+     "count": 285
     },
     {
      "chain": "acceleration>return>turn",
-     "count": 262
+     "count": 255
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 238
     }
    ]
   },
   "firstQuarter": {
-   "returnsPer100": 17,
-   "meaningfulReturnShare": 0.642,
-   "moveShare": 0.304,
-   "restShare": 0.644,
-   "placesSeen": 335,
-   "firstVisits": 335,
-   "newPatterns": 255,
-   "pausesPer100": 7.3
+   "returnsPer100": 17.4,
+   "meaningfulReturnShare": 0.641,
+   "moveShare": 0.311,
+   "restShare": 0.632,
+   "placesSeen": 345,
+   "firstVisits": 345,
+   "newPatterns": 237,
+   "pausesPer100": 7.1
   },
   "lastQuarter": {
-   "returnsPer100": 27.8,
-   "meaningfulReturnShare": 0.724,
-   "moveShare": 0.305,
-   "restShare": 0.64,
-   "placesSeen": 273,
-   "firstVisits": 67,
-   "newPatterns": 165,
-   "pausesPer100": 7.9
+   "returnsPer100": 17.6,
+   "meaningfulReturnShare": 0.734,
+   "moveShare": 0.183,
+   "restShare": 0.641,
+   "placesSeen": 127,
+   "firstVisits": 18,
+   "newPatterns": 161,
+   "pausesPer100": 6
   },
   "deciles": [
    {
-    "returnsPer100": 14.3,
-    "meaningfulReturnShare": 0.483,
-    "moveShare": 0.291,
-    "restShare": 0.654,
-    "placesSeen": 149,
-    "firstVisits": 149,
-    "newPatterns": 77,
-    "pausesPer100": 7.6
-   },
-   {
-    "returnsPer100": 17.3,
-    "meaningfulReturnShare": 0.728,
+    "returnsPer100": 12.7,
+    "meaningfulReturnShare": 0.512,
     "moveShare": 0.297,
-    "restShare": 0.65,
-    "placesSeen": 158,
-    "firstVisits": 124,
-    "newPatterns": 132,
-    "pausesPer100": 7.4
+    "restShare": 0.634,
+    "placesSeen": 171,
+    "firstVisits": 171,
+    "newPatterns": 133,
+    "pausesPer100": 7
    },
    {
-    "returnsPer100": 22.1,
-    "meaningfulReturnShare": 0.688,
-    "moveShare": 0.319,
-    "restShare": 0.623,
-    "placesSeen": 176,
-    "firstVisits": 98,
-    "newPatterns": 83,
-    "pausesPer100": 6.7
+    "returnsPer100": 18,
+    "meaningfulReturnShare": 0.644,
+    "moveShare": 0.299,
+    "restShare": 0.644,
+    "placesSeen": 164,
+    "firstVisits": 119,
+    "newPatterns": 69,
+    "pausesPer100": 7
    },
    {
-    "returnsPer100": 15.8,
-    "meaningfulReturnShare": 0.797,
-    "moveShare": 0.209,
-    "restShare": 0.756,
-    "placesSeen": 117,
-    "firstVisits": 51,
-    "newPatterns": 119,
-    "pausesPer100": 7.4
+    "returnsPer100": 24.3,
+    "meaningfulReturnShare": 0.7,
+    "moveShare": 0.378,
+    "restShare": 0.575,
+    "placesSeen": 219,
+    "firstVisits": 135,
+    "newPatterns": 66,
+    "pausesPer100": 6.4
    },
    {
-    "returnsPer100": 22.4,
-    "meaningfulReturnShare": 0.719,
-    "moveShare": 0.287,
-    "restShare": 0.667,
-    "placesSeen": 142,
-    "firstVisits": 63,
+    "returnsPer100": 27.1,
+    "meaningfulReturnShare": 0.686,
+    "moveShare": 0.33,
+    "restShare": 0.599,
+    "placesSeen": 157,
+    "firstVisits": 59,
+    "newPatterns": 57,
+    "pausesPer100": 7.3
+   },
+   {
+    "returnsPer100": 24.6,
+    "meaningfulReturnShare": 0.732,
+    "moveShare": 0.299,
+    "restShare": 0.654,
+    "placesSeen": 141,
+    "firstVisits": 53,
     "newPatterns": 53,
-    "pausesPer100": 9
+    "pausesPer100": 8.6
    },
    {
-    "returnsPer100": 22.9,
-    "meaningfulReturnShare": 0.629,
-    "moveShare": 0.291,
-    "restShare": 0.666,
-    "placesSeen": 147,
-    "firstVisits": 62,
-    "newPatterns": 64,
-    "pausesPer100": 6.9
+    "returnsPer100": 25.3,
+    "meaningfulReturnShare": 0.735,
+    "moveShare": 0.318,
+    "restShare": 0.624,
+    "placesSeen": 157,
+    "firstVisits": 65,
+    "newPatterns": 51,
+    "pausesPer100": 9.2
    },
    {
-    "returnsPer100": 20.5,
-    "meaningfulReturnShare": 0.663,
-    "moveShare": 0.245,
-    "restShare": 0.675,
-    "placesSeen": 98,
-    "firstVisits": 40,
-    "newPatterns": 64,
-    "pausesPer100": 7.6
-   },
-   {
-    "returnsPer100": 26.2,
-    "meaningfulReturnShare": 0.683,
-    "moveShare": 0.304,
-    "restShare": 0.647,
-    "placesSeen": 127,
+    "returnsPer100": 24.4,
+    "meaningfulReturnShare": 0.713,
+    "moveShare": 0.286,
+    "restShare": 0.639,
+    "placesSeen": 142,
     "firstVisits": 42,
     "newPatterns": 56,
-    "pausesPer100": 8
+    "pausesPer100": 8.8
    },
    {
-    "returnsPer100": 25,
-    "meaningfulReturnShare": 0.74,
-    "moveShare": 0.287,
-    "restShare": 0.642,
-    "placesSeen": 160,
-    "firstVisits": 37,
-    "newPatterns": 57,
-    "pausesPer100": 7.6
+    "returnsPer100": 23.7,
+    "meaningfulReturnShare": 0.722,
+    "moveShare": 0.263,
+    "restShare": 0.63,
+    "placesSeen": 126,
+    "firstVisits": 26,
+    "newPatterns": 56,
+    "pausesPer100": 7.2
    },
    {
-    "returnsPer100": 29.9,
-    "meaningfulReturnShare": 0.729,
-    "moveShare": 0.315,
-    "restShare": 0.642,
-    "placesSeen": 139,
-    "firstVisits": 16,
-    "newPatterns": 79,
-    "pausesPer100": 7.9
+    "returnsPer100": 15.7,
+    "meaningfulReturnShare": 0.707,
+    "moveShare": 0.158,
+    "restShare": 0.701,
+    "placesSeen": 35,
+    "firstVisits": 1,
+    "newPatterns": 80,
+    "pausesPer100": 5.8
+   },
+   {
+    "returnsPer100": 18.7,
+    "meaningfulReturnShare": 0.765,
+    "moveShare": 0.193,
+    "restShare": 0.566,
+    "placesSeen": 72,
+    "firstVisits": 6,
+    "newPatterns": 49,
+    "pausesPer100": 6
    }
   ],
-  "seconds": 14.1
+  "seconds": 13.8
  },
  {
   "corpus": "references",
@@ -5662,13 +5662,13 @@
     "return": 49.35,
     "pause": 4.22,
     "turn": 38.75,
-    "acceleration": 7.34,
+    "acceleration": 7.35,
     "slowing": 7.75,
     "detour": 6.4,
     "threshold": 6.1
    },
-   "meaningfulReturnShare": 0.593,
-   "innerMovingPauseShare": 0.723,
+   "meaningfulReturnShare": 0.595,
+   "innerMovingPauseShare": 0.732,
    "meanTurnAngle": 123,
    "textSpeed": 0.303,
    "innerSpeed": 0.587,
@@ -5679,29 +5679,29 @@
    "topChains": [
     {
      "chain": "return>turn>return",
-     "count": 1917
+     "count": 1912
     },
     {
      "chain": "turn>return>turn",
-     "count": 1383
+     "count": 1378
     },
     {
      "chain": "return>return>turn",
-     "count": 591
+     "count": 584
     },
     {
      "chain": "turn>return>return",
-     "count": 437
+     "count": 438
     },
     {
      "chain": "return>turn>acceleration",
-     "count": 381
+     "count": 378
     }
    ]
   },
   "firstQuarter": {
    "returnsPer100": 36.7,
-   "meaningfulReturnShare": 0.447,
+   "meaningfulReturnShare": 0.442,
    "moveShare": 0.574,
    "restShare": 0.243,
    "placesSeen": 519,
@@ -5711,7 +5711,7 @@
   },
   "lastQuarter": {
    "returnsPer100": 56.6,
-   "meaningfulReturnShare": 0.673,
+   "meaningfulReturnShare": 0.642,
    "moveShare": 0.591,
    "restShare": 0.259,
    "placesSeen": 381,
@@ -5722,7 +5722,7 @@
   "deciles": [
    {
     "returnsPer100": 28,
-    "meaningfulReturnShare": 0.325,
+    "meaningfulReturnShare": 0.336,
     "moveShare": 0.563,
     "restShare": 0.228,
     "placesSeen": 284,
@@ -5732,67 +5732,67 @@
    },
    {
     "returnsPer100": 39.6,
-    "meaningfulReturnShare": 0.46,
+    "meaningfulReturnShare": 0.452,
     "moveShare": 0.569,
     "restShare": 0.255,
     "placesSeen": 264,
     "firstVisits": 173,
-    "newPatterns": 49,
+    "newPatterns": 50,
     "pausesPer100": 4.4
    },
    {
     "returnsPer100": 47.4,
-    "meaningfulReturnShare": 0.544,
+    "meaningfulReturnShare": 0.549,
     "moveShare": 0.581,
     "restShare": 0.249,
     "placesSeen": 245,
     "firstVisits": 107,
-    "newPatterns": 55,
+    "newPatterns": 54,
     "pausesPer100": 4.9
    },
    {
     "returnsPer100": 48.2,
-    "meaningfulReturnShare": 0.612,
+    "meaningfulReturnShare": 0.604,
     "moveShare": 0.56,
     "restShare": 0.236,
     "placesSeen": 219,
     "firstVisits": 78,
-    "newPatterns": 50,
+    "newPatterns": 49,
     "pausesPer100": 4.2
    },
    {
     "returnsPer100": 52.8,
-    "meaningfulReturnShare": 0.581,
+    "meaningfulReturnShare": 0.621,
     "moveShare": 0.622,
     "restShare": 0.255,
     "placesSeen": 256,
     "firstVisits": 94,
-    "newPatterns": 54,
+    "newPatterns": 55,
     "pausesPer100": 3.4
    },
    {
     "returnsPer100": 53.1,
-    "meaningfulReturnShare": 0.612,
+    "meaningfulReturnShare": 0.652,
     "moveShare": 0.625,
     "restShare": 0.235,
     "placesSeen": 264,
     "firstVisits": 94,
-    "newPatterns": 51,
+    "newPatterns": 56,
     "pausesPer100": 3.9
    },
    {
     "returnsPer100": 52.5,
-    "meaningfulReturnShare": 0.6,
+    "meaningfulReturnShare": 0.63,
     "moveShare": 0.569,
     "restShare": 0.244,
     "placesSeen": 204,
     "firstVisits": 44,
-    "newPatterns": 53,
+    "newPatterns": 48,
     "pausesPer100": 4.5
    },
    {
     "returnsPer100": 58.2,
-    "meaningfulReturnShare": 0.643,
+    "meaningfulReturnShare": 0.622,
     "moveShare": 0.62,
     "restShare": 0.257,
     "placesSeen": 243,
@@ -5802,7 +5802,7 @@
    },
    {
     "returnsPer100": 55.9,
-    "meaningfulReturnShare": 0.707,
+    "meaningfulReturnShare": 0.646,
     "moveShare": 0.578,
     "restShare": 0.249,
     "placesSeen": 217,
@@ -5812,7 +5812,7 @@
    },
    {
     "returnsPer100": 57.7,
-    "meaningfulReturnShare": 0.668,
+    "meaningfulReturnShare": 0.661,
     "moveShare": 0.591,
     "restShare": 0.264,
     "placesSeen": 214,
@@ -5821,6 +5821,2918 @@
     "pausesPer100": 3.9
    }
   ],
-  "seconds": 18.5
+  "seconds": 21.8
+ },
+ {
+  "corpus": "literature",
+  "seed": 1,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.066,
+  "sleeps": 100,
+  "patterns": 94,
+  "patternsBorn": 842,
+  "patternsMerged": 396,
+  "patternsForgotten": 352,
+  "signature": {
+   "steps": 10001,
+   "places": 1865,
+   "documents": 6,
+   "moveShare": 0.319,
+   "rates": {
+    "return": 13.24,
+    "pause": 6.35,
+    "turn": 22.28,
+    "acceleration": 7.26,
+    "slowing": 7.34,
+    "detour": 2.22,
+    "threshold": 8.54
+   },
+   "meaningfulReturnShare": 0.612,
+   "innerMovingPauseShare": 0.441,
+   "meanTurnAngle": 125,
+   "textSpeed": 0.145,
+   "innerSpeed": 0.622,
+   "loopsPerPlace": 0.201,
+   "branchingShare": 0.308,
+   "reconnectionsPer100": 5.28,
+   "crossDocumentShare": 0.23,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 407
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 283
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 193
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 191
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 189
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 13,
+   "meaningfulReturnShare": 0.472,
+   "moveShare": 0.379,
+   "restShare": 0.573,
+   "placesSeen": 625,
+   "firstVisits": 625,
+   "newPatterns": 208,
+   "pausesPer100": 8.4
+  },
+  "lastQuarter": {
+   "returnsPer100": 17.3,
+   "meaningfulReturnShare": 0.65,
+   "moveShare": 0.339,
+   "restShare": 0.608,
+   "placesSeen": 545,
+   "firstVisits": 417,
+   "newPatterns": 162,
+   "pausesPer100": 5.7
+  },
+  "deciles": [
+   {
+    "returnsPer100": 14.4,
+    "meaningfulReturnShare": 0.347,
+    "moveShare": 0.368,
+    "restShare": 0.58,
+    "placesSeen": 225,
+    "firstVisits": 225,
+    "newPatterns": 122,
+    "pausesPer100": 8.3
+   },
+   {
+    "returnsPer100": 11.9,
+    "meaningfulReturnShare": 0.563,
+    "moveShare": 0.402,
+    "restShare": 0.556,
+    "placesSeen": 287,
+    "firstVisits": 283,
+    "newPatterns": 57,
+    "pausesPer100": 8.2
+   },
+   {
+    "returnsPer100": 9.6,
+    "meaningfulReturnShare": 0.656,
+    "moveShare": 0.283,
+    "restShare": 0.659,
+    "placesSeen": 202,
+    "firstVisits": 187,
+    "newPatterns": 70,
+    "pausesPer100": 7.4
+   },
+   {
+    "returnsPer100": 8,
+    "meaningfulReturnShare": 0.725,
+    "moveShare": 0.169,
+    "restShare": 0.763,
+    "placesSeen": 102,
+    "firstVisits": 89,
+    "newPatterns": 162,
+    "pausesPer100": 4.6
+   },
+   {
+    "returnsPer100": 9.5,
+    "meaningfulReturnShare": 0.716,
+    "moveShare": 0.288,
+    "restShare": 0.639,
+    "placesSeen": 208,
+    "firstVisits": 193,
+    "newPatterns": 80,
+    "pausesPer100": 5.1
+   },
+   {
+    "returnsPer100": 12.2,
+    "meaningfulReturnShare": 0.623,
+    "moveShare": 0.304,
+    "restShare": 0.635,
+    "placesSeen": 220,
+    "firstVisits": 182,
+    "newPatterns": 85,
+    "pausesPer100": 6.2
+   },
+   {
+    "returnsPer100": 16.2,
+    "meaningfulReturnShare": 0.642,
+    "moveShare": 0.349,
+    "restShare": 0.574,
+    "placesSeen": 214,
+    "firstVisits": 187,
+    "newPatterns": 72,
+    "pausesPer100": 5.6
+   },
+   {
+    "returnsPer100": 16,
+    "meaningfulReturnShare": 0.625,
+    "moveShare": 0.385,
+    "restShare": 0.57,
+    "placesSeen": 272,
+    "firstVisits": 225,
+    "newPatterns": 60,
+    "pausesPer100": 5.9
+   },
+   {
+    "returnsPer100": 18.9,
+    "meaningfulReturnShare": 0.64,
+    "moveShare": 0.349,
+    "restShare": 0.6,
+    "placesSeen": 227,
+    "firstVisits": 160,
+    "newPatterns": 53,
+    "pausesPer100": 6.6
+   },
+   {
+    "returnsPer100": 15.7,
+    "meaningfulReturnShare": 0.656,
+    "moveShare": 0.291,
+    "restShare": 0.649,
+    "placesSeen": 200,
+    "firstVisits": 134,
+    "newPatterns": 81,
+    "pausesPer100": 5.6
+   }
+  ],
+  "seconds": 84.2
+ },
+ {
+  "corpus": "literature",
+  "seed": 1,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.106,
+  "sleeps": 65,
+  "patterns": 100,
+  "patternsBorn": 595,
+  "patternsMerged": 257,
+  "patternsForgotten": 238,
+  "signature": {
+   "steps": 10001,
+   "places": 3002,
+   "documents": 6,
+   "moveShare": 0.609,
+   "rates": {
+    "return": 30.92,
+    "pause": 3.9,
+    "turn": 42.71,
+    "acceleration": 7.69,
+    "slowing": 7.85,
+    "detour": 5.16,
+    "threshold": 6.07
+   },
+   "meaningfulReturnShare": 0.505,
+   "innerMovingPauseShare": 0.687,
+   "meanTurnAngle": 124.5,
+   "textSpeed": 0.27,
+   "innerSpeed": 0.583,
+   "loopsPerPlace": 0.33,
+   "branchingShare": 0.399,
+   "reconnectionsPer100": 13.84,
+   "crossDocumentShare": 0.276,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1176
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 996
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 438
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 317
+    },
+    {
+     "chain": "turn>turn>turn",
+     "count": 317
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 22.1,
+   "meaningfulReturnShare": 0.418,
+   "moveShare": 0.576,
+   "restShare": 0.246,
+   "placesSeen": 889,
+   "firstVisits": 889,
+   "newPatterns": 201,
+   "pausesPer100": 4.6
+  },
+  "lastQuarter": {
+   "returnsPer100": 38.9,
+   "meaningfulReturnShare": 0.562,
+   "moveShare": 0.641,
+   "restShare": 0.236,
+   "placesSeen": 1050,
+   "firstVisits": 629,
+   "newPatterns": 136,
+   "pausesPer100": 3.1
+  },
+  "deciles": [
+   {
+    "returnsPer100": 20,
+    "meaningfulReturnShare": 0.44,
+    "moveShare": 0.573,
+    "restShare": 0.264,
+    "placesSeen": 374,
+    "firstVisits": 374,
+    "newPatterns": 123,
+    "pausesPer100": 4.9
+   },
+   {
+    "returnsPer100": 21.8,
+    "meaningfulReturnShare": 0.39,
+    "moveShare": 0.573,
+    "restShare": 0.225,
+    "placesSeen": 369,
+    "firstVisits": 355,
+    "newPatterns": 55,
+    "pausesPer100": 5
+   },
+   {
+    "returnsPer100": 27.4,
+    "meaningfulReturnShare": 0.431,
+    "moveShare": 0.617,
+    "restShare": 0.244,
+    "placesSeen": 389,
+    "firstVisits": 343,
+    "newPatterns": 49,
+    "pausesPer100": 3
+   },
+   {
+    "returnsPer100": 27.5,
+    "meaningfulReturnShare": 0.418,
+    "moveShare": 0.619,
+    "restShare": 0.225,
+    "placesSeen": 418,
+    "firstVisits": 344,
+    "newPatterns": 54,
+    "pausesPer100": 3.4
+   },
+   {
+    "returnsPer100": 28.4,
+    "meaningfulReturnShare": 0.468,
+    "moveShare": 0.6,
+    "restShare": 0.276,
+    "placesSeen": 408,
+    "firstVisits": 316,
+    "newPatterns": 50,
+    "pausesPer100": 4.3
+   },
+   {
+    "returnsPer100": 32.3,
+    "meaningfulReturnShare": 0.57,
+    "moveShare": 0.586,
+    "restShare": 0.273,
+    "placesSeen": 381,
+    "firstVisits": 263,
+    "newPatterns": 52,
+    "pausesPer100": 4.9
+   },
+   {
+    "returnsPer100": 34.6,
+    "meaningfulReturnShare": 0.526,
+    "moveShare": 0.63,
+    "restShare": 0.245,
+    "placesSeen": 432,
+    "firstVisits": 284,
+    "newPatterns": 52,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 38.1,
+    "meaningfulReturnShare": 0.514,
+    "moveShare": 0.604,
+    "restShare": 0.242,
+    "placesSeen": 385,
+    "firstVisits": 223,
+    "newPatterns": 48,
+    "pausesPer100": 4
+   },
+   {
+    "returnsPer100": 38.7,
+    "meaningfulReturnShare": 0.594,
+    "moveShare": 0.626,
+    "restShare": 0.248,
+    "placesSeen": 422,
+    "firstVisits": 239,
+    "newPatterns": 56,
+    "pausesPer100": 3.7
+   },
+   {
+    "returnsPer100": 40.4,
+    "meaningfulReturnShare": 0.574,
+    "moveShare": 0.664,
+    "restShare": 0.227,
+    "placesSeen": 491,
+    "firstVisits": 261,
+    "newPatterns": 56,
+    "pausesPer100": 2.2
+   }
+  ],
+  "seconds": 142.3
+ },
+ {
+  "corpus": "literature",
+  "seed": 2,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.07,
+  "sleeps": 72,
+  "patterns": 100,
+  "patternsBorn": 660,
+  "patternsMerged": 288,
+  "patternsForgotten": 272,
+  "signature": {
+   "steps": 10001,
+   "places": 1990,
+   "documents": 6,
+   "moveShare": 0.359,
+   "rates": {
+    "return": 15.98,
+    "pause": 7.71,
+    "turn": 24.82,
+    "acceleration": 8.02,
+    "slowing": 7.84,
+    "detour": 2.8,
+    "threshold": 6.72
+   },
+   "meaningfulReturnShare": 0.702,
+   "innerMovingPauseShare": 0.423,
+   "meanTurnAngle": 124.7,
+   "textSpeed": 0.16,
+   "innerSpeed": 0.649,
+   "loopsPerPlace": 0.213,
+   "branchingShare": 0.319,
+   "reconnectionsPer100": 6.3,
+   "crossDocumentShare": 0.252,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 510
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 366
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 251
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 216
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 200
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 13.1,
+   "meaningfulReturnShare": 0.619,
+   "moveShare": 0.368,
+   "restShare": 0.566,
+   "placesSeen": 592,
+   "firstVisits": 592,
+   "newPatterns": 220,
+   "pausesPer100": 7.7
+  },
+  "lastQuarter": {
+   "returnsPer100": 20.3,
+   "meaningfulReturnShare": 0.771,
+   "moveShare": 0.354,
+   "restShare": 0.6,
+   "placesSeen": 549,
+   "firstVisits": 379,
+   "newPatterns": 160,
+   "pausesPer100": 7.2
+  },
+  "deciles": [
+   {
+    "returnsPer100": 13.3,
+    "meaningfulReturnShare": 0.474,
+    "moveShare": 0.355,
+    "restShare": 0.567,
+    "placesSeen": 223,
+    "firstVisits": 223,
+    "newPatterns": 114,
+    "pausesPer100": 8.7
+   },
+   {
+    "returnsPer100": 12.9,
+    "meaningfulReturnShare": 0.705,
+    "moveShare": 0.387,
+    "restShare": 0.554,
+    "placesSeen": 269,
+    "firstVisits": 258,
+    "newPatterns": 74,
+    "pausesPer100": 7.6
+   },
+   {
+    "returnsPer100": 12.5,
+    "meaningfulReturnShare": 0.744,
+    "moveShare": 0.361,
+    "restShare": 0.584,
+    "placesSeen": 250,
+    "firstVisits": 236,
+    "newPatterns": 56,
+    "pausesPer100": 7.4
+   },
+   {
+    "returnsPer100": 11.8,
+    "meaningfulReturnShare": 0.754,
+    "moveShare": 0.336,
+    "restShare": 0.608,
+    "placesSeen": 241,
+    "firstVisits": 218,
+    "newPatterns": 64,
+    "pausesPer100": 8.2
+   },
+   {
+    "returnsPer100": 14.4,
+    "meaningfulReturnShare": 0.66,
+    "moveShare": 0.325,
+    "restShare": 0.61,
+    "placesSeen": 205,
+    "firstVisits": 181,
+    "newPatterns": 56,
+    "pausesPer100": 7.7
+   },
+   {
+    "returnsPer100": 16,
+    "meaningfulReturnShare": 0.65,
+    "moveShare": 0.35,
+    "restShare": 0.584,
+    "placesSeen": 220,
+    "firstVisits": 190,
+    "newPatterns": 56,
+    "pausesPer100": 7.4
+   },
+   {
+    "returnsPer100": 18.7,
+    "meaningfulReturnShare": 0.668,
+    "moveShare": 0.385,
+    "restShare": 0.588,
+    "placesSeen": 263,
+    "firstVisits": 198,
+    "newPatterns": 56,
+    "pausesPer100": 8.6
+   },
+   {
+    "returnsPer100": 20.8,
+    "meaningfulReturnShare": 0.755,
+    "moveShare": 0.424,
+    "restShare": 0.535,
+    "placesSeen": 281,
+    "firstVisits": 216,
+    "newPatterns": 56,
+    "pausesPer100": 6.7
+   },
+   {
+    "returnsPer100": 21.3,
+    "meaningfulReturnShare": 0.798,
+    "moveShare": 0.371,
+    "restShare": 0.593,
+    "placesSeen": 242,
+    "firstVisits": 158,
+    "newPatterns": 56,
+    "pausesPer100": 7.6
+   },
+   {
+    "returnsPer100": 18.1,
+    "meaningfulReturnShare": 0.74,
+    "moveShare": 0.293,
+    "restShare": 0.644,
+    "placesSeen": 171,
+    "firstVisits": 112,
+    "newPatterns": 72,
+    "pausesPer100": 7.2
+   }
+  ],
+  "seconds": 82
+ },
+ {
+  "corpus": "literature",
+  "seed": 2,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.108,
+  "sleeps": 65,
+  "patterns": 100,
+  "patternsBorn": 596,
+  "patternsMerged": 256,
+  "patternsForgotten": 240,
+  "signature": {
+   "steps": 10001,
+   "places": 3073,
+   "documents": 6,
+   "moveShare": 0.627,
+   "rates": {
+    "return": 32,
+    "pause": 3.59,
+    "turn": 43.11,
+    "acceleration": 7.6,
+    "slowing": 7.79,
+    "detour": 5.2,
+    "threshold": 6.08
+   },
+   "meaningfulReturnShare": 0.548,
+   "innerMovingPauseShare": 0.719,
+   "meanTurnAngle": 123.6,
+   "textSpeed": 0.271,
+   "innerSpeed": 0.582,
+   "loopsPerPlace": 0.331,
+   "branchingShare": 0.412,
+   "reconnectionsPer100": 14.08,
+   "crossDocumentShare": 0.275,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1238
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1047
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 442
+    },
+    {
+     "chain": "turn>turn>return",
+     "count": 328
+    },
+    {
+     "chain": "turn>turn>turn",
+     "count": 322
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 22.9,
+   "meaningfulReturnShare": 0.413,
+   "moveShare": 0.635,
+   "restShare": 0.225,
+   "placesSeen": 1017,
+   "firstVisits": 1017,
+   "newPatterns": 204,
+   "pausesPer100": 3.4
+  },
+  "lastQuarter": {
+   "returnsPer100": 38.1,
+   "meaningfulReturnShare": 0.628,
+   "moveShare": 0.637,
+   "restShare": 0.249,
+   "placesSeen": 1083,
+   "firstVisits": 640,
+   "newPatterns": 128,
+   "pausesPer100": 3.4
+  },
+  "deciles": [
+   {
+    "returnsPer100": 20.9,
+    "meaningfulReturnShare": 0.325,
+    "moveShare": 0.635,
+    "restShare": 0.231,
+    "placesSeen": 427,
+    "firstVisits": 427,
+    "newPatterns": 124,
+    "pausesPer100": 3.5
+   },
+   {
+    "returnsPer100": 23.7,
+    "meaningfulReturnShare": 0.473,
+    "moveShare": 0.597,
+    "restShare": 0.234,
+    "placesSeen": 372,
+    "firstVisits": 360,
+    "newPatterns": 52,
+    "pausesPer100": 4.2
+   },
+   {
+    "returnsPer100": 26.6,
+    "meaningfulReturnShare": 0.455,
+    "moveShare": 0.653,
+    "restShare": 0.209,
+    "placesSeen": 436,
+    "firstVisits": 387,
+    "newPatterns": 52,
+    "pausesPer100": 2.6
+   },
+   {
+    "returnsPer100": 27.9,
+    "meaningfulReturnShare": 0.459,
+    "moveShare": 0.608,
+    "restShare": 0.232,
+    "placesSeen": 379,
+    "firstVisits": 329,
+    "newPatterns": 56,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 33.2,
+    "meaningfulReturnShare": 0.494,
+    "moveShare": 0.654,
+    "restShare": 0.239,
+    "placesSeen": 419,
+    "firstVisits": 322,
+    "newPatterns": 48,
+    "pausesPer100": 3.4
+   },
+   {
+    "returnsPer100": 34.2,
+    "meaningfulReturnShare": 0.512,
+    "moveShare": 0.572,
+    "restShare": 0.234,
+    "placesSeen": 351,
+    "firstVisits": 230,
+    "newPatterns": 56,
+    "pausesPer100": 4.1
+   },
+   {
+    "returnsPer100": 38,
+    "meaningfulReturnShare": 0.689,
+    "moveShare": 0.641,
+    "restShare": 0.221,
+    "placesSeen": 417,
+    "firstVisits": 261,
+    "newPatterns": 48,
+    "pausesPer100": 4
+   },
+   {
+    "returnsPer100": 38.3,
+    "meaningfulReturnShare": 0.611,
+    "moveShare": 0.644,
+    "restShare": 0.249,
+    "placesSeen": 442,
+    "firstVisits": 261,
+    "newPatterns": 55,
+    "pausesPer100": 3.7
+   },
+   {
+    "returnsPer100": 37.9,
+    "meaningfulReturnShare": 0.594,
+    "moveShare": 0.614,
+    "restShare": 0.234,
+    "placesSeen": 427,
+    "firstVisits": 235,
+    "newPatterns": 49,
+    "pausesPer100": 3.8
+   },
+   {
+    "returnsPer100": 39.3,
+    "meaningfulReturnShare": 0.677,
+    "moveShare": 0.653,
+    "restShare": 0.256,
+    "placesSeen": 484,
+    "firstVisits": 261,
+    "newPatterns": 56,
+    "pausesPer100": 3
+   }
+  ],
+  "seconds": 144.4
+ },
+ {
+  "corpus": "literature",
+  "seed": 3,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.067,
+  "sleeps": 74,
+  "patterns": 99,
+  "patternsBorn": 665,
+  "patternsMerged": 293,
+  "patternsForgotten": 273,
+  "signature": {
+   "steps": 10001,
+   "places": 1904,
+   "documents": 6,
+   "moveShare": 0.336,
+   "rates": {
+    "return": 14.54,
+    "pause": 7.61,
+    "turn": 23.61,
+    "acceleration": 7.7,
+    "slowing": 7.42,
+    "detour": 2.71,
+    "threshold": 6.77
+   },
+   "meaningfulReturnShare": 0.704,
+   "innerMovingPauseShare": 0.365,
+   "meanTurnAngle": 125.2,
+   "textSpeed": 0.15,
+   "innerSpeed": 0.663,
+   "loopsPerPlace": 0.209,
+   "branchingShare": 0.323,
+   "reconnectionsPer100": 5.73,
+   "crossDocumentShare": 0.257,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 448
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 309
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 263
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 234
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 188
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 9,
+   "meaningfulReturnShare": 0.585,
+   "moveShare": 0.336,
+   "restShare": 0.625,
+   "placesSeen": 617,
+   "firstVisits": 617,
+   "newPatterns": 210,
+   "pausesPer100": 8.2
+  },
+  "lastQuarter": {
+   "returnsPer100": 19.3,
+   "meaningfulReturnShare": 0.692,
+   "moveShare": 0.337,
+   "restShare": 0.618,
+   "placesSeen": 500,
+   "firstVisits": 359,
+   "newPatterns": 135,
+   "pausesPer100": 8.3
+  },
+  "deciles": [
+   {
+    "returnsPer100": 8.5,
+    "meaningfulReturnShare": 0.471,
+    "moveShare": 0.341,
+    "restShare": 0.614,
+    "placesSeen": 257,
+    "firstVisits": 257,
+    "newPatterns": 96,
+    "pausesPer100": 8.5
+   },
+   {
+    "returnsPer100": 9.1,
+    "meaningfulReturnShare": 0.615,
+    "moveShare": 0.329,
+    "restShare": 0.636,
+    "placesSeen": 245,
+    "firstVisits": 238,
+    "newPatterns": 82,
+    "pausesPer100": 8
+   },
+   {
+    "returnsPer100": 8.3,
+    "meaningfulReturnShare": 0.735,
+    "moveShare": 0.308,
+    "restShare": 0.657,
+    "placesSeen": 239,
+    "firstVisits": 225,
+    "newPatterns": 70,
+    "pausesPer100": 6.7
+   },
+   {
+    "returnsPer100": 10.9,
+    "meaningfulReturnShare": 0.67,
+    "moveShare": 0.274,
+    "restShare": 0.634,
+    "placesSeen": 184,
+    "firstVisits": 165,
+    "newPatterns": 98,
+    "pausesPer100": 6.8
+   },
+   {
+    "returnsPer100": 15.5,
+    "meaningfulReturnShare": 0.748,
+    "moveShare": 0.414,
+    "restShare": 0.542,
+    "placesSeen": 280,
+    "firstVisits": 259,
+    "newPatterns": 48,
+    "pausesPer100": 6.2
+   },
+   {
+    "returnsPer100": 17.7,
+    "meaningfulReturnShare": 0.757,
+    "moveShare": 0.344,
+    "restShare": 0.586,
+    "placesSeen": 209,
+    "firstVisits": 167,
+    "newPatterns": 56,
+    "pausesPer100": 7.2
+   },
+   {
+    "returnsPer100": 19.4,
+    "meaningfulReturnShare": 0.742,
+    "moveShare": 0.317,
+    "restShare": 0.62,
+    "placesSeen": 159,
+    "firstVisits": 123,
+    "newPatterns": 56,
+    "pausesPer100": 7.8
+   },
+   {
+    "returnsPer100": 17.1,
+    "meaningfulReturnShare": 0.76,
+    "moveShare": 0.361,
+    "restShare": 0.587,
+    "placesSeen": 245,
+    "firstVisits": 190,
+    "newPatterns": 56,
+    "pausesPer100": 7.5
+   },
+   {
+    "returnsPer100": 18,
+    "meaningfulReturnShare": 0.672,
+    "moveShare": 0.307,
+    "restShare": 0.651,
+    "placesSeen": 182,
+    "firstVisits": 127,
+    "newPatterns": 51,
+    "pausesPer100": 8.7
+   },
+   {
+    "returnsPer100": 20.9,
+    "meaningfulReturnShare": 0.708,
+    "moveShare": 0.362,
+    "restShare": 0.602,
+    "placesSeen": 225,
+    "firstVisits": 153,
+    "newPatterns": 52,
+    "pausesPer100": 8.7
+   }
+  ],
+  "seconds": 75.2
+ },
+ {
+  "corpus": "literature",
+  "seed": 3,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.104,
+  "sleeps": 65,
+  "patterns": 100,
+  "patternsBorn": 604,
+  "patternsMerged": 260,
+  "patternsForgotten": 244,
+  "signature": {
+   "steps": 10001,
+   "places": 2945,
+   "documents": 6,
+   "moveShare": 0.617,
+   "rates": {
+    "return": 32.31,
+    "pause": 3.72,
+    "turn": 42.71,
+    "acceleration": 7.86,
+    "slowing": 7.73,
+    "detour": 4.58,
+    "threshold": 6.16
+   },
+   "meaningfulReturnShare": 0.559,
+   "innerMovingPauseShare": 0.715,
+   "meanTurnAngle": 124.2,
+   "textSpeed": 0.263,
+   "innerSpeed": 0.591,
+   "loopsPerPlace": 0.319,
+   "branchingShare": 0.392,
+   "reconnectionsPer100": 14.01,
+   "crossDocumentShare": 0.259,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1293
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1124
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 395
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 332
+    },
+    {
+     "chain": "turn>turn>turn",
+     "count": 310
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 21,
+   "meaningfulReturnShare": 0.393,
+   "moveShare": 0.617,
+   "restShare": 0.239,
+   "placesSeen": 1019,
+   "firstVisits": 1019,
+   "newPatterns": 212,
+   "pausesPer100": 3.6
+  },
+  "lastQuarter": {
+   "returnsPer100": 40.8,
+   "meaningfulReturnShare": 0.649,
+   "moveShare": 0.614,
+   "restShare": 0.252,
+   "placesSeen": 907,
+   "firstVisits": 515,
+   "newPatterns": 128,
+   "pausesPer100": 3.7
+  },
+  "deciles": [
+   {
+    "returnsPer100": 18.5,
+    "meaningfulReturnShare": 0.297,
+    "moveShare": 0.649,
+    "restShare": 0.227,
+    "placesSeen": 465,
+    "firstVisits": 465,
+    "newPatterns": 132,
+    "pausesPer100": 3.4
+   },
+   {
+    "returnsPer100": 22.4,
+    "meaningfulReturnShare": 0.429,
+    "moveShare": 0.609,
+    "restShare": 0.243,
+    "placesSeen": 409,
+    "firstVisits": 385,
+    "newPatterns": 53,
+    "pausesPer100": 3.3
+   },
+   {
+    "returnsPer100": 25.2,
+    "meaningfulReturnShare": 0.484,
+    "moveShare": 0.6,
+    "restShare": 0.229,
+    "placesSeen": 397,
+    "firstVisits": 348,
+    "newPatterns": 51,
+    "pausesPer100": 3.9
+   },
+   {
+    "returnsPer100": 29.7,
+    "meaningfulReturnShare": 0.461,
+    "moveShare": 0.618,
+    "restShare": 0.238,
+    "placesSeen": 395,
+    "firstVisits": 321,
+    "newPatterns": 56,
+    "pausesPer100": 3.8
+   },
+   {
+    "returnsPer100": 30.1,
+    "meaningfulReturnShare": 0.545,
+    "moveShare": 0.632,
+    "restShare": 0.255,
+    "placesSeen": 455,
+    "firstVisits": 331,
+    "newPatterns": 48,
+    "pausesPer100": 3.3
+   },
+   {
+    "returnsPer100": 36.8,
+    "meaningfulReturnShare": 0.56,
+    "moveShare": 0.633,
+    "restShare": 0.228,
+    "placesSeen": 398,
+    "firstVisits": 265,
+    "newPatterns": 49,
+    "pausesPer100": 4
+   },
+   {
+    "returnsPer100": 38.1,
+    "meaningfulReturnShare": 0.593,
+    "moveShare": 0.587,
+    "restShare": 0.245,
+    "placesSeen": 340,
+    "firstVisits": 206,
+    "newPatterns": 55,
+    "pausesPer100": 4.2
+   },
+   {
+    "returnsPer100": 37.9,
+    "meaningfulReturnShare": 0.678,
+    "moveShare": 0.607,
+    "restShare": 0.264,
+    "placesSeen": 414,
+    "firstVisits": 228,
+    "newPatterns": 56,
+    "pausesPer100": 3.9
+   },
+   {
+    "returnsPer100": 41.3,
+    "meaningfulReturnShare": 0.615,
+    "moveShare": 0.624,
+    "restShare": 0.237,
+    "placesSeen": 389,
+    "firstVisits": 211,
+    "newPatterns": 48,
+    "pausesPer100": 3.5
+   },
+   {
+    "returnsPer100": 43.1,
+    "meaningfulReturnShare": 0.668,
+    "moveShare": 0.615,
+    "restShare": 0.257,
+    "placesSeen": 371,
+    "firstVisits": 185,
+    "newPatterns": 56,
+    "pausesPer100": 3.9
+   }
+  ],
+  "seconds": 121.2
+ },
+ {
+  "corpus": "literature",
+  "seed": 4,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.076,
+  "sleeps": 69,
+  "patterns": 100,
+  "patternsBorn": 628,
+  "patternsMerged": 272,
+  "patternsForgotten": 256,
+  "signature": {
+   "steps": 10001,
+   "places": 2148,
+   "documents": 6,
+   "moveShare": 0.392,
+   "rates": {
+    "return": 17.7,
+    "pause": 7,
+    "turn": 27.26,
+    "acceleration": 7.26,
+    "slowing": 7.12,
+    "detour": 2.99,
+    "threshold": 6.4
+   },
+   "meaningfulReturnShare": 0.612,
+   "innerMovingPauseShare": 0.357,
+   "meanTurnAngle": 124.8,
+   "textSpeed": 0.169,
+   "innerSpeed": 0.688,
+   "loopsPerPlace": 0.243,
+   "branchingShare": 0.343,
+   "reconnectionsPer100": 6.88,
+   "crossDocumentShare": 0.236,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 570
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 431
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 276
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 240
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 225
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 15,
+   "meaningfulReturnShare": 0.246,
+   "moveShare": 0.402,
+   "restShare": 0.55,
+   "placesSeen": 633,
+   "firstVisits": 633,
+   "newPatterns": 212,
+   "pausesPer100": 7.9
+  },
+  "lastQuarter": {
+   "returnsPer100": 23.6,
+   "meaningfulReturnShare": 0.75,
+   "moveShare": 0.421,
+   "restShare": 0.526,
+   "placesSeen": 662,
+   "firstVisits": 463,
+   "newPatterns": 136,
+   "pausesPer100": 6
+  },
+  "deciles": [
+   {
+    "returnsPer100": 14.5,
+    "meaningfulReturnShare": 0.241,
+    "moveShare": 0.387,
+    "restShare": 0.547,
+    "placesSeen": 243,
+    "firstVisits": 243,
+    "newPatterns": 128,
+    "pausesPer100": 7.9
+   },
+   {
+    "returnsPer100": 15.3,
+    "meaningfulReturnShare": 0.209,
+    "moveShare": 0.402,
+    "restShare": 0.569,
+    "placesSeen": 259,
+    "firstVisits": 249,
+    "newPatterns": 60,
+    "pausesPer100": 8.8
+   },
+   {
+    "returnsPer100": 13.8,
+    "meaningfulReturnShare": 0.391,
+    "moveShare": 0.425,
+    "restShare": 0.528,
+    "placesSeen": 306,
+    "firstVisits": 287,
+    "newPatterns": 56,
+    "pausesPer100": 6.8
+   },
+   {
+    "returnsPer100": 13.7,
+    "meaningfulReturnShare": 0.642,
+    "moveShare": 0.314,
+    "restShare": 0.631,
+    "placesSeen": 212,
+    "firstVisits": 177,
+    "newPatterns": 64,
+    "pausesPer100": 6.5
+   },
+   {
+    "returnsPer100": 17.4,
+    "meaningfulReturnShare": 0.592,
+    "moveShare": 0.369,
+    "restShare": 0.577,
+    "placesSeen": 227,
+    "firstVisits": 195,
+    "newPatterns": 53,
+    "pausesPer100": 6.9
+   },
+   {
+    "returnsPer100": 15.3,
+    "meaningfulReturnShare": 0.699,
+    "moveShare": 0.353,
+    "restShare": 0.612,
+    "placesSeen": 238,
+    "firstVisits": 200,
+    "newPatterns": 51,
+    "pausesPer100": 8.5
+   },
+   {
+    "returnsPer100": 18,
+    "meaningfulReturnShare": 0.8,
+    "moveShare": 0.399,
+    "restShare": 0.572,
+    "placesSeen": 273,
+    "firstVisits": 219,
+    "newPatterns": 56,
+    "pausesPer100": 6.8
+   },
+   {
+    "returnsPer100": 20.5,
+    "meaningfulReturnShare": 0.78,
+    "moveShare": 0.414,
+    "restShare": 0.534,
+    "placesSeen": 267,
+    "firstVisits": 209,
+    "newPatterns": 56,
+    "pausesPer100": 5.9
+   },
+   {
+    "returnsPer100": 23.4,
+    "meaningfulReturnShare": 0.748,
+    "moveShare": 0.44,
+    "restShare": 0.499,
+    "placesSeen": 301,
+    "firstVisits": 206,
+    "newPatterns": 48,
+    "pausesPer100": 5.6
+   },
+   {
+    "returnsPer100": 25.1,
+    "meaningfulReturnShare": 0.737,
+    "moveShare": 0.414,
+    "restShare": 0.543,
+    "placesSeen": 258,
+    "firstVisits": 163,
+    "newPatterns": 56,
+    "pausesPer100": 6.3
+   }
+  ],
+  "seconds": 78.1
+ },
+ {
+  "corpus": "literature",
+  "seed": 4,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.099,
+  "sleeps": 65,
+  "patterns": 100,
+  "patternsBorn": 601,
+  "patternsMerged": 260,
+  "patternsForgotten": 241,
+  "signature": {
+   "steps": 10001,
+   "places": 2815,
+   "documents": 6,
+   "moveShare": 0.594,
+   "rates": {
+    "return": 31.31,
+    "pause": 4.22,
+    "turn": 42.1,
+    "acceleration": 7.44,
+    "slowing": 7.85,
+    "detour": 4.22,
+    "threshold": 6.13
+   },
+   "meaningfulReturnShare": 0.408,
+   "innerMovingPauseShare": 0.445,
+   "meanTurnAngle": 126,
+   "textSpeed": 0.256,
+   "innerSpeed": 0.583,
+   "loopsPerPlace": 0.332,
+   "branchingShare": 0.416,
+   "reconnectionsPer100": 13.16,
+   "crossDocumentShare": 0.256,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1216
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1053
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 400
+    },
+    {
+     "chain": "turn>turn>turn",
+     "count": 338
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 326
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 20.7,
+   "meaningfulReturnShare": 0.222,
+   "moveShare": 0.594,
+   "restShare": 0.252,
+   "placesSeen": 967,
+   "firstVisits": 967,
+   "newPatterns": 204,
+   "pausesPer100": 3.7
+  },
+  "lastQuarter": {
+   "returnsPer100": 37.9,
+   "meaningfulReturnShare": 0.536,
+   "moveShare": 0.611,
+   "restShare": 0.252,
+   "placesSeen": 927,
+   "firstVisits": 580,
+   "newPatterns": 135,
+   "pausesPer100": 3.6
+  },
+  "deciles": [
+   {
+    "returnsPer100": 19.4,
+    "meaningfulReturnShare": 0.345,
+    "moveShare": 0.582,
+    "restShare": 0.245,
+    "placesSeen": 389,
+    "firstVisits": 389,
+    "newPatterns": 129,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 20.6,
+    "meaningfulReturnShare": 0.141,
+    "moveShare": 0.576,
+    "restShare": 0.262,
+    "placesSeen": 391,
+    "firstVisits": 370,
+    "newPatterns": 50,
+    "pausesPer100": 4.4
+   },
+   {
+    "returnsPer100": 25.9,
+    "meaningfulReturnShare": 0.178,
+    "moveShare": 0.632,
+    "restShare": 0.238,
+    "placesSeen": 416,
+    "firstVisits": 373,
+    "newPatterns": 54,
+    "pausesPer100": 2.9
+   },
+   {
+    "returnsPer100": 31.2,
+    "meaningfulReturnShare": 0.25,
+    "moveShare": 0.607,
+    "restShare": 0.232,
+    "placesSeen": 383,
+    "firstVisits": 295,
+    "newPatterns": 56,
+    "pausesPer100": 5.1
+   },
+   {
+    "returnsPer100": 35.1,
+    "meaningfulReturnShare": 0.41,
+    "moveShare": 0.573,
+    "restShare": 0.241,
+    "placesSeen": 319,
+    "firstVisits": 222,
+    "newPatterns": 48,
+    "pausesPer100": 5.2
+   },
+   {
+    "returnsPer100": 33.4,
+    "meaningfulReturnShare": 0.44,
+    "moveShare": 0.538,
+    "restShare": 0.257,
+    "placesSeen": 305,
+    "firstVisits": 204,
+    "newPatterns": 52,
+    "pausesPer100": 5.6
+   },
+   {
+    "returnsPer100": 36.3,
+    "meaningfulReturnShare": 0.471,
+    "moveShare": 0.627,
+    "restShare": 0.247,
+    "placesSeen": 412,
+    "firstVisits": 264,
+    "newPatterns": 52,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 33.4,
+    "meaningfulReturnShare": 0.515,
+    "moveShare": 0.593,
+    "restShare": 0.243,
+    "placesSeen": 376,
+    "firstVisits": 259,
+    "newPatterns": 53,
+    "pausesPer100": 4.7
+   },
+   {
+    "returnsPer100": 39.7,
+    "meaningfulReturnShare": 0.509,
+    "moveShare": 0.626,
+    "restShare": 0.251,
+    "placesSeen": 424,
+    "firstVisits": 229,
+    "newPatterns": 51,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 38.1,
+    "meaningfulReturnShare": 0.583,
+    "moveShare": 0.59,
+    "restShare": 0.253,
+    "placesSeen": 380,
+    "firstVisits": 210,
+    "newPatterns": 56,
+    "pausesPer100": 3.5
+   }
+  ],
+  "seconds": 117.4
+ },
+ {
+  "corpus": "literature",
+  "seed": 5,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.074,
+  "sleeps": 77,
+  "patterns": 100,
+  "patternsBorn": 686,
+  "patternsMerged": 302,
+  "patternsForgotten": 284,
+  "signature": {
+   "steps": 10001,
+   "places": 2095,
+   "documents": 6,
+   "moveShare": 0.375,
+   "rates": {
+    "return": 16.52,
+    "pause": 7.45,
+    "turn": 25.9,
+    "acceleration": 7.36,
+    "slowing": 7.35,
+    "detour": 3,
+    "threshold": 6.98
+   },
+   "meaningfulReturnShare": 0.679,
+   "innerMovingPauseShare": 0.395,
+   "meanTurnAngle": 125.4,
+   "textSpeed": 0.165,
+   "innerSpeed": 0.671,
+   "loopsPerPlace": 0.216,
+   "branchingShare": 0.323,
+   "reconnectionsPer100": 6.24,
+   "crossDocumentShare": 0.245,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 467
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 327
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 246
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 224
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 222
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 14.1,
+   "meaningfulReturnShare": 0.496,
+   "moveShare": 0.39,
+   "restShare": 0.546,
+   "placesSeen": 622,
+   "firstVisits": 622,
+   "newPatterns": 198,
+   "pausesPer100": 7.6
+  },
+  "lastQuarter": {
+   "returnsPer100": 17.8,
+   "meaningfulReturnShare": 0.755,
+   "moveShare": 0.371,
+   "restShare": 0.601,
+   "placesSeen": 637,
+   "firstVisits": 483,
+   "newPatterns": 159,
+   "pausesPer100": 7.4
+  },
+  "deciles": [
+   {
+    "returnsPer100": 14.4,
+    "meaningfulReturnShare": 0.361,
+    "moveShare": 0.415,
+    "restShare": 0.527,
+    "placesSeen": 272,
+    "firstVisits": 272,
+    "newPatterns": 118,
+    "pausesPer100": 7.1
+   },
+   {
+    "returnsPer100": 15.4,
+    "meaningfulReturnShare": 0.539,
+    "moveShare": 0.386,
+    "restShare": 0.54,
+    "placesSeen": 243,
+    "firstVisits": 232,
+    "newPatterns": 56,
+    "pausesPer100": 7.8
+   },
+   {
+    "returnsPer100": 13.6,
+    "meaningfulReturnShare": 0.699,
+    "moveShare": 0.359,
+    "restShare": 0.586,
+    "placesSeen": 235,
+    "firstVisits": 223,
+    "newPatterns": 48,
+    "pausesPer100": 8.9
+   },
+   {
+    "returnsPer100": 15.5,
+    "meaningfulReturnShare": 0.697,
+    "moveShare": 0.418,
+    "restShare": 0.535,
+    "placesSeen": 281,
+    "firstVisits": 263,
+    "newPatterns": 56,
+    "pausesPer100": 6.8
+   },
+   {
+    "returnsPer100": 20.4,
+    "meaningfulReturnShare": 0.711,
+    "moveShare": 0.435,
+    "restShare": 0.53,
+    "placesSeen": 285,
+    "firstVisits": 231,
+    "newPatterns": 56,
+    "pausesPer100": 7.1
+   },
+   {
+    "returnsPer100": 19.4,
+    "meaningfulReturnShare": 0.706,
+    "moveShare": 0.374,
+    "restShare": 0.571,
+    "placesSeen": 228,
+    "firstVisits": 180,
+    "newPatterns": 56,
+    "pausesPer100": 7.9
+   },
+   {
+    "returnsPer100": 17,
+    "meaningfulReturnShare": 0.735,
+    "moveShare": 0.368,
+    "restShare": 0.594,
+    "placesSeen": 249,
+    "firstVisits": 198,
+    "newPatterns": 64,
+    "pausesPer100": 7.5
+   },
+   {
+    "returnsPer100": 12.5,
+    "meaningfulReturnShare": 0.776,
+    "moveShare": 0.235,
+    "restShare": 0.707,
+    "placesSeen": 135,
+    "firstVisits": 110,
+    "newPatterns": 112,
+    "pausesPer100": 6.6
+   },
+   {
+    "returnsPer100": 16.3,
+    "meaningfulReturnShare": 0.798,
+    "moveShare": 0.344,
+    "restShare": 0.627,
+    "placesSeen": 247,
+    "firstVisits": 181,
+    "newPatterns": 64,
+    "pausesPer100": 7.6
+   },
+   {
+    "returnsPer100": 20.7,
+    "meaningfulReturnShare": 0.72,
+    "moveShare": 0.412,
+    "restShare": 0.56,
+    "placesSeen": 294,
+    "firstVisits": 205,
+    "newPatterns": 56,
+    "pausesPer100": 7.2
+   }
+  ],
+  "seconds": 71.1
+ },
+ {
+  "corpus": "literature",
+  "seed": 5,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.105,
+  "sleeps": 65,
+  "patterns": 98,
+  "patternsBorn": 602,
+  "patternsMerged": 260,
+  "patternsForgotten": 244,
+  "signature": {
+   "steps": 10001,
+   "places": 2991,
+   "documents": 6,
+   "moveShare": 0.621,
+   "rates": {
+    "return": 32.16,
+    "pause": 3.71,
+    "turn": 43.03,
+    "acceleration": 7.81,
+    "slowing": 7.82,
+    "detour": 4.81,
+    "threshold": 6.14
+   },
+   "meaningfulReturnShare": 0.503,
+   "innerMovingPauseShare": 0.658,
+   "meanTurnAngle": 124.4,
+   "textSpeed": 0.261,
+   "innerSpeed": 0.578,
+   "loopsPerPlace": 0.328,
+   "branchingShare": 0.399,
+   "reconnectionsPer100": 13.56,
+   "crossDocumentShare": 0.27,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1243
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1071
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 419
+    },
+    {
+     "chain": "turn>turn>turn",
+     "count": 321
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 300
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 22.7,
+   "meaningfulReturnShare": 0.376,
+   "moveShare": 0.636,
+   "restShare": 0.223,
+   "placesSeen": 1025,
+   "firstVisits": 1025,
+   "newPatterns": 212,
+   "pausesPer100": 3.1
+  },
+  "lastQuarter": {
+   "returnsPer100": 40.2,
+   "meaningfulReturnShare": 0.576,
+   "moveShare": 0.638,
+   "restShare": 0.245,
+   "placesSeen": 1013,
+   "firstVisits": 590,
+   "newPatterns": 134,
+   "pausesPer100": 3.7
+  },
+  "deciles": [
+   {
+    "returnsPer100": 20.7,
+    "meaningfulReturnShare": 0.304,
+    "moveShare": 0.603,
+    "restShare": 0.233,
+    "placesSeen": 397,
+    "firstVisits": 397,
+    "newPatterns": 132,
+    "pausesPer100": 3.4
+   },
+   {
+    "returnsPer100": 22.4,
+    "meaningfulReturnShare": 0.388,
+    "moveShare": 0.663,
+    "restShare": 0.218,
+    "placesSeen": 456,
+    "firstVisits": 439,
+    "newPatterns": 48,
+    "pausesPer100": 2.6
+   },
+   {
+    "returnsPer100": 28.1,
+    "meaningfulReturnShare": 0.395,
+    "moveShare": 0.6,
+    "restShare": 0.228,
+    "placesSeen": 372,
+    "firstVisits": 319,
+    "newPatterns": 55,
+    "pausesPer100": 4.5
+   },
+   {
+    "returnsPer100": 29.1,
+    "meaningfulReturnShare": 0.419,
+    "moveShare": 0.621,
+    "restShare": 0.26,
+    "placesSeen": 400,
+    "firstVisits": 330,
+    "newPatterns": 49,
+    "pausesPer100": 3.5
+   },
+   {
+    "returnsPer100": 33.2,
+    "meaningfulReturnShare": 0.554,
+    "moveShare": 0.597,
+    "restShare": 0.232,
+    "placesSeen": 358,
+    "firstVisits": 265,
+    "newPatterns": 56,
+    "pausesPer100": 4.6
+   },
+   {
+    "returnsPer100": 36.1,
+    "meaningfulReturnShare": 0.54,
+    "moveShare": 0.654,
+    "restShare": 0.229,
+    "placesSeen": 440,
+    "firstVisits": 293,
+    "newPatterns": 48,
+    "pausesPer100": 3.1
+   },
+   {
+    "returnsPer100": 32.4,
+    "meaningfulReturnShare": 0.562,
+    "moveShare": 0.577,
+    "restShare": 0.239,
+    "placesSeen": 372,
+    "firstVisits": 253,
+    "newPatterns": 56,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 37,
+    "meaningfulReturnShare": 0.551,
+    "moveShare": 0.608,
+    "restShare": 0.233,
+    "placesSeen": 395,
+    "firstVisits": 238,
+    "newPatterns": 48,
+    "pausesPer100": 4.2
+   },
+   {
+    "returnsPer100": 39.1,
+    "meaningfulReturnShare": 0.596,
+    "moveShare": 0.629,
+    "restShare": 0.247,
+    "placesSeen": 405,
+    "firstVisits": 238,
+    "newPatterns": 56,
+    "pausesPer100": 4.5
+   },
+   {
+    "returnsPer100": 43.5,
+    "meaningfulReturnShare": 0.545,
+    "moveShare": 0.653,
+    "restShare": 0.24,
+    "placesSeen": 452,
+    "firstVisits": 219,
+    "newPatterns": 54,
+    "pausesPer100": 3.1
+   }
+  ],
+  "seconds": 105.7
+ },
+ {
+  "corpus": "literature",
+  "seed": 6,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.073,
+  "sleeps": 68,
+  "patterns": 100,
+  "patternsBorn": 616,
+  "patternsMerged": 268,
+  "patternsForgotten": 248,
+  "signature": {
+   "steps": 10001,
+   "places": 2076,
+   "documents": 6,
+   "moveShare": 0.378,
+   "rates": {
+    "return": 17.06,
+    "pause": 7.79,
+    "turn": 26.31,
+    "acceleration": 7.35,
+    "slowing": 7.31,
+    "detour": 3.46,
+    "threshold": 6.28
+   },
+   "meaningfulReturnShare": 0.695,
+   "innerMovingPauseShare": 0.361,
+   "meanTurnAngle": 125.1,
+   "textSpeed": 0.169,
+   "innerSpeed": 0.692,
+   "loopsPerPlace": 0.248,
+   "branchingShare": 0.343,
+   "reconnectionsPer100": 6.59,
+   "crossDocumentShare": 0.292,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 500
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 369
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 258
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 257
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 213
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 12.1,
+   "meaningfulReturnShare": 0.546,
+   "moveShare": 0.37,
+   "restShare": 0.57,
+   "placesSeen": 625,
+   "firstVisits": 625,
+   "newPatterns": 208,
+   "pausesPer100": 7.4
+  },
+  "lastQuarter": {
+   "returnsPer100": 21.4,
+   "meaningfulReturnShare": 0.733,
+   "moveShare": 0.38,
+   "restShare": 0.573,
+   "placesSeen": 601,
+   "firstVisits": 414,
+   "newPatterns": 134,
+   "pausesPer100": 7.6
+  },
+  "deciles": [
+   {
+    "returnsPer100": 9.6,
+    "meaningfulReturnShare": 0.479,
+    "moveShare": 0.327,
+    "restShare": 0.6,
+    "placesSeen": 232,
+    "firstVisits": 232,
+    "newPatterns": 123,
+    "pausesPer100": 6.8
+   },
+   {
+    "returnsPer100": 13,
+    "meaningfulReturnShare": 0.608,
+    "moveShare": 0.39,
+    "restShare": 0.558,
+    "placesSeen": 271,
+    "firstVisits": 260,
+    "newPatterns": 61,
+    "pausesPer100": 8.1
+   },
+   {
+    "returnsPer100": 14.5,
+    "meaningfulReturnShare": 0.572,
+    "moveShare": 0.386,
+    "restShare": 0.556,
+    "placesSeen": 254,
+    "firstVisits": 241,
+    "newPatterns": 53,
+    "pausesPer100": 7.6
+   },
+   {
+    "returnsPer100": 14.4,
+    "meaningfulReturnShare": 0.771,
+    "moveShare": 0.361,
+    "restShare": 0.586,
+    "placesSeen": 243,
+    "firstVisits": 217,
+    "newPatterns": 59,
+    "pausesPer100": 8.1
+   },
+   {
+    "returnsPer100": 17.1,
+    "meaningfulReturnShare": 0.684,
+    "moveShare": 0.384,
+    "restShare": 0.564,
+    "placesSeen": 258,
+    "firstVisits": 213,
+    "newPatterns": 56,
+    "pausesPer100": 8.4
+   },
+   {
+    "returnsPer100": 18.1,
+    "meaningfulReturnShare": 0.757,
+    "moveShare": 0.417,
+    "restShare": 0.548,
+    "placesSeen": 270,
+    "firstVisits": 236,
+    "newPatterns": 56,
+    "pausesPer100": 7.3
+   },
+   {
+    "returnsPer100": 19.7,
+    "meaningfulReturnShare": 0.731,
+    "moveShare": 0.368,
+    "restShare": 0.584,
+    "placesSeen": 217,
+    "firstVisits": 171,
+    "newPatterns": 48,
+    "pausesPer100": 8.2
+   },
+   {
+    "returnsPer100": 21.6,
+    "meaningfulReturnShare": 0.718,
+    "moveShare": 0.392,
+    "restShare": 0.559,
+    "placesSeen": 249,
+    "firstVisits": 176,
+    "newPatterns": 55,
+    "pausesPer100": 8.1
+   },
+   {
+    "returnsPer100": 21.4,
+    "meaningfulReturnShare": 0.743,
+    "moveShare": 0.384,
+    "restShare": 0.566,
+    "placesSeen": 243,
+    "firstVisits": 170,
+    "newPatterns": 49,
+    "pausesPer100": 7.2
+   },
+   {
+    "returnsPer100": 21.2,
+    "meaningfulReturnShare": 0.731,
+    "moveShare": 0.372,
+    "restShare": 0.582,
+    "placesSeen": 258,
+    "firstVisits": 160,
+    "newPatterns": 56,
+    "pausesPer100": 8.1
+   }
+  ],
+  "seconds": 77.1
+ },
+ {
+  "corpus": "literature",
+  "seed": 6,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.104,
+  "sleeps": 65,
+  "patterns": 98,
+  "patternsBorn": 599,
+  "patternsMerged": 260,
+  "patternsForgotten": 241,
+  "signature": {
+   "steps": 10001,
+   "places": 2971,
+   "documents": 6,
+   "moveShare": 0.622,
+   "rates": {
+    "return": 32.54,
+    "pause": 3.57,
+    "turn": 42.99,
+    "acceleration": 7.5,
+    "slowing": 7.98,
+    "detour": 4.94,
+    "threshold": 6.11
+   },
+   "meaningfulReturnShare": 0.599,
+   "innerMovingPauseShare": 0.754,
+   "meanTurnAngle": 123.9,
+   "textSpeed": 0.273,
+   "innerSpeed": 0.581,
+   "loopsPerPlace": 0.343,
+   "branchingShare": 0.407,
+   "reconnectionsPer100": 14.55,
+   "crossDocumentShare": 0.277,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1306
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1117
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 401
+    },
+    {
+     "chain": "turn>turn>return",
+     "count": 317
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 305
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 21.5,
+   "meaningfulReturnShare": 0.456,
+   "moveShare": 0.616,
+   "restShare": 0.225,
+   "placesSeen": 1004,
+   "firstVisits": 1004,
+   "newPatterns": 209,
+   "pausesPer100": 3.8
+  },
+  "lastQuarter": {
+   "returnsPer100": 41.9,
+   "meaningfulReturnShare": 0.688,
+   "moveShare": 0.652,
+   "restShare": 0.23,
+   "placesSeen": 1038,
+   "firstVisits": 581,
+   "newPatterns": 134,
+   "pausesPer100": 3.3
+  },
+  "deciles": [
+   {
+    "returnsPer100": 21.7,
+    "meaningfulReturnShare": 0.461,
+    "moveShare": 0.619,
+    "restShare": 0.215,
+    "placesSeen": 403,
+    "firstVisits": 403,
+    "newPatterns": 125,
+    "pausesPer100": 4.2
+   },
+   {
+    "returnsPer100": 21.1,
+    "meaningfulReturnShare": 0.431,
+    "moveShare": 0.593,
+    "restShare": 0.231,
+    "placesSeen": 396,
+    "firstVisits": 382,
+    "newPatterns": 53,
+    "pausesPer100": 4.3
+   },
+   {
+    "returnsPer100": 24.5,
+    "meaningfulReturnShare": 0.51,
+    "moveShare": 0.607,
+    "restShare": 0.25,
+    "placesSeen": 415,
+    "firstVisits": 362,
+    "newPatterns": 55,
+    "pausesPer100": 2.9
+   },
+   {
+    "returnsPer100": 28.6,
+    "meaningfulReturnShare": 0.58,
+    "moveShare": 0.621,
+    "restShare": 0.255,
+    "placesSeen": 410,
+    "firstVisits": 335,
+    "newPatterns": 54,
+    "pausesPer100": 3.2
+   },
+   {
+    "returnsPer100": 33.6,
+    "meaningfulReturnShare": 0.586,
+    "moveShare": 0.619,
+    "restShare": 0.244,
+    "placesSeen": 404,
+    "firstVisits": 283,
+    "newPatterns": 50,
+    "pausesPer100": 4.1
+   },
+   {
+    "returnsPer100": 33.8,
+    "meaningfulReturnShare": 0.536,
+    "moveShare": 0.576,
+    "restShare": 0.226,
+    "placesSeen": 346,
+    "firstVisits": 238,
+    "newPatterns": 53,
+    "pausesPer100": 4
+   },
+   {
+    "returnsPer100": 39.3,
+    "meaningfulReturnShare": 0.636,
+    "moveShare": 0.641,
+    "restShare": 0.217,
+    "placesSeen": 405,
+    "firstVisits": 248,
+    "newPatterns": 51,
+    "pausesPer100": 3.4
+   },
+   {
+    "returnsPer100": 40.9,
+    "meaningfulReturnShare": 0.65,
+    "moveShare": 0.663,
+    "restShare": 0.225,
+    "placesSeen": 458,
+    "firstVisits": 254,
+    "newPatterns": 54,
+    "pausesPer100": 2.6
+   },
+   {
+    "returnsPer100": 40.8,
+    "meaningfulReturnShare": 0.679,
+    "moveShare": 0.632,
+    "restShare": 0.248,
+    "placesSeen": 433,
+    "firstVisits": 224,
+    "newPatterns": 50,
+    "pausesPer100": 4
+   },
+   {
+    "returnsPer100": 41.1,
+    "meaningfulReturnShare": 0.72,
+    "moveShare": 0.652,
+    "restShare": 0.224,
+    "placesSeen": 448,
+    "firstVisits": 242,
+    "newPatterns": 54,
+    "pausesPer100": 3
+   }
+  ],
+  "seconds": 128
+ },
+ {
+  "corpus": "literature",
+  "seed": 7,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.076,
+  "sleeps": 67,
+  "patterns": 97,
+  "patternsBorn": 613,
+  "patternsMerged": 268,
+  "patternsForgotten": 248,
+  "signature": {
+   "steps": 10001,
+   "places": 2148,
+   "documents": 6,
+   "moveShare": 0.384,
+   "rates": {
+    "return": 16.92,
+    "pause": 7.26,
+    "turn": 26.47,
+    "acceleration": 7.1,
+    "slowing": 7.4,
+    "detour": 3.04,
+    "threshold": 6.25
+   },
+   "meaningfulReturnShare": 0.632,
+   "innerMovingPauseShare": 0.302,
+   "meanTurnAngle": 124,
+   "textSpeed": 0.168,
+   "innerSpeed": 0.688,
+   "loopsPerPlace": 0.229,
+   "branchingShare": 0.338,
+   "reconnectionsPer100": 6.17,
+   "crossDocumentShare": 0.251,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 563
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 415
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 247
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 222
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 212
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 13.2,
+   "meaningfulReturnShare": 0.401,
+   "moveShare": 0.379,
+   "restShare": 0.588,
+   "placesSeen": 619,
+   "firstVisits": 619,
+   "newPatterns": 208,
+   "pausesPer100": 8.1
+  },
+  "lastQuarter": {
+   "returnsPer100": 21,
+   "meaningfulReturnShare": 0.727,
+   "moveShare": 0.384,
+   "restShare": 0.569,
+   "placesSeen": 605,
+   "firstVisits": 437,
+   "newPatterns": 133,
+   "pausesPer100": 7
+  },
+  "deciles": [
+   {
+    "returnsPer100": 12.2,
+    "meaningfulReturnShare": 0.27,
+    "moveShare": 0.378,
+    "restShare": 0.584,
+    "placesSeen": 257,
+    "firstVisits": 257,
+    "newPatterns": 128,
+    "pausesPer100": 8.5
+   },
+   {
+    "returnsPer100": 11.6,
+    "meaningfulReturnShare": 0.371,
+    "moveShare": 0.375,
+    "restShare": 0.604,
+    "placesSeen": 266,
+    "firstVisits": 259,
+    "newPatterns": 54,
+    "pausesPer100": 8.4
+   },
+   {
+    "returnsPer100": 14.6,
+    "meaningfulReturnShare": 0.596,
+    "moveShare": 0.344,
+    "restShare": 0.617,
+    "placesSeen": 231,
+    "firstVisits": 198,
+    "newPatterns": 52,
+    "pausesPer100": 7.6
+   },
+   {
+    "returnsPer100": 12.7,
+    "meaningfulReturnShare": 0.63,
+    "moveShare": 0.326,
+    "restShare": 0.62,
+    "placesSeen": 217,
+    "firstVisits": 199,
+    "newPatterns": 62,
+    "pausesPer100": 7.7
+   },
+   {
+    "returnsPer100": 16,
+    "meaningfulReturnShare": 0.688,
+    "moveShare": 0.392,
+    "restShare": 0.579,
+    "placesSeen": 264,
+    "firstVisits": 232,
+    "newPatterns": 56,
+    "pausesPer100": 7.7
+   },
+   {
+    "returnsPer100": 20,
+    "meaningfulReturnShare": 0.675,
+    "moveShare": 0.423,
+    "restShare": 0.519,
+    "placesSeen": 273,
+    "firstVisits": 223,
+    "newPatterns": 48,
+    "pausesPer100": 5.4
+   },
+   {
+    "returnsPer100": 20,
+    "meaningfulReturnShare": 0.69,
+    "moveShare": 0.429,
+    "restShare": 0.515,
+    "placesSeen": 288,
+    "firstVisits": 229,
+    "newPatterns": 56,
+    "pausesPer100": 6.2
+   },
+   {
+    "returnsPer100": 19.3,
+    "meaningfulReturnShare": 0.674,
+    "moveShare": 0.391,
+    "restShare": 0.57,
+    "placesSeen": 253,
+    "firstVisits": 198,
+    "newPatterns": 56,
+    "pausesPer100": 7.7
+   },
+   {
+    "returnsPer100": 19.7,
+    "meaningfulReturnShare": 0.736,
+    "moveShare": 0.327,
+    "restShare": 0.603,
+    "placesSeen": 189,
+    "firstVisits": 130,
+    "newPatterns": 48,
+    "pausesPer100": 8
+   },
+   {
+    "returnsPer100": 23.1,
+    "meaningfulReturnShare": 0.727,
+    "moveShare": 0.454,
+    "restShare": 0.523,
+    "placesSeen": 318,
+    "firstVisits": 223,
+    "newPatterns": 53,
+    "pausesPer100": 5.4
+   }
+  ],
+  "seconds": 81
+ },
+ {
+  "corpus": "literature",
+  "seed": 7,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.108,
+  "sleeps": 65,
+  "patterns": 100,
+  "patternsBorn": 603,
+  "patternsMerged": 260,
+  "patternsForgotten": 243,
+  "signature": {
+   "steps": 10001,
+   "places": 3083,
+   "documents": 6,
+   "moveShare": 0.625,
+   "rates": {
+    "return": 31.69,
+    "pause": 3.64,
+    "turn": 42.9,
+    "acceleration": 7.7,
+    "slowing": 7.74,
+    "detour": 5.12,
+    "threshold": 6.15
+   },
+   "meaningfulReturnShare": 0.527,
+   "innerMovingPauseShare": 0.758,
+   "meanTurnAngle": 123.6,
+   "textSpeed": 0.276,
+   "innerSpeed": 0.573,
+   "loopsPerPlace": 0.34,
+   "branchingShare": 0.402,
+   "reconnectionsPer100": 14.42,
+   "crossDocumentShare": 0.278,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1217
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1035
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 437
+    },
+    {
+     "chain": "turn>turn>return",
+     "count": 325
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 320
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 22.6,
+   "meaningfulReturnShare": 0.431,
+   "moveShare": 0.624,
+   "restShare": 0.226,
+   "placesSeen": 995,
+   "firstVisits": 995,
+   "newPatterns": 211,
+   "pausesPer100": 3.4
+  },
+  "lastQuarter": {
+   "returnsPer100": 40.2,
+   "meaningfulReturnShare": 0.575,
+   "moveShare": 0.651,
+   "restShare": 0.244,
+   "placesSeen": 1066,
+   "firstVisits": 622,
+   "newPatterns": 136,
+   "pausesPer100": 3.1
+  },
+  "deciles": [
+   {
+    "returnsPer100": 19.1,
+    "meaningfulReturnShare": 0.366,
+    "moveShare": 0.613,
+    "restShare": 0.231,
+    "placesSeen": 423,
+    "firstVisits": 423,
+    "newPatterns": 117,
+    "pausesPer100": 3.9
+   },
+   {
+    "returnsPer100": 23.6,
+    "meaningfulReturnShare": 0.466,
+    "moveShare": 0.648,
+    "restShare": 0.219,
+    "placesSeen": 437,
+    "firstVisits": 412,
+    "newPatterns": 70,
+    "pausesPer100": 3
+   },
+   {
+    "returnsPer100": 30.2,
+    "meaningfulReturnShare": 0.43,
+    "moveShare": 0.605,
+    "restShare": 0.222,
+    "placesSeen": 357,
+    "firstVisits": 303,
+    "newPatterns": 48,
+    "pausesPer100": 3.8
+   },
+   {
+    "returnsPer100": 27,
+    "meaningfulReturnShare": 0.5,
+    "moveShare": 0.639,
+    "restShare": 0.219,
+    "placesSeen": 446,
+    "firstVisits": 369,
+    "newPatterns": 55,
+    "pausesPer100": 3.2
+   },
+   {
+    "returnsPer100": 32.6,
+    "meaningfulReturnShare": 0.525,
+    "moveShare": 0.594,
+    "restShare": 0.238,
+    "placesSeen": 375,
+    "firstVisits": 268,
+    "newPatterns": 49,
+    "pausesPer100": 4.6
+   },
+   {
+    "returnsPer100": 33.4,
+    "meaningfulReturnShare": 0.578,
+    "moveShare": 0.638,
+    "restShare": 0.251,
+    "placesSeen": 457,
+    "firstVisits": 304,
+    "newPatterns": 54,
+    "pausesPer100": 3.3
+   },
+   {
+    "returnsPer100": 34.5,
+    "meaningfulReturnShare": 0.545,
+    "moveShare": 0.603,
+    "restShare": 0.227,
+    "placesSeen": 385,
+    "firstVisits": 258,
+    "newPatterns": 50,
+    "pausesPer100": 4.1
+   },
+   {
+    "returnsPer100": 35.9,
+    "meaningfulReturnShare": 0.604,
+    "moveShare": 0.617,
+    "restShare": 0.259,
+    "placesSeen": 425,
+    "firstVisits": 258,
+    "newPatterns": 55,
+    "pausesPer100": 4.3
+   },
+   {
+    "returnsPer100": 39.6,
+    "meaningfulReturnShare": 0.573,
+    "moveShare": 0.656,
+    "restShare": 0.256,
+    "placesSeen": 478,
+    "firstVisits": 260,
+    "newPatterns": 49,
+    "pausesPer100": 2.8
+   },
+   {
+    "returnsPer100": 41,
+    "meaningfulReturnShare": 0.559,
+    "moveShare": 0.637,
+    "restShare": 0.221,
+    "placesSeen": 408,
+    "firstVisits": 228,
+    "newPatterns": 56,
+    "pausesPer100": 3.4
+   }
+  ],
+  "seconds": 134.5
+ },
+ {
+  "corpus": "literature",
+  "seed": 8,
+  "policy": "wanting",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.076,
+  "sleeps": 68,
+  "patterns": 100,
+  "patternsBorn": 628,
+  "patternsMerged": 272,
+  "patternsForgotten": 256,
+  "signature": {
+   "steps": 10001,
+   "places": 2164,
+   "documents": 6,
+   "moveShare": 0.389,
+   "rates": {
+    "return": 17.26,
+    "pause": 7.03,
+    "turn": 26.89,
+    "acceleration": 7.14,
+    "slowing": 7.26,
+    "detour": 3.22,
+    "threshold": 6.4
+   },
+   "meaningfulReturnShare": 0.617,
+   "innerMovingPauseShare": 0.336,
+   "meanTurnAngle": 124.6,
+   "textSpeed": 0.175,
+   "innerSpeed": 0.671,
+   "loopsPerPlace": 0.238,
+   "branchingShare": 0.338,
+   "reconnectionsPer100": 6.31,
+   "crossDocumentShare": 0.281,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 551
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 409
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 246
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 219
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 216
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 14.7,
+   "meaningfulReturnShare": 0.281,
+   "moveShare": 0.454,
+   "restShare": 0.483,
+   "placesSeen": 768,
+   "firstVisits": 768,
+   "newPatterns": 212,
+   "pausesPer100": 6.9
+  },
+  "lastQuarter": {
+   "returnsPer100": 20.1,
+   "meaningfulReturnShare": 0.725,
+   "moveShare": 0.355,
+   "restShare": 0.591,
+   "placesSeen": 564,
+   "firstVisits": 385,
+   "newPatterns": 128,
+   "pausesPer100": 7.4
+  },
+  "deciles": [
+   {
+    "returnsPer100": 12,
+    "meaningfulReturnShare": 0.2,
+    "moveShare": 0.419,
+    "restShare": 0.526,
+    "placesSeen": 300,
+    "firstVisits": 300,
+    "newPatterns": 132,
+    "pausesPer100": 8.1
+   },
+   {
+    "returnsPer100": 16.8,
+    "meaningfulReturnShare": 0.179,
+    "moveShare": 0.49,
+    "restShare": 0.45,
+    "placesSeen": 336,
+    "firstVisits": 322,
+    "newPatterns": 53,
+    "pausesPer100": 6.1
+   },
+   {
+    "returnsPer100": 15.1,
+    "meaningfulReturnShare": 0.695,
+    "moveShare": 0.439,
+    "restShare": 0.507,
+    "placesSeen": 307,
+    "firstVisits": 288,
+    "newPatterns": 51,
+    "pausesPer100": 6.3
+   },
+   {
+    "returnsPer100": 14.3,
+    "meaningfulReturnShare": 0.685,
+    "moveShare": 0.375,
+    "restShare": 0.571,
+    "placesSeen": 254,
+    "firstVisits": 232,
+    "newPatterns": 60,
+    "pausesPer100": 7
+   },
+   {
+    "returnsPer100": 17.5,
+    "meaningfulReturnShare": 0.714,
+    "moveShare": 0.349,
+    "restShare": 0.603,
+    "placesSeen": 218,
+    "firstVisits": 174,
+    "newPatterns": 68,
+    "pausesPer100": 6.8
+   },
+   {
+    "returnsPer100": 18.9,
+    "meaningfulReturnShare": 0.64,
+    "moveShare": 0.412,
+    "restShare": 0.545,
+    "placesSeen": 273,
+    "firstVisits": 223,
+    "newPatterns": 56,
+    "pausesPer100": 7.5
+   },
+   {
+    "returnsPer100": 17.6,
+    "meaningfulReturnShare": 0.682,
+    "moveShare": 0.323,
+    "restShare": 0.6,
+    "placesSeen": 193,
+    "firstVisits": 147,
+    "newPatterns": 50,
+    "pausesPer100": 6.6
+   },
+   {
+    "returnsPer100": 18.3,
+    "meaningfulReturnShare": 0.743,
+    "moveShare": 0.384,
+    "restShare": 0.558,
+    "placesSeen": 264,
+    "firstVisits": 201,
+    "newPatterns": 49,
+    "pausesPer100": 6.7
+   },
+   {
+    "returnsPer100": 23,
+    "meaningfulReturnShare": 0.722,
+    "moveShare": 0.35,
+    "restShare": 0.6,
+    "placesSeen": 202,
+    "firstVisits": 120,
+    "newPatterns": 57,
+    "pausesPer100": 7.6
+   },
+   {
+    "returnsPer100": 19.1,
+    "meaningfulReturnShare": 0.733,
+    "moveShare": 0.348,
+    "restShare": 0.586,
+    "placesSeen": 236,
+    "firstVisits": 157,
+    "newPatterns": 52,
+    "pausesPer100": 7.6
+   }
+  ],
+  "seconds": 87.1
+ },
+ {
+  "corpus": "literature",
+  "seed": 8,
+  "policy": "random",
+  "steps": 10000,
+  "passages": 28446,
+  "coverage": 0.101,
+  "sleeps": 65,
+  "patterns": 100,
+  "patternsBorn": 599,
+  "patternsMerged": 256,
+  "patternsForgotten": 243,
+  "signature": {
+   "steps": 10001,
+   "places": 2865,
+   "documents": 6,
+   "moveShare": 0.595,
+   "rates": {
+    "return": 30.87,
+    "pause": 4.24,
+    "turn": 40.42,
+    "acceleration": 7.66,
+    "slowing": 8.07,
+    "detour": 4.37,
+    "threshold": 6.11
+   },
+   "meaningfulReturnShare": 0.526,
+   "innerMovingPauseShare": 0.67,
+   "meanTurnAngle": 124.1,
+   "textSpeed": 0.266,
+   "innerSpeed": 0.582,
+   "loopsPerPlace": 0.289,
+   "branchingShare": 0.385,
+   "reconnectionsPer100": 11.31,
+   "crossDocumentShare": 0.236,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 1138
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 1006
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 387
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 301
+    },
+    {
+     "chain": "turn>turn>return",
+     "count": 282
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 23.8,
+   "meaningfulReturnShare": 0.38,
+   "moveShare": 0.592,
+   "restShare": 0.237,
+   "placesSeen": 886,
+   "firstVisits": 886,
+   "newPatterns": 205,
+   "pausesPer100": 4.7
+  },
+  "lastQuarter": {
+   "returnsPer100": 39.1,
+   "meaningfulReturnShare": 0.596,
+   "moveShare": 0.619,
+   "restShare": 0.255,
+   "placesSeen": 906,
+   "firstVisits": 568,
+   "newPatterns": 136,
+   "pausesPer100": 3.6
+  },
+  "deciles": [
+   {
+    "returnsPer100": 19.9,
+    "meaningfulReturnShare": 0.286,
+    "moveShare": 0.618,
+    "restShare": 0.229,
+    "placesSeen": 420,
+    "firstVisits": 420,
+    "newPatterns": 125,
+    "pausesPer100": 4.1
+   },
+   {
+    "returnsPer100": 24.9,
+    "meaningfulReturnShare": 0.418,
+    "moveShare": 0.598,
+    "restShare": 0.243,
+    "placesSeen": 372,
+    "firstVisits": 349,
+    "newPatterns": 50,
+    "pausesPer100": 4.6
+   },
+   {
+    "returnsPer100": 25.7,
+    "meaningfulReturnShare": 0.463,
+    "moveShare": 0.577,
+    "restShare": 0.241,
+    "placesSeen": 339,
+    "firstVisits": 320,
+    "newPatterns": 56,
+    "pausesPer100": 5.3
+   },
+   {
+    "returnsPer100": 26.5,
+    "meaningfulReturnShare": 0.502,
+    "moveShare": 0.601,
+    "restShare": 0.22,
+    "placesSeen": 399,
+    "firstVisits": 336,
+    "newPatterns": 48,
+    "pausesPer100": 3.9
+   },
+   {
+    "returnsPer100": 32.5,
+    "meaningfulReturnShare": 0.535,
+    "moveShare": 0.632,
+    "restShare": 0.257,
+    "placesSeen": 399,
+    "firstVisits": 307,
+    "newPatterns": 55,
+    "pausesPer100": 3.6
+   },
+   {
+    "returnsPer100": 31.5,
+    "meaningfulReturnShare": 0.502,
+    "moveShare": 0.496,
+    "restShare": 0.243,
+    "placesSeen": 229,
+    "firstVisits": 181,
+    "newPatterns": 57,
+    "pausesPer100": 5.9
+   },
+   {
+    "returnsPer100": 32.8,
+    "meaningfulReturnShare": 0.579,
+    "moveShare": 0.598,
+    "restShare": 0.235,
+    "placesSeen": 393,
+    "firstVisits": 270,
+    "newPatterns": 48,
+    "pausesPer100": 3.9
+   },
+   {
+    "returnsPer100": 36.5,
+    "meaningfulReturnShare": 0.551,
+    "moveShare": 0.609,
+    "restShare": 0.257,
+    "placesSeen": 366,
+    "firstVisits": 244,
+    "newPatterns": 53,
+    "pausesPer100": 3.5
+   },
+   {
+    "returnsPer100": 38.2,
+    "meaningfulReturnShare": 0.623,
+    "moveShare": 0.593,
+    "restShare": 0.248,
+    "placesSeen": 352,
+    "firstVisits": 211,
+    "newPatterns": 51,
+    "pausesPer100": 4.4
+   },
+   {
+    "returnsPer100": 40.2,
+    "meaningfulReturnShare": 0.619,
+    "moveShare": 0.628,
+    "restShare": 0.256,
+    "placesSeen": 391,
+    "firstVisits": 227,
+    "newPatterns": 56,
+    "pausesPer100": 3.2
+   }
+  ],
+  "seconds": 115.1
  }
 ]

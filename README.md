@@ -95,6 +95,11 @@ rare old ones, so new patterns keep forming (cap 100, stable pattern names). Mak
 dropped, because it sent Olvasó into constant rest. See `reports/observation-20261213-memory.md`, which also covers
 the 10,000-step runs.
 
+`corpus/hu/` holds a corpus unrelated to Olvasó: Gárdonyi's *Egri csillagok* and Petőfi's *János vitéz*, both
+public domain (`CORPORA=literature` in the observation script, about 28,000 passages). Loading a world this size
+needed four fixes: linear paragraph linking, indexed links between documents, one-pass calibration over every
+passage, and 64-bit passage ids.
+
 ## How to run
 
 ```bash
