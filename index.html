@@ -117,6 +117,8 @@
       </div>
       <div class="controls">
         <button id="btn-load-sample" class="primary">Sample Docs</button>
+        <button id="btn-load-files" class="primary" title="Saját szövegek (.txt, .md): fájlonként egy dokumentum, MEK-formátumnál részenként">Szöveg betöltése</button>
+        <input id="file-input" type="file" accept=".txt,.md,.markdown,text/plain" multiple hidden>
         <button id="btn-start" class="primary">Start Session</button>
         <button id="btn-step" disabled>Step</button>
         <button id="btn-auto" disabled>Auto Run</button>
@@ -142,6 +144,7 @@
   <script type="module">
     import { createEngine } from './src/engine.ts'
     import { SAMPLE_DOCS } from './src/sample_docs.ts'
+    import { decodeText, textToDocuments } from './src/textworld/import.ts'
 
     // UI Elements
     const sessionStatus = document.getElementById('session-status')
@@ -151,6 +154,8 @@
     const logArea = document.getElementById('log-area')
     const vizContainer = document.getElementById('visualization-container')
     const btnLoadSample = document.getElementById('btn-load-sample')
+    const btnLoadFiles = document.getElementById('btn-load-files')
+    const fileInput = document.getElementById('file-input')
     const btnStart = document.getElementById('btn-start')
     const btnStep = document.getElementById('btn-step')
     const btnAuto = document.getElementById('btn-auto')
@@ -209,6 +214,7 @@
       btnReport.disabled = !engine.getSessionId()
       btnExportPath.disabled = !engine.getSessionId()
       btnLoadSample.disabled = running
+      btnLoadFiles.disabled = running
     }
 
     // Load sample documents
@@ -222,16 +228,42 @@
       updateDocList()
     })
 
+    // Load your own texts: one document per file (per part for MEK-style books)
+    btnLoadFiles.addEventListener('click', () => fileInput.click())
+    fileInput.addEventListener('change', async () => {
+      const files = Array.from(fileInput.files || [])
+      fileInput.value = ''
+      for (const file of files) {
+        try {
+          const text = decodeText(new Uint8Array(await file.arrayBuffer()))
+          const docs = textToDocuments(file.name, text)
+          for (const doc of docs) engine.addDocument(doc.title, doc.content, doc.metadata)
+          log(`Loaded ${file.name}: ${docs.length} document(s), ${Math.round(text.length / 1000)}k characters`, 'perception')
+        } catch (error) {
+          log(`Could not load ${file.name}: ${error instanceof Error ? error.message : String(error)}`, 'error')
+        }
+      }
+      const passages = engine.getTextWorld().getAllPassages().length
+      log(`World now has ${passages} passages`, 'perception')
+      updateDocList()
+    })
+
     // Start session
     btnStart.addEventListener('click', () => {
       if (engine.getTextWorld().getAllDocuments().length === 0) {
         log('Load documents before starting a session', 'error')
         return
       }
-      engine.startSession()
-      setRunning(engine.isSessionActive())
-      log('Session started', 'perception')
-      updateUI()
+      const passages = engine.getTextWorld().getAllPassages().length
+      btnStart.disabled = true
+      if (passages > 3000) log(`Calibrating senses on ${passages} passages, this takes a few seconds per 10,000…`, 'perception')
+      // Let the log paint before calibration blocks the page.
+      setTimeout(() => {
+        engine.startSession()
+        setRunning(engine.isSessionActive())
+        log('Session started', 'perception')
+        updateUI()
+      }, 50)
     })
 
     // Single step

@@ -125,7 +125,7 @@ export class CrystalVisualization {
     this.legend = document.createElement('div')
     this.legend.style.cssText = `position: absolute; left: 12px; bottom: 10px; z-index: 2; pointer-events: none;
       font-size: 0.7rem; line-height: 1.5; color: #a9b7cf; background: rgba(6, 10, 24, 0.6);
-      padding: 6px 10px; border-radius: 6px; max-width: 46%;`
+      padding: 6px 10px; border-radius: 6px; max-width: 46%; max-height: 60%; overflow: hidden;`
     container.appendChild(this.legend)
     this.legend.style.display = 'block'
 
@@ -355,7 +355,10 @@ export class CrystalVisualization {
     const swatch = (css: string) => `<span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${css}"></span>`
     const docs = groups.map((g, i) => {
       const c = new THREE.Color().setHSL(GROUP_HUES[i % GROUP_HUES.length], 0.85, 0.6)
-      const esc = g.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      // Parts of one book share a long title: show the part, shortened.
+      const part = g.includes(' – ') ? g.slice(g.lastIndexOf(' – ') + 3) : g
+      const short = part.length > 34 ? part.slice(0, 33) + '…' : part
+      const esc = short.replace(/&/g, '&amp;').replace(/</g, '&lt;')
       return `<div>${swatch('#' + c.getHexString())}${esc}</div>`
     }).join('')
     this.legend.innerHTML = docs +
