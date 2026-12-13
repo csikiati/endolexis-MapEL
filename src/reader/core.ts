@@ -197,6 +197,14 @@ export class ReaderCore {
         const neighborNode = this.worldMap.ensureStructuralNode(neighbor.passageId, node.position)
         this.worldMap.ensureEdge(node.nodeId, neighborNode.nodeId, ['structural'], 1.0)
       }
+
+      // Links to other documents are world facts too: the place offers them
+      // like hyperlinks, without revealing what lies at the other end.
+      for (const rel of twObservation.relations) {
+        if (rel.type !== 'reference' || rel.sourceId !== passageId) continue
+        const targetNode = this.worldMap.ensureStructuralNode(rel.targetId, node.position)
+        this.worldMap.ensureEdge(node.nodeId, targetNode.nodeId, ['reference'], rel.confidence)
+      }
     }
 
     // Update context
