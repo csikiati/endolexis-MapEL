@@ -14,13 +14,20 @@
  * clock or on random UUIDs.
  */
 export function stableId(prefix: string, ...parts: Array<string | number>): string {
+  // Two independent 32-bit FNV-1a hashes. One alone collides on book-sized
+  // texts (tens of thousands of passages, ~100k relations), and a collision
+  // silently overwrote one passage with another.
   let hash = 2166136261
+  let hash2 = 0x811c9dc5 ^ 0x5bd1e995
   const input = parts.join('\u0000')
   for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i)
+    const c = input.charCodeAt(i)
+    hash ^= c
     hash = Math.imul(hash, 16777619)
+    hash2 ^= c
+    hash2 = Math.imul(hash2, 0x01000193) ^ (hash2 >>> 15)
   }
-  return `${prefix}_${(hash >>> 0).toString(36)}`
+  return `${prefix}_${(hash >>> 0).toString(36)}${(hash2 >>> 0).toString(36).padStart(7, '0')}`
 }
 
 // ============================================================================
@@ -93,6 +100,8 @@ export interface TextWorldObservation {
 export class TextWorld {
   private documents: Map<string, Document> = new Map()
   private passages: Map<string, Passage> = new Map()
+  /** Passages of each document version, in the order they were added (keeps lookups linear on big texts). */
+  private passagesByVersion: Map<string, Passage[]> = new Map()
   private relations: Map<string, Relation> = new Map()
   /** Infer links between documents that share content words (off in controlled experiments). */
   private readonly linkDocuments: boolean
@@ -189,10 +198,37 @@ export class TextWorld {
   // Passage Management
   // ---------------------------------------------------------------------------
 
+  private orderedCache: Map<string, { list: Passage[]; index: Map<string, number> }> = new Map()
+
+  /** Passages of one level of a document version, in text order, with each one's place (cached). */
+  private ordered(documentId: string, versionId: string, level: string): { list: Passage[]; index: Map<string, number> } {
+    const key = `${documentId}|${versionId}|${level}`
+    let hit = this.orderedCache.get(key)
+    if (!hit) {
+      const list = this.getPassagesByDocument(documentId, versionId)
+        .filter(p => p.level === level)
+        .sort((a, b) => a.span[0] - b.span[0])
+      hit = { list, index: new Map(list.map((p, i) => [p.passageId, i])) }
+      this.orderedCache.set(key, hit)
+    }
+    return hit
+  }
+
+  private storePassage(passage: Passage): void {
+    const key = `${passage.documentId}|${passage.versionId}`
+    for (const level of ['paragraph', 'sentence']) this.orderedCache.delete(`${key}|${level}`)
+    let list = this.passagesByVersion.get(key)
+    if (!list) this.passagesByVersion.set(key, (list = []))
+    const at = this.passages.has(passage.passageId) ? list.findIndex(p => p.passageId === passage.passageId) : -1
+    if (at >= 0) list[at] = passage; else list.push(passage)
+    this.passages.set(passage.passageId, passage)
+  }
+
   private segmentDocument(documentId: string, versionId: string, content: string): void {
     // Simple segmentation: paragraphs by double newline, sentences by period
     const paragraphs = content.split('\n\n').filter(p => p.trim().length > 0)
     let charOffset = 0
+    let prevParaId: string | null = null
 
     paragraphs.forEach((para, paraIndex) => {
       const paraStart = content.indexOf(para.trim(), charOffset)
@@ -211,7 +247,7 @@ export class TextWorld {
         metadata: { paragraphIndex: paraIndex }
       }
 
-      this.passages.set(passageId, passage)
+      this.storePassage(passage)
 
       // Segment into sentences
       const sentences = para.trim().split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0)
@@ -235,7 +271,7 @@ export class TextWorld {
           metadata: { sentenceIndex: sentIndex }
         }
 
-        this.passages.set(sentPassageId, sentPassage)
+        this.storePassage(sentPassage)
         passage.childrenIds.push(sentPassageId)
 
         // Add structural relations between adjacent sentences
@@ -262,8 +298,6 @@ export class TextWorld {
 
       // Add structural relations between adjacent paragraphs
       if (paraIndex > 0) {
-        const prevParaId = Array.from(this.passages.values())
-          .find(p => p.documentId === documentId && p.versionId === versionId && p.level === 'paragraph' && p.metadata.paragraphIndex === paraIndex - 1)?.passageId
         if (prevParaId) {
           this.addRelation({
             sourceId: prevParaId,
@@ -283,6 +317,7 @@ export class TextWorld {
           })
         }
       }
+      prevParaId = passageId
     })
   }
 
@@ -299,20 +334,26 @@ export class TextWorld {
       (text.toLowerCase().match(/[\p{L}]{5,}/gu) || []).map(w => w.slice(0, 5)))
     const current = (docId: string) => {
       const version = this.documents.get(docId)?.currentVersionId
-      return Array.from(this.passages.values())
-        .filter(p => p.documentId === docId && p.versionId === version && p.level === 'paragraph')
+      return version ? this.getPassagesByDocument(docId, version).filter(p => p.level === 'paragraph') : []
     }
-    const mine = current(documentId)
+    const mine = current(documentId).map(p => ({ p, st: stems(p.text) }))
     for (const other of this.documents.keys()) {
       if (other === documentId) continue
-      for (const a of mine) {
-        const sa = stems(a.text)
-        const scored = current(other).map(b => {
-          const sb = stems(b.text)
-          let shared = 0
-          for (const w of sa) if (sb.has(w)) shared++
-          return { b, shared, jaccard: shared / Math.max(1, sa.size + sb.size - shared) }
-        }).filter(c => c.shared >= 2).sort((x, y) => y.jaccard - x.jaccard).slice(0, 3)
+      // Index the other document once: stem -> its paragraphs.
+      const theirs = current(other).map(p => ({ p, st: stems(p.text) }))
+      const index = new Map<string, number[]>()
+      theirs.forEach((t, i) => t.st.forEach(w => {
+        let l = index.get(w)
+        if (!l) index.set(w, (l = []))
+        l.push(i)
+      }))
+      for (const { p: a, st: sa } of mine) {
+        const sharedBy = new Map<number, number>()
+        for (const w of sa) for (const i of index.get(w) ?? []) sharedBy.set(i, (sharedBy.get(i) ?? 0) + 1)
+        const scored = Array.from(sharedBy, ([i, shared]) => {
+          const sb = theirs[i].st
+          return { b: theirs[i].p, shared, jaccard: shared / Math.max(1, sa.size + sb.size - shared), i }
+        }).filter(c => c.shared >= 2).sort((x, y) => y.jaccard - x.jaccard || x.i - y.i).slice(0, 3)
         for (const c of scored) {
           for (const [src, dst] of [[a, c.b], [c.b, a]]) {
             this.addRelation({
@@ -336,9 +377,7 @@ export class TextWorld {
   getPassagesByDocument(documentId: string, versionId?: string): Passage[] {
     const version = versionId || this.documents.get(documentId)?.currentVersionId
     if (!version) return []
-    return Array.from(this.passages.values()).filter(
-      p => p.documentId === documentId && p.versionId === version
-    )
+    return (this.passagesByVersion.get(`${documentId}|${version}`) ?? []).slice()
   }
 
   // ---------------------------------------------------------------------------
@@ -404,12 +443,12 @@ export class TextWorld {
         ? parentPassage.childrenIds.map(id => this.passages.get(id)).filter(Boolean) as Passage[]
         : []
     } else {
-      siblings = this.getPassagesByDocument(passage.documentId, passage.versionId)
-        .filter(p => p.level === passage.level)
-        .sort((a, b) => a.span[0] - b.span[0])
+      siblings = this.ordered(passage.documentId, passage.versionId, passage.level).list
     }
 
-    const siblingIndex = siblings.findIndex(p => p.passageId === anchorId)
+    const siblingIndex = passage.level === 'sentence' && passage.parentId
+      ? siblings.findIndex(p => p.passageId === anchorId)
+      : this.ordered(passage.documentId, passage.versionId, passage.level).index.get(anchorId) ?? -1
     const previous = siblingIndex > 0 ? siblings[siblingIndex - 1] : undefined
     const next = siblingIndex >= 0 && siblingIndex < siblings.length - 1 ? siblings[siblingIndex + 1] : undefined
 
@@ -417,10 +456,9 @@ export class TextWorld {
     const children = passage.childrenIds.map(id => this.passages.get(id)).filter(Boolean) as Passage[]
 
     // Calculate position in document
-    const allPassages = this.getPassagesByDocument(passage.documentId, passage.versionId)
-      .filter(p => p.level === 'paragraph')
-      .sort((a, b) => a.span[0] - b.span[0])
-    const paraIndex = allPassages.findIndex(p => p.passageId === anchorId)
+    const paragraphs = this.ordered(passage.documentId, passage.versionId, 'paragraph')
+    const allPassages = paragraphs.list
+    const paraIndex = paragraphs.index.get(anchorId) ?? -1
     const positionInDocument = allPassages.length > 0 ? paraIndex / (allPassages.length - 1 || 1) : 0
     const versionIds = doc ? Array.from(doc.versions.keys()) : []
     const versionNumber = Math.max(1, versionIds.indexOf(passage.versionId) + 1)

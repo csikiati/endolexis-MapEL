@@ -238,6 +238,37 @@ export class ChannelRegistry {
    * calibration. After freezing, processBundle no longer updates the sample
    * buffer; it applies the statistics collected during warm-up unchanged.
    */
+  /**
+   * Calibrate on a whole world at once and freeze: statistics over every
+   * bundle, computed in one pass. The running buffer keeps only the last
+   * 1,000 samples and recomputes on every sample, which on a large text both
+   * takes minutes and calibrates on the last document alone.
+   */
+  calibrateNormalization(bundles: SensorBundle[]): void {
+    this.resetNormalization()
+    for (const channel of this.getEnabledChannels()) {
+      const vectors = bundles.map(b => this.extractVector(b, channel.sensorFamilies))
+      if (vectors.length < 10) continue
+      const dims = vectors[0].length
+      const mean = new Array(dims).fill(0)
+      const min = new Array(dims).fill(Infinity)
+      const max = new Array(dims).fill(-Infinity)
+      for (const v of vectors) {
+        for (let i = 0; i < dims; i++) {
+          mean[i] += v[i]
+          min[i] = Math.min(min[i], v[i])
+          max[i] = Math.max(max[i], v[i])
+        }
+      }
+      for (let i = 0; i < dims; i++) mean[i] /= vectors.length
+      const std = new Array(dims).fill(0)
+      for (const v of vectors) for (let i = 0; i < dims; i++) std[i] += (v[i] - mean[i]) ** 2
+      for (let i = 0; i < dims; i++) std[i] = Math.sqrt(std[i] / vectors.length) || 1
+      this.normalizationStats.set(channel.channelId, { mean, std, min, max })
+    }
+    this.normalizationFrozen = true
+  }
+
   freezeNormalization(): void {
     this.normalizationFrozen = true
   }

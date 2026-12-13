@@ -133,3 +133,22 @@ describe('Phase 4: pattern memory consolidates in sleep', () => {
     expect(Math.max(...names)).toBeLessThan(s.patternsBorn)
   })
 })
+
+describe('Book-sized worlds', () => {
+  it('structure depth ends even if the parent has a parent', async () => {
+    const { StructureProcessor } = await import('../text_processors')
+    const grand = { passageId: 'g', parentId: undefined, childrenIds: [], level: 'paragraph', metadata: {}, text: 'g', span: [0, 1] }
+    const parent = { ...grand, passageId: 'p', parentId: 'g' }
+    const passage = { ...grand, passageId: 's', parentId: 'p', level: 'sentence' }
+    const obs = { passage, structuralNeighbors: { parent, children: [] }, documentContext: { positionInDocument: 0 } }
+    const signal = new StructureProcessor().process(obs as never)
+    expect(signal).toBeTruthy()
+  })
+
+  it('passage ids do not collide on tens of thousands of passages', async () => {
+    const { stableId } = await import('../textworld/world')
+    const ids = new Set<string>()
+    for (let i = 0; i < 200000; i++) ids.add(stableId('psg', 'doc', 'v1', i % 2 ? 'sentence' : 'paragraph', i, i + 17))
+    expect(ids.size).toBe(200000)
+  })
+})

@@ -327,9 +327,7 @@ export class EndolexisEngine {
       .map(o => ({ o, bundle: this.textProcessors.process(o) }))
     if (!bundles.length) return
 
-    this.channelRegistry.resetNormalization()
-    for (const { bundle } of bundles) this.channelRegistry.processBundle(bundle)
-    this.channelRegistry.freezeNormalization()
+    this.channelRegistry.calibrateNormalization(bundles.map(b => b.bundle))
 
     const vectors = bundles.map(({ o, bundle }) =>
       this.collector.anonymize(this.channelRegistry.processBundle(bundle), {
