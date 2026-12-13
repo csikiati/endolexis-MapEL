@@ -86,4 +86,18 @@ describe('Phase 4: the body', () => {
     const v = e.getReader().getCurrentObservation()!.combinedVector
     expect(v.every(x => Number.isFinite(x))).toBe(true)
   })
+
+  it('keeps moving past 1000 acts (no hidden session cap with a body)', async () => {
+    const e = createEngine({ seed: 1, enableVisualization: false })
+    e.loadDocuments(SAMPLE_DOCS)
+    e.startSession()
+    let refused = 0
+    for (let i = 0; i < 1300; i++) {
+      const r = await e.step()
+      if (i >= 1000 && r?.handResponse.status === 'refused') refused++
+    }
+    const late = e.getPathModel().states.slice(1000)
+    expect(refused).toBe(0)
+    expect(late.filter(s => s.moved).length).toBeGreaterThan(10)
+  }, 60000)
 })

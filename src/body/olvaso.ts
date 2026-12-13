@@ -159,6 +159,8 @@ export interface BodySnapshot {
   actCounts: Record<BodyAct, number>
   lastReport: SleepReport | null
   novelty: number
+  /** The felt channels of the last moment (as Olvasó feels them). */
+  feltChannels: number[]
 }
 
 // ============================================================================
@@ -193,6 +195,8 @@ export class OlvasoBody {
   private lastAct = 0
   private lastR: number | null = null
   private lastNov = 0
+  private lastXi: number[] = []
+  private policy: 'wanting' | 'random'
   private actCounts: number[] = new Array(BODY.NA).fill(0)
 
   // Senses: a fixed random projection of the anonymous text vector, adapted to its own running spread.
@@ -202,7 +206,12 @@ export class OlvasoBody {
   private senseMean: number[] = new Array(BODY.NXP).fill(0)
   private senseM2: number[] = new Array(BODY.NXP).fill(0)
 
-  constructor(seed: number) {
+  /**
+   * `policy: 'random'` is the control: the same body, senses and learning, but
+   * acts are drawn uniformly among those the world offers, ignoring its wanting.
+   */
+  constructor(seed: number, policy: 'wanting' | 'random' = 'wanting') {
+    this.policy = policy
     this.seed = seed >>> 0
     this.rng = new ORng(this.seed)
     const r = new ORng(this.seed ^ 0x5bd1e995)
@@ -376,6 +385,10 @@ export class OlvasoBody {
    */
   choose(available: boolean[]): number {
     let act = 0
+    if (this.mode === 'awake' && this.policy === 'random') {
+      const offered = available.map((ok, a) => (ok ? a : -1)).filter(a => a >= 0)
+      return offered[Math.floor(this.rng.next() * offered.length)] ?? 0
+    }
     if (this.mode === 'awake' && this.belief && this.belief.length) {
       const v: number[] = []
       for (let a = 0; a < BODY.NA; a++) v.push(this.qv(this.belief, a) / BODY.TEMP)
@@ -394,6 +407,7 @@ export class OlvasoBody {
     const acted = act > 0 ? 1 : 0
     this.bodyStep(x, act, touch)
     const xi = this.feel(acted)
+    this.lastXi = xi
     const k = this.learn(x, xi)
     const b2 = this.interpret(x, xi)
     if (this.T[this.prev]) this.T[this.prev][k] += 1
@@ -532,6 +546,7 @@ export class OlvasoBody {
       actCounts,
       lastReport: this.reports[0] ?? null,
       novelty: this.lastNov,
+      feltChannels: this.lastXi.slice(),
     }
   }
 }

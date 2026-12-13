@@ -44,7 +44,22 @@ export interface CrystalFrame {
   distress: number
   /** Document titles, by group index, for the legend. */
   groups: string[]
+  /** Path events found by the observer, newest last (shown only when enabled). */
+  events?: CrystalEvent[]
 }
+
+/** One path event, placed where it happened. Observer-side reading of the walk. */
+export interface CrystalEvent {
+  id: number
+  type: 'return' | 'pause' | 'turn' | 'threshold' | 'detour' | 'acceleration' | 'slowing'
+  /** Sub-kind, e.g. meaningful/mechanical return, still/inner-moving pause. */
+  kind?: string
+  unit: { x: number; y: number; z: number }
+  /** 0 = just happened, 1 = oldest shown. */
+  age: number
+}
+
+const EVENT_MAX = 150
 
 const HALF = 12
 const TRAIL_MAX = 400
@@ -75,6 +90,10 @@ export class CrystalVisualization {
   private legend: HTMLDivElement
   private legendKey = ''
   private distress = 0
+  private eventGroup = new THREE.Group()
+  private eventKey = ''
+  private showEvents = false
+  private lastGroups: string[] = []
 
   constructor(container: HTMLElement, width: number, height: number) {
     this.container = container
@@ -139,6 +158,8 @@ export class CrystalVisualization {
       new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })
     )
     this.scene.add(this.trail)
+    this.eventGroup.visible = false
+    this.scene.add(this.eventGroup)
 
     this.start()
   }
@@ -253,6 +274,8 @@ export class CrystalVisualization {
     this.setLines(this.linkLines, all, allCol)
     this.setLines(this.walkedLines, walked, walkedCol)
 
+    if (frame.events) this.updateEvents(frame.events)
+
     if (frame.reader) {
       const p = this.toWorld(frame.reader)
       this.orbTarget.copy(p)
@@ -269,8 +292,64 @@ export class CrystalVisualization {
     }
   }
 
+  /**
+   * Event markers along the trail: rings for returns (violet when the inner
+   * reading changed, grey when it did not), halos for pauses (green when it
+   * moved inside while standing still), orange sparks for sharp turns, white
+   * flashes for thresholds. Older markers fade.
+   */
+  private updateEvents(events: CrystalEvent[]): void {
+    const shown = events.filter(e => e.type === 'return' || e.type === 'pause' || e.type === 'turn' || e.type === 'threshold').slice(-EVENT_MAX)
+    const key = shown.length ? `${shown.length}:${shown[shown.length - 1].id}` : '0'
+    if (key === this.eventKey) return
+    this.eventKey = key
+    for (const child of [...this.eventGroup.children]) {
+      const m = child as THREE.Mesh
+      this.eventGroup.remove(m)
+      m.geometry.dispose()
+      ;(m.material as THREE.Material).dispose()
+    }
+    shown.forEach((e, i) => {
+      const age = shown.length > 1 ? 1 - i / (shown.length - 1) : 0
+      const fade = 0.15 + 0.75 * (1 - age)
+      let geo: THREE.BufferGeometry, color: number, wire = false, additive = true
+      if (e.type === 'return') {
+        geo = new THREE.TorusGeometry(1.0, 0.09, 8, 32)
+        color = e.kind === 'meaningful' ? 0xc084fc : 0x8a94a8
+      } else if (e.type === 'pause') {
+        geo = new THREE.SphereGeometry(1.25, 16, 12)
+        color = e.kind === 'inner-moving' ? 0x4ade80 : 0x60a5fa
+      } else if (e.type === 'turn') {
+        geo = new THREE.TetrahedronGeometry(0.35, 0)
+        color = 0xfb923c
+        additive = false
+      } else {
+        geo = new THREE.IcosahedronGeometry(e.kind === 'new region' ? 1.1 : 1.6, 0)
+        color = e.kind === 'new pattern' ? 0xfef08a : 0xffffff
+        wire = true
+      }
+      const mat = new THREE.MeshBasicMaterial({
+        color, wireframe: wire, transparent: true, depthWrite: false,
+        opacity: (e.type === 'pause' ? 0.22 : 0.85) * fade,
+        blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
+      })
+      const mesh = new THREE.Mesh(geo, mat)
+      mesh.position.copy(this.toWorld(e.unit))
+      mesh.userData.spin = e.type === 'return' ? 0.6 : e.type === 'turn' ? 2 : 0.3
+      this.eventGroup.add(mesh)
+    })
+  }
+
+  /** Show or hide the path event markers. */
+  setShowEvents(on: boolean): void {
+    this.showEvents = on
+    this.eventGroup.visible = on
+    this.renderLegend(this.lastGroups)
+  }
+
   private renderLegend(groups: string[]): void {
-    const key = groups.join('|') + (this.asleep ? '|z' : '')
+    this.lastGroups = groups
+    const key = groups.join('|') + (this.asleep ? '|z' : '') + (this.showEvents ? '|e' : '')
     if (key === this.legendKey) return
     this.legendKey = key
     const swatch = (css: string) => `<span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${css}"></span>`
@@ -282,6 +361,10 @@ export class CrystalVisualization {
     this.legend.innerHTML = docs +
       `<div style="margin-top:4px">${swatch('#ffc44d')}kapcsolat dokumentumok között · ${swatch('#67e8f9')}bejárt út</div>` +
       `<div style="color:#7f8ba3">fényes: meglátogatott · halvány: a térképén · por: még ismeretlen</div>` +
+      (this.showEvents
+        ? `<div style="margin-top:4px">${swatch('#c084fc')}visszatérés (más lett) · ${swatch('#8a94a8')}visszatérés (ugyanaz)</div>` +
+          `<div>${swatch('#4ade80')}megállás, belül mozog · ${swatch('#60a5fa')}megállás, csend · ${swatch('#fb923c')}fordulat · ${swatch('#ffffff')}küszöb</div>`
+        : '') +
       (this.asleep ? `<div style="color:#8fa2ff;margin-top:4px">alszik…</div>` : '')
   }
 
@@ -364,6 +447,12 @@ export class CrystalVisualization {
       mat.emissiveIntensity = 1.1 * pulse
       this.orbLight.intensity = 2.5 * pulse
       this.orbHalo.scale.setScalar(pulse)
+    }
+    if (this.showEvents) {
+      for (const child of this.eventGroup.children) {
+        child.rotation.x += dt * (child.userData.spin ?? 0)
+        child.rotation.y += dt * (child.userData.spin ?? 0) * 0.7
+      }
     }
     for (const [id, mesh] of this.nodeMeshes) {
       const n = this.nodeData.get(id)
