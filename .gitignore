@@ -1,6 +1,8 @@
 node_modules/*
 References/*
+Corpus/*
 apikey.txt
 *.key
 .env
+HANDOVER.md
 
