@@ -122,6 +122,7 @@
         <button id="btn-auto" disabled>Auto Run</button>
         <button id="btn-stop" disabled class="danger">Stop</button>
         <button id="btn-report" disabled>Report</button>
+        <button id="btn-export-path" disabled title="Az útvonal pontjai, eseményei és kapcsolatai (megfigyelői adat)">Útvonal JSON</button>
       </div>
     </header>
     <div class="main">
@@ -155,6 +156,7 @@
     const btnAuto = document.getElementById('btn-auto')
     const btnStop = document.getElementById('btn-stop')
     const btnReport = document.getElementById('btn-report')
+    const btnExportPath = document.getElementById('btn-export-path')
 
     // Engine
     const engine = createEngine({
@@ -205,6 +207,7 @@
       // A finished session can still be reported; only report before any
       // session exists is unavailable.
       btnReport.disabled = !engine.getSessionId()
+      btnExportPath.disabled = !engine.getSessionId()
       btnLoadSample.disabled = running
     }
 
@@ -296,6 +299,18 @@
       } catch (error) {
         log(`Report failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
       }
+    })
+
+    // Export the path (STATE_POINTS, EVENTS, RELATIONS, signature) as JSON
+    btnExportPath.addEventListener('click', () => {
+      const model = engine.getPathModel()
+      const blob = new Blob([JSON.stringify({ sessionId: engine.getSessionId(), exportedAt: new Date().toISOString(), ...model }, null, 1)], { type: 'application/json' })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `olvaso-utvonal-${engine.getStepCount()}-lepes.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      log(`Path exported: ${model.states.length} points, ${model.events.length} events`, 'outcome')
     })
 
     // Doc selection

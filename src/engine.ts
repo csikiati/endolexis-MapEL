@@ -29,6 +29,7 @@ import { PanelController, createPanelController, StatePanelData, TimelineEvent }
 import type { SurfaceSample } from './visualization/terrain'
 import type { CrystalFrame, CrystalNode, CrystalLink } from './visualization/crystal'
 import { fitPca, projectPca, PcaBasis } from './visualization/pca'
+import { PathRecorder, PathModel } from './observer/path'
 import { selectProjection, normalizeDimension, unitDimension, VisualizationProjection } from './visualization/projection'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -53,6 +54,8 @@ export interface EngineConfig {
   enableObserver: boolean
   /** Give Olvasó the endolexis body: it then chooses its own acts and sleeps instead of stopping. */
   enableBody: boolean
+  /** 'random' is the control: acts drawn uniformly among those offered. */
+  bodyPolicy: 'wanting' | 'random'
   visualizationContainer?: HTMLElement
 }
 
@@ -91,6 +94,10 @@ export class EndolexisEngine {
   /** Observer side: each passage's anonymous vector, and the crystal's axes. */
   private passageVectors = new Map<string, number[]>()
   private crystalBasis: PcaBasis | null = null
+  /** Observer side: the path log, and each passage's place in reading order. */
+  private path = new PathRecorder()
+  private pathViewCache: PathModel | null = null
+  private textOrder = new Map<string, number>()
   private sleepCount = 0
   /** How long the observer sees a night (the body sleeps within one step). */
   static readonly NIGHT_MS = 2500
@@ -133,6 +140,7 @@ export class EndolexisEngine {
       enableSpeech: false,
       enableObserver: true,
       enableBody: true,
+      bodyPolicy: 'wanting',
       ...config
     }
 
@@ -145,7 +153,7 @@ export class EndolexisEngine {
     this.profileStore = new ProfileStore()
     this.worldMap = new WorldMapBuilder(96, 0.01)
     this.reader = new ReaderCore({ ...this.config.reader, seed: this.config.seed })
-    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed)
+    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed, this.config.bodyPolicy)
 
     // Inject dependencies into reader
     this.reader.setTextWorld(this.textWorld)
@@ -186,6 +194,10 @@ export class EndolexisEngine {
 
     // Hand modules
     this.handExecutor = new HandExecutor(this.textWorld)
+    // The 1000-act session cap was a stop for the goal-driven reader's loops.
+    // With a body Olvasó rests and sleeps on its own and only Stop ends the
+    // session, so the cap would silently refuse every act after 1000 steps.
+    if (this.config.enableBody) this.handExecutor.removeGuard('guard_session_limit')
     this.resolver = new CoordinateResolver(this.textWorld)
     this.retriever = new Retriever(this.textWorld)
     this.renderer = new Renderer()
@@ -290,8 +302,12 @@ export class EndolexisEngine {
 
     // Start at first passage if available
     const passages = this.textWorld.getAllPassages().filter(p => p.level === 'paragraph')
+    this.path.clear()
+    this.pathViewCache = null
+    this.walked.clear()
     if (passages.length > 0) {
       this.perceive(passages[0].passageId)
+      if (this.body) this.recordPathPoint(this.body, 'start', this.body.snapshot().patterns)
     }
 
     return this.sessionId
@@ -332,6 +348,12 @@ export class EndolexisEngine {
     })
     this.passageVectors = new Map(bundles.map(({ o }, i) => [o.passage.passageId, vectors[i]]))
     this.crystalBasis = fitPca(vectors, 3)
+    this.textOrder = new Map()
+    for (const doc of this.textWorld.getAllDocuments()) {
+      const ordered = this.textWorld.getPassagesByDocument(doc.documentId)
+        .sort((a, b) => a.span[0] - b.span[0] || (a.level === 'paragraph' ? -1 : 1))
+      for (const p of ordered) this.textOrder.set(p.passageId, this.textOrder.size)
+    }
     this.projection = selectProjection(vectors, spans)
     this.worldMap.setProjection(this.projection)
     this.ensureSurfaceSamples(vectors[0])
@@ -669,6 +691,35 @@ export class EndolexisEngine {
     return seen / edges.length
   }
 
+  private recordPathPoint(body: OlvasoBody, act: string, patternsBefore: number): void {
+    const pid = this.reader.getCurrentPassageId()
+    if (!pid) return
+    const snap = body.snapshot()
+    const states = this.path.getStates()
+    const last = states[states.length - 1]
+    const passage = this.textWorld.getPassage(pid)
+    const v = this.passageVectors.get(pid)
+    this.path.record({
+      readingTime: states.length,
+      passageId: pid,
+      documentIndex: Math.max(0, this.textWorld.getAllDocuments().findIndex(d => d.documentId === passage?.documentId)),
+      textPosition: this.textOrder.get(pid) ?? -1,
+      coords: this.crystalBasis && v ? projectPca(this.crystalBasis, v) : [0, 0, 0],
+      reading: snap.reading,
+      newPattern: snap.patterns > patternsBefore,
+      felt: snap.feltChannels,
+      act: act === 'wait' ? 'rest' : act,
+      moved: last ? last.passageId !== pid : false,
+      slept: false,
+      hidden: snap.hidden,
+      distress: snap.distress,
+      reward: snap.lastReward
+    })
+  }
+
+  /** The path so far as STATE_POINTS, EVENTS, RELATIONS and its signature (observer only). */
+  getPathModel(): PathModel { return this.path.build() }
+
   private feedBody(body: OlvasoBody, choice: ActionChoice, technicalSuccess: boolean): void {
     const type = choice.selectedOption.type
     const act = type === 'wait' ? 0 : Math.max(0, ACTS.indexOf(type as typeof ACTS[number]))
@@ -678,10 +729,14 @@ export class EndolexisEngine {
     const jump = act === 0 ? 0 : (type === 'explore' || type === 'return' ? 1 : 0.5)
     const x = body.sense(observation.combinedVector, moved ? 1 : 0, jump)
     const touch = { connected: this.connectedness(this.reader.getCurrentPassageId()), failed: act > 0 && !technicalSuccess }
+    const before = body.snapshot().patterns
     body.live(act, x, touch)
+
+    this.recordPathPoint(body, choice.selectedOption.type, before)
 
     if (body.shouldSleep()) {
       const report = body.sleep(x)
+      this.path.markSleep()
       this.lastSleep = report
       this.sleptAt = Date.now()
       this.sleepCount++
@@ -782,7 +837,39 @@ export class EndolexisEngine {
       })
     }
 
-    this.panelController.updateCrystal(this.buildCrystalFrame(currentPassageId))
+    const frame = this.buildCrystalFrame(currentPassageId)
+    const model = this.getPathModelForView()
+    if (model) {
+      const byId = new Map(model.states.map(s => [s.id, s]))
+      frame.events = model.events.flatMap(e => {
+        const s = byId.get(e.stateId)
+        if (!s || s.coords.length < 3) return []
+        const kind = typeof e.meta.kind === 'string' ? e.meta.kind : undefined
+        return [{ id: e.id, type: e.type, kind, unit: { x: s.coords[0], y: s.coords[1], z: s.coords[2] }, age: 0 }]
+      })
+      this.panelController.updatePathStrip({
+        points: model.states.map(s => ({ t: s.readingTime, pos: s.textPosition, doc: s.documentIndex, moved: s.moved, slept: s.slept })),
+        total: this.textOrder.size,
+        marks: model.events
+          .filter(e => (e.type === 'return' && e.meta.kind === 'meaningful') || (e.type === 'threshold' && e.meta.space === 'text'))
+          .map(e => ({ t: e.t, type: e.type }))
+      })
+    }
+    this.panelController.updateCrystal(frame)
+  }
+
+  /**
+   * The path model for the screen, rebuilt at most every few steps on long
+   * runs so drawing stays cheap. Export always builds it fresh.
+   */
+  private getPathModelForView(): PathModel | null {
+    const n = this.path.getStates().length
+    if (n === 0) return null
+    const every = n < 200 ? 1 : n < 1000 ? 5 : 20
+    if (!this.pathViewCache || n - this.pathViewCache.states.length >= every || n < this.pathViewCache.states.length) {
+      this.pathViewCache = this.path.build()
+    }
+    return this.pathViewCache
   }
 
   /**

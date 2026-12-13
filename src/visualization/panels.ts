@@ -80,6 +80,7 @@ export class PanelController {
   private crystalViz: CrystalVisualization | null = null
   private activeView: 'crystal' | 'landscape' = 'crystal'
   private rotating = true
+  private showEvents = false
 
   // DOM elements
   private root: HTMLElement
@@ -135,11 +136,16 @@ export class PanelController {
           font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
           color: #a9b7cf; pointer-events: none;
         ">Kontextuskristály · élő nézet</div>
+        <canvas id="path-strip" width="520" height="120" title="Szöveghely az olvasási idő függvényében" style="
+          position: absolute; right: 12px; bottom: 10px; z-index: 2; width: 260px; height: 60px;
+          background: rgba(6, 10, 24, 0.7); border: 1px solid #2c3c5a; border-radius: 6px;
+        "></canvas>
         <div id="landscape-views" style="
           position: absolute; right: 12px; top: 8px; z-index: 2; display: flex; gap: 6px;
         ">
           <button data-view="crystal" class="view-btn">Kristály</button>
           <button data-view="rotate" class="view-btn">Forgás</button>
+          <button data-view="events" class="view-btn">Események</button>
           <span style="width: 10px;"></span>
           <button data-view="landscape" class="view-btn">Domborzat</button>
           <button data-view="path" class="view-btn">Útvonal</button>
@@ -418,6 +424,45 @@ export class PanelController {
     this.crystalViz?.update(frame)
   }
 
+  /**
+   * The strip under the crystal: where in the text (vertical, global passage
+   * order, coloured by document) Olvasó was at each moment of reading time
+   * (horizontal). Grey dots are rests, sleeps are blue columns, ticks under
+   * the strip mark returns (violet) and thresholds (white).
+   */
+  updatePathStrip(data: {
+    points: Array<{ t: number; pos: number; doc: number; moved: boolean; slept: boolean }>
+    total: number
+    marks: Array<{ t: number; type: string }>
+  }): void {
+    const canvas = this.root.querySelector<HTMLCanvasElement>('#path-strip')
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const W = canvas.width, H = canvas.height, pad = 8, base = H - 14
+    ctx.clearRect(0, 0, W, H)
+    const n = data.points.length
+    if (n < 2) return
+    const tMax = Math.max(1, data.points[n - 1].t)
+    const x = (t: number) => pad + (W - 2 * pad) * (t / tMax)
+    const y = (p: number) => pad + (base - 2 * pad) * (1 - p / Math.max(1, data.total - 1))
+    const hues = [0.53, 0.08, 0.83, 0.33, 0.62, 0.15]
+    const hsl = (doc: number, l: number) => `hsl(${Math.round(hues[doc % hues.length] * 360)}, 85%, ${l}%)`
+    ctx.fillStyle = 'rgba(64, 96, 255, 0.25)'
+    for (const p of data.points) if (p.slept) ctx.fillRect(x(p.t) - 2, pad, 4, base - pad)
+    ctx.lineWidth = 2
+    for (let i = 1; i < n; i++) {
+      const a = data.points[i - 1], b = data.points[i]
+      ctx.strokeStyle = hsl(b.doc, 60)
+      ctx.globalAlpha = b.doc === a.doc ? 0.9 : 0.35
+      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.pos)); ctx.lineTo(x(b.t), y(b.pos)); ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+    for (const m of data.marks) {
+      ctx.fillStyle = m.type === 'return' ? '#c084fc' : '#ffffff'
+      ctx.fillRect(x(m.t) - 1, base + (m.type === 'return' ? 2 : 7), 2, 4)
+    }
+  }
+
   getLandscapeViz(): ContextLandscapeVisualization | null {
     return this.landscapeViz
   }
@@ -488,6 +533,10 @@ export class PanelController {
         if (view === 'crystal') {
           this.setActiveView('crystal')
           this.crystalViz?.setAngle('outside')
+        } else if (view === 'events') {
+          this.showEvents = !this.showEvents
+          this.crystalViz?.setShowEvents(this.showEvents)
+          btn.style.color = this.showEvents ? '#fbbf24' : '#a9b7cf'
         } else if (view === 'rotate') {
           this.rotating = !this.rotating
           this.crystalViz?.setAutoRotate(this.rotating)

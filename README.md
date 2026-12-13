@@ -72,6 +72,24 @@ infinite Honoré statistic) reached the Reader.
 
 Notes: `reports/findings-20261213-related-repos.md`.
 
+### Step 4 – the path as meaning
+
+The observer records Olvasó's walk as a path (`src/observer/path.ts`). It holds state points on two clocks (reading
+time, and position in the text), events (return, pause, turn, acceleration, slowing, detour, threshold), relations
+(walk, return, reconnection, crossing between documents), topology (loops, branching) and a signature.
+It is observer-only. In the app:
+
+- **Események** shows the events on the crystal trail. Rings are returns: violet when the reading changed since the
+  last visit, grey when it did not. Halos are pauses: green when it moved inside while standing still. Orange
+  sparks are sharp turns, white flashes are thresholds.
+- The strip under the crystal plots position in the text against reading time, coloured by document. Blue columns
+  are sleep.
+- **Útvonal JSON** downloads the whole path model.
+
+Observation runs, comparing the body's own choice with a random control on the same body:
+`OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. Report: `reports/observation-20261213-path.md`.
+With a body, the Hands' 1,000-act session cap is removed. It used to make every act fail silently after step 1,000.
+
 ## How to run
 
 ```bash

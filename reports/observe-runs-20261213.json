@@ -1,0 +1,1422 @@
+[
+ {
+  "corpus": "sample",
+  "seed": 1,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 1,
+  "sleeps": 16,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 30,
+   "documents": 3,
+   "moveShare": 0.172,
+   "rates": {
+    "return": 15.79,
+    "pause": 5.95,
+    "turn": 11.14,
+    "acceleration": 7.4,
+    "slowing": 7.15,
+    "detour": 1.8,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.092,
+   "innerMovingPauseShare": 0.076,
+   "meanTurnAngle": 124.2,
+   "textSpeed": 0.155,
+   "innerSpeed": 0.577,
+   "loopsPerPlace": 1.133,
+   "branchingShare": 0.767,
+   "reconnectionsPer100": 7.65,
+   "crossDocumentShare": 0.235,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 64
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 55
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 49
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 44
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 43
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 24,
+   "meaningfulReturnShare": 0.167,
+   "moveShare": 0.298,
+   "placesSeen": 30,
+   "firstVisits": 30
+  },
+  "lastQuarter": {
+   "returnsPer100": 6.4,
+   "meaningfulReturnShare": 0.125,
+   "moveShare": 0.064,
+   "placesSeen": 8,
+   "firstVisits": 0
+  },
+  "seconds": 0.8
+ },
+ {
+  "corpus": "sample",
+  "seed": 1,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 0.833,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 25,
+   "documents": 3,
+   "moveShare": 0.427,
+   "rates": {
+    "return": 41.48,
+    "pause": 7.6,
+    "turn": 29.89,
+    "acceleration": 8.2,
+    "slowing": 8.3,
+    "detour": 2.6,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.255,
+   "innerMovingPauseShare": 0.276,
+   "meanTurnAngle": 132.3,
+   "textSpeed": 0.369,
+   "innerSpeed": 0.602,
+   "loopsPerPlace": 1.36,
+   "branchingShare": 0.84,
+   "reconnectionsPer100": 12.49,
+   "crossDocumentShare": 0.137,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 322
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 226
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 91
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 84
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 81
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 35.6,
+   "meaningfulReturnShare": 0.242,
+   "moveShare": 0.404,
+   "placesSeen": 25,
+   "firstVisits": 25
+  },
+  "lastQuarter": {
+   "returnsPer100": 43.3,
+   "meaningfulReturnShare": 0.304,
+   "moveShare": 0.433,
+   "placesSeen": 15,
+   "firstVisits": 0
+  },
+  "seconds": 1
+ },
+ {
+  "corpus": "sample",
+  "seed": 2,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 1,
+  "sleeps": 14,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 30,
+   "documents": 3,
+   "moveShare": 0.233,
+   "rates": {
+    "return": 21.84,
+    "pause": 8.9,
+    "turn": 18.99,
+    "acceleration": 8.25,
+    "slowing": 7.85,
+    "detour": 1.15,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.423,
+   "innerMovingPauseShare": 0.365,
+   "meanTurnAngle": 139.7,
+   "textSpeed": 0.177,
+   "innerSpeed": 0.612,
+   "loopsPerPlace": 0.9,
+   "branchingShare": 0.667,
+   "reconnectionsPer100": 7.75,
+   "crossDocumentShare": 0.118,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 131
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 120
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 99
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 93
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 59
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 26.4,
+   "meaningfulReturnShare": 0.379,
+   "moveShare": 0.306,
+   "placesSeen": 22,
+   "firstVisits": 22
+  },
+  "lastQuarter": {
+   "returnsPer100": 16.2,
+   "meaningfulReturnShare": 0.346,
+   "moveShare": 0.162,
+   "placesSeen": 7,
+   "firstVisits": 0
+  },
+  "seconds": 0.6
+ },
+ {
+  "corpus": "sample",
+  "seed": 2,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 0.9,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 27,
+   "documents": 3,
+   "moveShare": 0.457,
+   "rates": {
+    "return": 44.43,
+    "pause": 7.4,
+    "turn": 29.44,
+    "acceleration": 7.85,
+    "slowing": 8.95,
+    "detour": 2.45,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.457,
+   "innerMovingPauseShare": 0.709,
+   "meanTurnAngle": 129.1,
+   "textSpeed": 0.422,
+   "innerSpeed": 0.605,
+   "loopsPerPlace": 1.593,
+   "branchingShare": 0.815,
+   "reconnectionsPer100": 13.74,
+   "crossDocumentShare": 0.126,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 329
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 229
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 106
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 83
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 70
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 44.8,
+   "meaningfulReturnShare": 0.487,
+   "moveShare": 0.496,
+   "placesSeen": 25,
+   "firstVisits": 25
+  },
+  "lastQuarter": {
+   "returnsPer100": 45.1,
+   "meaningfulReturnShare": 0.438,
+   "moveShare": 0.451,
+   "placesSeen": 15,
+   "firstVisits": 0
+  },
+  "seconds": 0.8
+ },
+ {
+  "corpus": "sample",
+  "seed": 3,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 1,
+  "sleeps": 14,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 30,
+   "documents": 3,
+   "moveShare": 0.262,
+   "rates": {
+    "return": 24.74,
+    "pause": 9.45,
+    "turn": 18.89,
+    "acceleration": 8,
+    "slowing": 7.3,
+    "detour": 1.55,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.527,
+   "innerMovingPauseShare": 0.196,
+   "meanTurnAngle": 134.1,
+   "textSpeed": 0.232,
+   "innerSpeed": 0.634,
+   "loopsPerPlace": 1.2,
+   "branchingShare": 0.8,
+   "reconnectionsPer100": 10.14,
+   "crossDocumentShare": 0.158,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 140
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 113
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 94
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 81
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 60
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 23.6,
+   "meaningfulReturnShare": 0.297,
+   "moveShare": 0.272,
+   "placesSeen": 19,
+   "firstVisits": 19
+  },
+  "lastQuarter": {
+   "returnsPer100": 25.9,
+   "meaningfulReturnShare": 0.654,
+   "moveShare": 0.263,
+   "placesSeen": 19,
+   "firstVisits": 2
+  },
+  "seconds": 0.6
+ },
+ {
+  "corpus": "sample",
+  "seed": 3,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 0.8,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 24,
+   "documents": 3,
+   "moveShare": 0.452,
+   "rates": {
+    "return": 44.08,
+    "pause": 6.35,
+    "turn": 30.58,
+    "acceleration": 8.35,
+    "slowing": 7.65,
+    "detour": 3.9,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.21,
+   "innerMovingPauseShare": 0.118,
+   "meanTurnAngle": 132.2,
+   "textSpeed": 0.398,
+   "innerSpeed": 0.587,
+   "loopsPerPlace": 1.583,
+   "branchingShare": 0.792,
+   "reconnectionsPer100": 13.34,
+   "crossDocumentShare": 0.221,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 339
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 231
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 111
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 85
+    },
+    {
+     "chain": "turn>return>return",
+     "count": 78
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 42.2,
+   "meaningfulReturnShare": 0.294,
+   "moveShare": 0.466,
+   "placesSeen": 23,
+   "firstVisits": 23
+  },
+  "lastQuarter": {
+   "returnsPer100": 43.5,
+   "meaningfulReturnShare": 0.156,
+   "moveShare": 0.435,
+   "placesSeen": 19,
+   "firstVisits": 0
+  },
+  "seconds": 0.8
+ },
+ {
+  "corpus": "sample",
+  "seed": 4,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 1,
+  "sleeps": 15,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 30,
+   "documents": 3,
+   "moveShare": 0.233,
+   "rates": {
+    "return": 21.84,
+    "pause": 8.7,
+    "turn": 16.99,
+    "acceleration": 8.5,
+    "slowing": 8.8,
+    "detour": 0.9,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.435,
+   "innerMovingPauseShare": 0.264,
+   "meanTurnAngle": 132.4,
+   "textSpeed": 0.185,
+   "innerSpeed": 0.602,
+   "loopsPerPlace": 1.1,
+   "branchingShare": 0.867,
+   "reconnectionsPer100": 9.2,
+   "crossDocumentShare": 0.09,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 119
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 103
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 85
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 74
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 59
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 24.8,
+   "meaningfulReturnShare": 0.331,
+   "moveShare": 0.288,
+   "placesSeen": 21,
+   "firstVisits": 21
+  },
+  "lastQuarter": {
+   "returnsPer100": 17,
+   "meaningfulReturnShare": 0.671,
+   "moveShare": 0.174,
+   "placesSeen": 10,
+   "firstVisits": 2
+  },
+  "seconds": 0.5
+ },
+ {
+  "corpus": "sample",
+  "seed": 4,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 0.933,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 28,
+   "documents": 3,
+   "moveShare": 0.41,
+   "rates": {
+    "return": 39.63,
+    "pause": 7.25,
+    "turn": 29.29,
+    "acceleration": 8.1,
+    "slowing": 7.95,
+    "detour": 2.75,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.275,
+   "innerMovingPauseShare": 0.338,
+   "meanTurnAngle": 136.8,
+   "textSpeed": 0.334,
+   "innerSpeed": 0.598,
+   "loopsPerPlace": 1.5,
+   "branchingShare": 0.679,
+   "reconnectionsPer100": 12.44,
+   "crossDocumentShare": 0.155,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 308
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 227
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 85
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 81
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 75
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 36.8,
+   "meaningfulReturnShare": 0.299,
+   "moveShare": 0.41,
+   "placesSeen": 22,
+   "firstVisits": 22
+  },
+  "lastQuarter": {
+   "returnsPer100": 39.9,
+   "meaningfulReturnShare": 0.335,
+   "moveShare": 0.403,
+   "placesSeen": 19,
+   "firstVisits": 2
+  },
+  "seconds": 0.6
+ },
+ {
+  "corpus": "sample",
+  "seed": 5,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 1,
+  "sleeps": 15,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 30,
+   "documents": 3,
+   "moveShare": 0.241,
+   "rates": {
+    "return": 22.64,
+    "pause": 8.7,
+    "turn": 17.94,
+    "acceleration": 8.2,
+    "slowing": 7.75,
+    "detour": 1.95,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.687,
+   "innerMovingPauseShare": 0.402,
+   "meanTurnAngle": 132.9,
+   "textSpeed": 0.221,
+   "innerSpeed": 0.647,
+   "loopsPerPlace": 0.9,
+   "branchingShare": 0.667,
+   "reconnectionsPer100": 9.55,
+   "crossDocumentShare": 0.189,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 131
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 100
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 90
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 81
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 63
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 22.2,
+   "meaningfulReturnShare": 0.414,
+   "moveShare": 0.26,
+   "placesSeen": 20,
+   "firstVisits": 20
+  },
+  "lastQuarter": {
+   "returnsPer100": 24.2,
+   "meaningfulReturnShare": 0.752,
+   "moveShare": 0.242,
+   "placesSeen": 10,
+   "firstVisits": 0
+  },
+  "seconds": 0.6
+ },
+ {
+  "corpus": "sample",
+  "seed": 5,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 30,
+  "coverage": 1,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 30,
+   "documents": 3,
+   "moveShare": 0.459,
+   "rates": {
+    "return": 44.48,
+    "pause": 6.75,
+    "turn": 31.43,
+    "acceleration": 8.2,
+    "slowing": 8.6,
+    "detour": 2.3,
+    "threshold": 3.45
+   },
+   "meaningfulReturnShare": 0.184,
+   "innerMovingPauseShare": 0.141,
+   "meanTurnAngle": 129.9,
+   "textSpeed": 0.369,
+   "innerSpeed": 0.586,
+   "loopsPerPlace": 1.8,
+   "branchingShare": 0.867,
+   "reconnectionsPer100": 14.34,
+   "crossDocumentShare": 0.131,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 352
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 236
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 117
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 95
+    },
+    {
+     "chain": "turn>return>return",
+     "count": 83
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 41.4,
+   "meaningfulReturnShare": 0.246,
+   "moveShare": 0.448,
+   "placesSeen": 18,
+   "firstVisits": 18
+  },
+  "lastQuarter": {
+   "returnsPer100": 45.9,
+   "meaningfulReturnShare": 0.113,
+   "moveShare": 0.459,
+   "placesSeen": 18,
+   "firstVisits": 0
+  },
+  "seconds": 0.6
+ },
+ {
+  "corpus": "references",
+  "seed": 1,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.195,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 376,
+   "documents": 4,
+   "moveShare": 0.421,
+   "rates": {
+    "return": 23.39,
+    "pause": 7.9,
+    "turn": 27.54,
+    "acceleration": 7.8,
+    "slowing": 6.95,
+    "detour": 5.4,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.282,
+   "innerMovingPauseShare": 0.063,
+   "meanTurnAngle": 123.5,
+   "textSpeed": 0.217,
+   "innerSpeed": 0.657,
+   "loopsPerPlace": 0.356,
+   "branchingShare": 0.415,
+   "reconnectionsPer100": 10.39,
+   "crossDocumentShare": 0.319,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 120
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 118
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 70
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 60
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 57
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 16,
+   "meaningfulReturnShare": 0.263,
+   "moveShare": 0.412,
+   "placesSeen": 127,
+   "firstVisits": 127
+  },
+  "lastQuarter": {
+   "returnsPer100": 30.1,
+   "meaningfulReturnShare": 0.576,
+   "moveShare": 0.461,
+   "placesSeen": 137,
+   "firstVisits": 80
+  },
+  "seconds": 6
+ },
+ {
+  "corpus": "references",
+  "seed": 1,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.26,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 500,
+   "documents": 4,
+   "moveShare": 0.624,
+   "rates": {
+    "return": 37.43,
+    "pause": 3.6,
+    "turn": 40.93,
+    "acceleration": 7.95,
+    "slowing": 7.65,
+    "detour": 6.3,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.372,
+   "innerMovingPauseShare": 0.292,
+   "meanTurnAngle": 122.5,
+   "textSpeed": 0.317,
+   "innerSpeed": 0.585,
+   "loopsPerPlace": 0.466,
+   "branchingShare": 0.484,
+   "reconnectionsPer100": 18.64,
+   "crossDocumentShare": 0.291,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 262
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 251
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 84
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 75
+    },
+    {
+     "chain": "detour>return>turn",
+     "count": 65
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 23.6,
+   "meaningfulReturnShare": 0.178,
+   "moveShare": 0.594,
+   "placesSeen": 180,
+   "firstVisits": 180
+  },
+  "lastQuarter": {
+   "returnsPer100": 51.9,
+   "meaningfulReturnShare": 0.435,
+   "moveShare": 0.669,
+   "placesSeen": 181,
+   "firstVisits": 75
+  },
+  "seconds": 5.9
+ },
+ {
+  "corpus": "references",
+  "seed": 2,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.132,
+  "sleeps": 14,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 255,
+   "documents": 4,
+   "moveShare": 0.319,
+   "rates": {
+    "return": 19.24,
+    "pause": 9.4,
+    "turn": 22.14,
+    "acceleration": 7.75,
+    "slowing": 7.7,
+    "detour": 4,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.626,
+   "innerMovingPauseShare": 0.261,
+   "meanTurnAngle": 126,
+   "textSpeed": 0.173,
+   "innerSpeed": 0.645,
+   "loopsPerPlace": 0.427,
+   "branchingShare": 0.478,
+   "reconnectionsPer100": 9.5,
+   "crossDocumentShare": 0.347,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 94
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 93
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 70
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 68
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 47
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 15,
+   "meaningfulReturnShare": 0.293,
+   "moveShare": 0.324,
+   "placesSeen": 88,
+   "firstVisits": 88
+  },
+  "lastQuarter": {
+   "returnsPer100": 24,
+   "meaningfulReturnShare": 0.758,
+   "moveShare": 0.279,
+   "placesSeen": 68,
+   "firstVisits": 20
+  },
+  "seconds": 5.4
+ },
+ {
+  "corpus": "references",
+  "seed": 2,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.254,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 488,
+   "documents": 4,
+   "moveShare": 0.622,
+   "rates": {
+    "return": 37.88,
+    "pause": 3.85,
+    "turn": 41.43,
+    "acceleration": 7.05,
+    "slowing": 7.75,
+    "detour": 6.2,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.504,
+   "innerMovingPauseShare": 0.481,
+   "meanTurnAngle": 123.1,
+   "textSpeed": 0.318,
+   "innerSpeed": 0.59,
+   "loopsPerPlace": 0.516,
+   "branchingShare": 0.502,
+   "reconnectionsPer100": 20.54,
+   "crossDocumentShare": 0.297,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 251
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 248
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 82
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 81
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 67
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 26.8,
+   "meaningfulReturnShare": 0.366,
+   "moveShare": 0.642,
+   "placesSeen": 188,
+   "firstVisits": 188
+  },
+  "lastQuarter": {
+   "returnsPer100": 47.3,
+   "meaningfulReturnShare": 0.57,
+   "moveShare": 0.603,
+   "placesSeen": 166,
+   "firstVisits": 65
+  },
+  "seconds": 6.2
+ },
+ {
+  "corpus": "references",
+  "seed": 3,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.145,
+  "sleeps": 14,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 280,
+   "documents": 4,
+   "moveShare": 0.312,
+   "rates": {
+    "return": 17.29,
+    "pause": 7.3,
+    "turn": 20.89,
+    "acceleration": 6.55,
+    "slowing": 7,
+    "detour": 3.3,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.601,
+   "innerMovingPauseShare": 0.37,
+   "meanTurnAngle": 126.5,
+   "textSpeed": 0.159,
+   "innerSpeed": 0.689,
+   "loopsPerPlace": 0.346,
+   "branchingShare": 0.414,
+   "reconnectionsPer100": 7.95,
+   "crossDocumentShare": 0.275,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 83
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 78
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 55
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 52
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 51
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 13.4,
+   "meaningfulReturnShare": 0.537,
+   "moveShare": 0.332,
+   "placesSeen": 100,
+   "firstVisits": 100
+  },
+  "lastQuarter": {
+   "returnsPer100": 15,
+   "meaningfulReturnShare": 0.64,
+   "moveShare": 0.202,
+   "placesSeen": 57,
+   "firstVisits": 26
+  },
+  "seconds": 5.4
+ },
+ {
+  "corpus": "references",
+  "seed": 3,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.225,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 433,
+   "documents": 4,
+   "moveShare": 0.566,
+   "rates": {
+    "return": 34.98,
+    "pause": 4.95,
+    "turn": 38.33,
+    "acceleration": 7.55,
+    "slowing": 7.85,
+    "detour": 4.65,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.423,
+   "innerMovingPauseShare": 0.404,
+   "meanTurnAngle": 124.6,
+   "textSpeed": 0.289,
+   "innerSpeed": 0.581,
+   "loopsPerPlace": 0.45,
+   "branchingShare": 0.462,
+   "reconnectionsPer100": 14.49,
+   "crossDocumentShare": 0.247,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 266
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 261
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 76
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 64
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 59
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 26,
+   "meaningfulReturnShare": 0.315,
+   "moveShare": 0.606,
+   "placesSeen": 174,
+   "firstVisits": 174
+  },
+  "lastQuarter": {
+   "returnsPer100": 41.5,
+   "meaningfulReturnShare": 0.471,
+   "moveShare": 0.527,
+   "placesSeen": 117,
+   "firstVisits": 56
+  },
+  "seconds": 5.8
+ },
+ {
+  "corpus": "references",
+  "seed": 4,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.157,
+  "sleeps": 15,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 303,
+   "documents": 4,
+   "moveShare": 0.314,
+   "rates": {
+    "return": 16.29,
+    "pause": 7.2,
+    "turn": 21.29,
+    "acceleration": 6.75,
+    "slowing": 8.05,
+    "detour": 2.4,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.583,
+   "innerMovingPauseShare": 0.333,
+   "meanTurnAngle": 124.8,
+   "textSpeed": 0.16,
+   "innerSpeed": 0.642,
+   "loopsPerPlace": 0.267,
+   "branchingShare": 0.35,
+   "reconnectionsPer100": 6.5,
+   "crossDocumentShare": 0.244,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 91
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 86
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 53
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 48
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 46
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 18,
+   "meaningfulReturnShare": 0.422,
+   "moveShare": 0.322,
+   "placesSeen": 72,
+   "firstVisits": 72
+  },
+  "lastQuarter": {
+   "returnsPer100": 14.8,
+   "meaningfulReturnShare": 0.676,
+   "moveShare": 0.238,
+   "placesSeen": 70,
+   "firstVisits": 45
+  },
+  "seconds": 4.9
+ },
+ {
+  "corpus": "references",
+  "seed": 4,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.242,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 466,
+   "documents": 4,
+   "moveShare": 0.589,
+   "rates": {
+    "return": 35.63,
+    "pause": 4.7,
+    "turn": 38.28,
+    "acceleration": 7.5,
+    "slowing": 7.6,
+    "detour": 5.65,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.278,
+   "innerMovingPauseShare": 0.255,
+   "meanTurnAngle": 121.9,
+   "textSpeed": 0.297,
+   "innerSpeed": 0.585,
+   "loopsPerPlace": 0.461,
+   "branchingShare": 0.459,
+   "reconnectionsPer100": 19.09,
+   "crossDocumentShare": 0.272,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 236
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 205
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 86
+    },
+    {
+     "chain": "turn>return>return",
+     "count": 65
+    },
+    {
+     "chain": "return>turn>turn",
+     "count": 64
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 21.8,
+   "meaningfulReturnShare": 0.174,
+   "moveShare": 0.598,
+   "placesSeen": 191,
+   "firstVisits": 191
+  },
+  "lastQuarter": {
+   "returnsPer100": 44.3,
+   "meaningfulReturnShare": 0.311,
+   "moveShare": 0.563,
+   "placesSeen": 142,
+   "firstVisits": 60
+  },
+  "seconds": 5.3
+ },
+ {
+  "corpus": "references",
+  "seed": 5,
+  "policy": "wanting",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.164,
+  "sleeps": 18,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 315,
+   "documents": 4,
+   "moveShare": 0.33,
+   "rates": {
+    "return": 17.29,
+    "pause": 7.7,
+    "turn": 22.99,
+    "acceleration": 7.15,
+    "slowing": 6.9,
+    "detour": 3.15,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.321,
+   "innerMovingPauseShare": 0.156,
+   "meanTurnAngle": 126.6,
+   "textSpeed": 0.183,
+   "innerSpeed": 0.649,
+   "loopsPerPlace": 0.235,
+   "branchingShare": 0.349,
+   "reconnectionsPer100": 5.6,
+   "crossDocumentShare": 0.253,
+   "topChains": [
+    {
+     "chain": "turn>return>turn",
+     "count": 131
+    },
+    {
+     "chain": "return>turn>return",
+     "count": 108
+    },
+    {
+     "chain": "pause>return>turn",
+     "count": 61
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 55
+    },
+    {
+     "chain": "return>turn>acceleration",
+     "count": 52
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 17,
+   "meaningfulReturnShare": 0.2,
+   "moveShare": 0.47,
+   "placesSeen": 151,
+   "firstVisits": 151
+  },
+  "lastQuarter": {
+   "returnsPer100": 10.8,
+   "meaningfulReturnShare": 0.722,
+   "moveShare": 0.21,
+   "placesSeen": 77,
+   "firstVisits": 51
+  },
+  "seconds": 4.8
+ },
+ {
+  "corpus": "references",
+  "seed": 5,
+  "policy": "random",
+  "steps": 2000,
+  "passages": 1925,
+  "coverage": 0.262,
+  "sleeps": 13,
+  "patterns": 60,
+  "signature": {
+   "steps": 2001,
+   "places": 504,
+   "documents": 4,
+   "moveShare": 0.651,
+   "rates": {
+    "return": 39.93,
+    "pause": 3.2,
+    "turn": 42.53,
+    "acceleration": 7.3,
+    "slowing": 7.4,
+    "detour": 5.65,
+    "threshold": 3.5
+   },
+   "meaningfulReturnShare": 0.374,
+   "innerMovingPauseShare": 0.328,
+   "meanTurnAngle": 123.6,
+   "textSpeed": 0.326,
+   "innerSpeed": 0.574,
+   "loopsPerPlace": 0.478,
+   "branchingShare": 0.466,
+   "reconnectionsPer100": 20.39,
+   "crossDocumentShare": 0.3,
+   "topChains": [
+    {
+     "chain": "return>turn>return",
+     "count": 315
+    },
+    {
+     "chain": "turn>return>turn",
+     "count": 288
+    },
+    {
+     "chain": "return>return>turn",
+     "count": 85
+    },
+    {
+     "chain": "acceleration>return>turn",
+     "count": 71
+    },
+    {
+     "chain": "turn>acceleration>return",
+     "count": 68
+    }
+   ]
+  },
+  "firstQuarter": {
+   "returnsPer100": 27,
+   "meaningfulReturnShare": 0.341,
+   "moveShare": 0.658,
+   "placesSeen": 195,
+   "firstVisits": 195
+  },
+  "lastQuarter": {
+   "returnsPer100": 51.1,
+   "meaningfulReturnShare": 0.434,
+   "moveShare": 0.665,
+   "placesSeen": 166,
+   "firstVisits": 77
+  },
+  "seconds": 5.5
+ }
+]
