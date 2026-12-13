@@ -100,6 +100,10 @@ public domain (`CORPORA=literature` in the observation script, about 28,000 pass
 needed four fixes: linear paragraph linking, indexed links between documents, one-pass calibration over every
 passage, and 64-bit passage ids.
 
+In the app, **Szöveg betöltése** loads your own `.txt` or `.md` files. Each file becomes one document, and a book in
+the MEK format (`*** PART +++` markers) becomes one document per part. Latin-2 files are detected. Above 3,000
+passages the crystal draws only what Olvasó knows, plus an even sample of the rest as dust.
+
 ## How to run
 
 ```bash

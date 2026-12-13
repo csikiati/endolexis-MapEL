@@ -75,6 +75,9 @@ export interface NavigationStepResult {
 export class EndolexisEngine {
   /** Vertical offset of the landscape, used by preview and replay notices. */
   static readonly HEIGHT_OFFSET = 22
+  /** Above this many passages the crystal draws only known places plus sampled dust. */
+  static readonly CRYSTAL_FULL_MAX = 3000
+  static readonly CRYSTAL_DUST = 1200
 
   private config: EngineConfig
   
@@ -887,7 +890,16 @@ export class EndolexisEngine {
     const map = this.worldMap.getMap()
     const known = new Set(Array.from(map.nodes.values()).map(n => n.passageId))
     // The observer sees the whole world: places not yet on Olvasó's map are dust.
-    const nodes: CrystalNode[] = Array.from(this.passageVectors.keys()).map(passageId => {
+    // A book has tens of thousands of passages; then only what Olvasó knows is
+    // drawn, plus an even sample of paragraphs as dust to show the world's shape.
+    let ids = Array.from(this.passageVectors.keys())
+    if (ids.length > EndolexisEngine.CRYSTAL_FULL_MAX) {
+      const paragraphs = ids.filter(id => this.textWorld.getPassage(id)?.level === 'paragraph')
+      const every = Math.max(1, Math.ceil(paragraphs.length / EndolexisEngine.CRYSTAL_DUST))
+      const keep = new Set(paragraphs.filter((_, i) => i % every === 0))
+      ids = ids.filter(id => keep.has(id) || known.has(id) || visited.has(id) || id === currentPassageId)
+    }
+    const nodes: CrystalNode[] = ids.map(passageId => {
       const passage = this.textWorld.getPassage(passageId)
       return {
         passageId,
