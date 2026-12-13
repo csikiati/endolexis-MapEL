@@ -101,3 +101,35 @@ describe('Phase 4: the body', () => {
     expect(late.filter(s => s.moved).length).toBeGreaterThan(10)
   }, 60000)
 })
+
+describe('Phase 4: pattern memory consolidates in sleep', () => {
+  it('keeps forming new patterns past the old cap, without falling into constant rest', async () => {
+    const e = createEngine({ seed: 2, enableVisualization: false })
+    e.loadDocuments(SAMPLE_DOCS)
+    e.startSession()
+    for (let i = 0; i < 2500; i++) await e.step()
+    const s = e.getBodySnapshot()!
+    expect(s.patterns).toBeLessThanOrEqual(BODY.MAXC)
+    expect(s.patternsBorn).toBeGreaterThan(BODY.MAXC)
+    expect(s.patternsMerged + s.patternsForgotten).toBe(s.patternsBorn - s.patterns)
+    const late = e.getPathModel().states.slice(2000)
+    expect(late.filter(p => p.act === 'rest').length / late.length).toBeLessThan(0.9)
+    expect(late.some(p => p.newPattern)).toBe(true)
+  }, 120000)
+
+  it('names patterns stably, so a reading means the same pattern after a night', () => {
+    const body = new OlvasoBody(5)
+    const offered = new Array(BODY.NA).fill(true)
+    const names = new Set<number>()
+    for (let t = 0; t < 600; t++) {
+      const act = body.choose(offered)
+      const x = new Array(BODY.NX).fill(0).map((_, i) => 0.5 + 0.3 * Math.sin(t / (7 + i)))
+      const r = body.live(act, x, { connected: 0.5, failed: false })
+      expect(r.reading).toBeGreaterThanOrEqual(0)
+      names.add(r.reading)
+      if (body.shouldSleep()) body.sleep(x)
+    }
+    const s = body.snapshot()
+    expect(Math.max(...names)).toBeLessThan(s.patternsBorn)
+  })
+})

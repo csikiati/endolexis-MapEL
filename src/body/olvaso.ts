@@ -35,7 +35,27 @@ export const BODY = {
   NY: 8,
   /** Acts: rest, continue, structural neighbour, reference link, return, explore. */
   NA: 6,
-  MAXC: 60,
+  /**
+   * Room for patterns. endolexis stopped at 60 for good, so after a few
+   * hundred steps nothing new could form. Now, as in endolexis, something
+   * new with no room is read as the nearest known pattern while awake, but
+   * each night sleep merges patterns that turned out to be the same and
+   * forgets rare old ones, so new patterns keep forming over a long life.
+   */
+  MAXC: 100,
+  /**
+   * 1: a full memory joins its two closest patterns at once, awake, to make
+   * room. Tried and left off: Olvasó then fell into resting 97% of the time
+   * and sleeping every ~16 moments (see reports/observation-20261213-memory.md).
+   */
+  MAKE_ROOM: 0,
+  /** Sleep merges two patterns closer than this (same scale as THR). */
+  MERGE_THR: 0.6,
+  /** Most merges and forgettings in one night. */
+  CONSOLIDATE_MAX: 4,
+  /** Sleep forgets a pattern met fewer than FORGET_N times and not for FORGET_AGE moments. */
+  FORGET_N: 3,
+  FORGET_AGE: 600,
   /** Novelty threshold for a new pattern. ChatEL found 1.8 right for text. */
   THR: 1.8,
   SET: [0.5, 0.7, 0.45, 0.15],
@@ -151,6 +171,11 @@ export interface BodySnapshot {
   distress: number
   felt: number
   patterns: number
+  /** Patterns ever formed; merged and forgotten ones are counted out of `patterns`. */
+  patternsBorn: number
+  patternsMerged: number
+  patternsForgotten: number
+  /** Stable name of the pattern it reads itself as now (-1 before the first). */
   reading: number
   lastAct: BodyAct
   lastReward: number | null
@@ -179,6 +204,13 @@ export class OlvasoBody {
   private Q: number[][] = []
   private F: number[] = []
   private T: number[][] = []
+  /** Stable name of each pattern (indices shift when patterns merge or are forgotten). */
+  private pid: number[] = []
+  private lastSeen: number[] = []
+  private nextPid = 0
+  private born = 0
+  private merged = 0
+  private forgotten = 0
   private xavg: number[] = new Array(BODY.NX).fill(0.5)
   private belief: number[] | null = null
   private felt = 0
@@ -307,8 +339,11 @@ export class OlvasoBody {
         if (i < BODY.NX) ze += z; else zi += z
       }
       const novel = Math.max(ze / BODY.NX, zi / BODY.NY)
-      if (novel < BODY.THR || this.mu.length >= BODY.MAXC) {
+      // Something new but no room: as in endolexis, it is read as the nearest
+      // known pattern. Room is made at night, when sleep consolidates.
+      if (novel < BODY.THR || (this.mu.length >= BODY.MAXC && !BODY.MAKE_ROOM)) {
         this.n[k] += 1
+        this.lastSeen[k] = this.age
         const lr = Math.min(0.5, Math.max(1 / this.n[k], 0.02)), lv = Math.min(lr, 0.05)
         for (let i = 0; i < x.length; i++) {
           const d = x[i] - mu[i]
@@ -317,8 +352,17 @@ export class OlvasoBody {
         }
         return k
       }
+      // Something new and no room: make room by joining the two closest patterns.
+      if (this.mu.length >= BODY.MAXC) {
+        // MAKE_ROOM: join the two closest at once (tested; see the report)
+        const pair = this.closestPair()
+        if (pair) this.mergePatterns(pair[0], pair[1])
+      }
     }
     this.mu.push(x.slice())
+    this.pid.push(this.nextPid++)
+    this.lastSeen.push(this.age)
+    this.born++
     this.vr.push(x.map(() => 0.3))
     this.n.push(1)
     this.Q.push(new Array(BODY.NA).fill(0))
@@ -326,6 +370,95 @@ export class OlvasoBody {
     this.T.forEach(row => row.push(0))
     this.T.push(new Array(this.mu.length).fill(0))
     return this.mu.length - 1
+  }
+
+  /** How far apart two patterns are, on the scale of the novelty threshold. */
+  private patternDistance(a: number, b: number): number {
+    const ma = this.mu[a], mb = this.mu[b], va = this.vr[a], vb = this.vr[b]
+    let ze = 0, zi = 0
+    for (let i = 0; i < ma.length; i++) {
+      // Judged by the tighter of the two, so a broad pattern cannot swallow its neighbours.
+      const z = (ma[i] - mb[i]) ** 2 / Math.min(va[i], vb[i])
+      if (i < BODY.NX) ze += z; else zi += z
+    }
+    return Math.max(ze / BODY.NX, zi / BODY.NY)
+  }
+
+  private closestPair(): [number, number, number] | null {
+    let best: [number, number, number] | null = null
+    for (let a = 0; a < this.mu.length; a++) {
+      for (let b = a + 1; b < this.mu.length; b++) {
+        const d = this.patternDistance(a, b)
+        if (!best || d < best[2]) best = [a, b, d]
+      }
+    }
+    return best
+  }
+
+  /** Join two patterns into the one met more often; what it learned of both is kept, weighted. */
+  private mergePatterns(a: number, b: number): void {
+    const [keep, gone] = this.n[a] >= this.n[b] ? [a, b] : [b, a]
+    const na = this.n[keep], nb = this.n[gone], w = nb / (na + nb)
+    const mk = this.mu[keep], mg = this.mu[gone], vk = this.vr[keep], vg = this.vr[gone]
+    for (let i = 0; i < mk.length; i++) {
+      const m = (1 - w) * mk[i] + w * mg[i]
+      // Spreads are averaged, not widened: the two were already close, and a
+      // widened spread would let merged patterns swallow ever more neighbours.
+      vk[i] = clip((1 - w) * vk[i] + w * vg[i], 0.01, 0.5)
+      mk[i] = m
+    }
+    for (let act = 0; act < BODY.NA; act++) this.Q[keep][act] = (1 - w) * this.Q[keep][act] + w * this.Q[gone][act]
+    this.F[keep] = (1 - w) * this.F[keep] + w * this.F[gone]
+    this.n[keep] = na + nb
+    this.lastSeen[keep] = Math.max(this.lastSeen[keep], this.lastSeen[gone])
+    this.T[keep].forEach((_, j) => (this.T[keep][j] += this.T[gone][j]))
+    this.T.forEach(row => (row[keep] += row[gone]))
+    const fold = (v: number[]) => { v[keep] += v[gone] }
+    if (this.belief) fold(this.belief)
+    this.hist.forEach(fold)
+    if (this.prev === gone) this.prev = keep
+    if (this.reading === gone) this.reading = keep
+    this.trace.forEach(t => { if (t.k === gone) t.k = keep })
+    this.removePattern(gone)
+    this.merged++
+  }
+
+  /** Take pattern j out and shift every index that pointed past it. */
+  private removePattern(j: number): void {
+    for (const arr of [this.mu, this.vr, this.n, this.Q, this.F, this.T, this.pid, this.lastSeen] as unknown[][]) arr.splice(j, 1)
+    this.T.forEach(row => row.splice(j, 1))
+    const cut = (v: number[]) => {
+      v.splice(j, 1)
+      const tot = v.reduce((x, y) => x + y, 0)
+      if (tot > 0) for (let i = 0; i < v.length; i++) v[i] /= tot
+    }
+    if (this.belief) cut(this.belief)
+    this.hist.forEach(cut)
+    const shift = (k: number) => (k > j ? k - 1 : k === j ? 0 : k)
+    this.prev = shift(this.prev)
+    this.reading = this.reading < 0 ? this.reading : shift(this.reading)
+    this.trace.forEach(t => (t.k = shift(t.k)))
+  }
+
+  /**
+   * Night work: join patterns that turned out to be the same, and let go of
+   * ones met only a couple of times long ago. The pattern it woke in stays.
+   */
+  private consolidate(): void {
+    for (let i = 0; i < BODY.CONSOLIDATE_MAX && this.mu.length > 2; i++) {
+      const pair = this.closestPair()
+      if (!pair || pair[2] >= BODY.MERGE_THR) break
+      this.mergePatterns(pair[0], pair[1])
+    }
+    for (let i = 0; i < BODY.CONSOLIDATE_MAX && this.mu.length > 2; i++) {
+      let j = -1
+      for (let k = 0; k < this.mu.length; k++) {
+        if (k !== this.prev && this.n[k] < BODY.FORGET_N && this.age - this.lastSeen[k] > BODY.FORGET_AGE) { j = k; break }
+      }
+      if (j < 0) break
+      this.removePattern(j)
+      this.forgotten++
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -442,7 +575,7 @@ export class OlvasoBody {
     this.actCounts[act]++
     this.rests = act === 0 ? this.rests + 1 : 0
     this.awake++
-    return { act, reading: k, reward, felt }
+    return { act, reading: this.pid[k], reward, felt }
   }
 
   // --------------------------------------------------------------------------
@@ -500,7 +633,9 @@ export class OlvasoBody {
     this.belief = null // waking: it reads itself afresh
     this.hist = []
     this.mode = 'awake'
-    return this.wake(xCue, ticks)
+    const report = this.wake(xCue, ticks)
+    this.consolidate()
+    return report
   }
 
   private wake(xCue: number[], ticks: number): SleepReport | null {
@@ -518,7 +653,8 @@ export class OlvasoBody {
       report.push(b)
       prev = b
     }
-    const rep = { age: this.age, ticks, dreamt: stab(dreamt), report: stab(report) }
+    const named = (ks: number[]) => stab(ks).map(k => this.pid[k])
+    const rep = { age: this.age, ticks, dreamt: named(dreamt), report: named(report) }
     this.reports.unshift(rep)
     this.reports = this.reports.slice(0, 6)
     return rep
@@ -538,7 +674,10 @@ export class OlvasoBody {
       distress: this.distress(),
       felt: this.felt,
       patterns: this.mu.length,
-      reading: this.reading,
+      patternsBorn: this.born,
+      patternsMerged: this.merged,
+      patternsForgotten: this.forgotten,
+      reading: this.reading >= 0 ? this.pid[this.reading] : -1,
       lastAct: ACTS[this.lastAct],
       lastReward: this.lastR,
       rests: this.rests,

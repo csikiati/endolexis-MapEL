@@ -47,25 +47,34 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           const body = e.getBodySnapshot()
           const total = e.getTextWorld().getAllDocuments()
             .reduce((n, d) => n + e.getTextWorld().getPassagesByDocument(d.documentId).length, 0)
-          // How the signature changes over time: first vs last quarter of the walk.
-          const q = Math.floor(m.states.length / 4)
+          // How the walk changes over time: the run cut into ten equal slices.
+          const firstSeen = new Map<string, number>()
+          m.states.forEach(s => { if (!firstSeen.has(s.passageId)) firstSeen.set(s.passageId, s.readingTime) })
           const share = (from: number, to: number) => {
             const part = m.events.filter(ev => ev.t >= from && ev.t < to)
             const ret = part.filter(ev => ev.type === 'return')
+            const states = m.states.slice(from, to)
             return {
               returnsPer100: +(100 * ret.length / (to - from)).toFixed(1),
               meaningfulReturnShare: ret.length ? +(ret.filter(ev => ev.meta.kind === 'meaningful').length / ret.length).toFixed(3) : 0,
-              moveShare: +(m.states.slice(from, to).filter(s => s.moved).length / (to - from)).toFixed(3),
-              placesSeen: new Set(m.states.slice(from, to).map(s => s.passageId)).size,
-              firstVisits: m.states.slice(from, to).filter(s => !m.states.slice(0, s.id).some(p => p.passageId === s.passageId)).length
+              moveShare: +(states.filter(s => s.moved).length / (to - from)).toFixed(3),
+              restShare: +(states.filter(s => s.act === 'rest').length / (to - from)).toFixed(3),
+              placesSeen: new Set(states.map(s => s.passageId)).size,
+              firstVisits: states.filter(s => firstSeen.get(s.passageId) === s.readingTime).length,
+              newPatterns: states.filter(s => s.newPattern).length,
+              pausesPer100: +(100 * part.filter(ev => ev.type === 'pause').length / (to - from)).toFixed(1)
             }
           }
+          const q = Math.floor(m.states.length / 4)
+          const tenth = Math.floor(m.states.length / 10)
+          const deciles = Array.from({ length: 10 }, (_, i) => share(i * tenth, i === 9 ? m.states.length : (i + 1) * tenth))
           const row = {
             corpus: c, seed, policy: bodyPolicy, steps: STEPS, passages: total,
             coverage: +(m.signature.places / total).toFixed(3),
             sleeps: body?.sleeps ?? null, patterns: body?.patterns ?? null,
+            patternsBorn: body?.patternsBorn ?? null, patternsMerged: body?.patternsMerged ?? null, patternsForgotten: body?.patternsForgotten ?? null,
             signature: m.signature,
-            firstQuarter: share(0, q), lastQuarter: share(3 * q, m.states.length),
+            firstQuarter: share(0, q), lastQuarter: share(3 * q, m.states.length), deciles,
             seconds: +((Date.now() - t0) / 1000).toFixed(1)
           }
           out.push(row)

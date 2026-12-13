@@ -90,6 +90,11 @@ Observation runs, comparing the body's own choice with a random control on the s
 `OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. Report: `reports/observation-20261213-path.md`.
 With a body, the Hands' 1,000-act session cap is removed. It used to make every act fail silently after step 1,000.
 
+Pattern memory no longer stops at 60. Each night, sleep merges patterns that turned out to be the same and forgets
+rare old ones, so new patterns keep forming (cap 100, stable pattern names). Making room while awake was tried and
+dropped, because it sent Olvasó into constant rest. See `reports/observation-20261213-memory.md`, which also covers
+the 10,000-step runs.
+
 ## How to run
 
 ```bash
