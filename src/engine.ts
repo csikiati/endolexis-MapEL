@@ -307,7 +307,7 @@ export class EndolexisEngine {
     this.walked.clear()
     if (passages.length > 0) {
       this.perceive(passages[0].passageId)
-      if (this.body) this.recordPathPoint(this.body, 'start', this.body.snapshot().patterns)
+      if (this.body) this.recordPathPoint(this.body, 'start', this.body.snapshot().patternsBorn)
     }
 
     return this.sessionId
@@ -706,7 +706,7 @@ export class EndolexisEngine {
       textPosition: this.textOrder.get(pid) ?? -1,
       coords: this.crystalBasis && v ? projectPca(this.crystalBasis, v) : [0, 0, 0],
       reading: snap.reading,
-      newPattern: snap.patterns > patternsBefore,
+      newPattern: snap.patternsBorn > patternsBefore,
       felt: snap.feltChannels,
       act: act === 'wait' ? 'rest' : act,
       moved: last ? last.passageId !== pid : false,
@@ -729,7 +729,7 @@ export class EndolexisEngine {
     const jump = act === 0 ? 0 : (type === 'explore' || type === 'return' ? 1 : 0.5)
     const x = body.sense(observation.combinedVector, moved ? 1 : 0, jump)
     const touch = { connected: this.connectedness(this.reader.getCurrentPassageId()), failed: act > 0 && !technicalSuccess }
-    const before = body.snapshot().patterns
+    const before = body.snapshot().patternsBorn
     body.live(act, x, touch)
 
     this.recordPathPoint(body, choice.selectedOption.type, before)
