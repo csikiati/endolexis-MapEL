@@ -95,7 +95,12 @@ Open `http://localhost:4173/`.
    returns to the live state.
 6. **Text objects** on the landscape are clickable and open a passage preview.
    This is an Observer-side preview and does **not** change the Reader state.
-7. **Domborzat / Útvonal / Dimenzió** switch the camera view.
+7. **Kristály** (default) shows the context space as a glass cube seen from outside: every passage is a point
+   placed by the three main directions of the world's anonymous vectors (PCA), coloured by document; bright
+   points are visited, dim ones are on Olvasó's map, dust is still unknown. Golden lines are links between
+   documents, cyan ones the ways it walked, and the fading trail is its journey. The orb turns warmer and pulses
+   faster the worse it feels, and dims blue while it sleeps. **Forgás** toggles the slow rotation.
+   **Domborzat / Útvonal / Dimenzió** switch to the landscape and its camera views.
 8. **Report** prints the Observer session report (summary, metrics, leakage
    tests, event timeline) into the log.
 

@@ -27,6 +27,8 @@ import { LeakageDetector, createLeakageDetector } from './observer/leakage'
 import { ReportGenerator, createReportGenerator } from './observer/reports'
 import { PanelController, createPanelController, StatePanelData, TimelineEvent } from './visualization/panels'
 import type { SurfaceSample } from './visualization/terrain'
+import type { CrystalFrame, CrystalNode, CrystalLink } from './visualization/crystal'
+import { fitPca, projectPca, PcaBasis } from './visualization/pca'
 import { selectProjection, normalizeDimension, unitDimension, VisualizationProjection } from './visualization/projection'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -83,6 +85,15 @@ export class EndolexisEngine {
   private reader: ReaderCore
   private body: OlvasoBody | null = null
   private lastSleep: SleepReport | null = null
+  /** Passage pairs Olvasó has walked between (sorted "a|b" keys). */
+  private walked = new Set<string>()
+  private sleptAt = 0
+  /** Observer side: each passage's anonymous vector, and the crystal's axes. */
+  private passageVectors = new Map<string, number[]>()
+  private crystalBasis: PcaBasis | null = null
+  private sleepCount = 0
+  /** How long the observer sees a night (the body sleeps within one step). */
+  static readonly NIGHT_MS = 2500
   private projection: VisualizationProjection | null = null  // per-session dimension ranking
   
   // Hand modules
@@ -319,6 +330,8 @@ export class EndolexisEngine {
       start += ch.dimensionCount
       return span
     })
+    this.passageVectors = new Map(bundles.map(({ o }, i) => [o.passage.passageId, vectors[i]]))
+    this.crystalBasis = fitPca(vectors, 3)
     this.projection = selectProjection(vectors, spans)
     this.worldMap.setProjection(this.projection)
     this.ensureSurfaceSamples(vectors[0])
@@ -402,6 +415,7 @@ export class EndolexisEngine {
 
   private async performStep(): Promise<NavigationStepResult | null> {
     if (!this.isRunning) return null
+    const fromPassageId = this.reader.getCurrentPassageId()
 
     // 1. Olvasó chooses: from its body's wanting when it has one, else the Reader's scoring
     const choice = this.body ? this.chooseWithBody(this.body) : this.reader.chooseAction()
@@ -521,6 +535,14 @@ export class EndolexisEngine {
       this.isRunning = false
     }
 
+    // 10a. Remember the way it walked (observer side, for the crystal's links)
+    const toPassageId = this.reader.getCurrentPassageId()
+    if (fromPassageId && toPassageId && fromPassageId !== toPassageId) {
+      this.walked.add([fromPassageId, toPassageId].sort().join('|'))
+      const a = this.worldMap.getNodeByPassage(fromPassageId), b = this.worldMap.getNodeByPassage(toPassageId)
+      if (a && b) this.worldMap.recordTraversal(a.nodeId, b.nodeId)
+    }
+
     // 10b. The body lives the moment that followed its act
     if (this.body) this.feedBody(this.body, choice, technicalSuccess)
 
@@ -565,9 +587,15 @@ export class EndolexisEngine {
    */
   async runUntilStopped(delayMs: number = 120): Promise<void> {
     while (this.isRunning) {
+      const nights = this.sleepCount
       const result = await this.step()
       if (!result && !this.body) break
-      if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs))
+      // A night is lived inside one step; give the observer time to see it.
+      const wait = this.sleepCount > nights && delayMs > 0 ? EndolexisEngine.NIGHT_MS : delayMs
+      if (wait > 0) {
+        await new Promise(r => setTimeout(r, wait))
+        if (this.sleepCount > nights) this.updateVisualization()
+      }
     }
   }
 
@@ -655,6 +683,8 @@ export class EndolexisEngine {
     if (body.shouldSleep()) {
       const report = body.sleep(x)
       this.lastSleep = report
+      this.sleptAt = Date.now()
+      this.sleepCount++
       if (this.panelController) {
         this.panelController.addTimelineEvent({
           timestamp: Date.now(),
@@ -750,6 +780,59 @@ export class EndolexisEngine {
         readerPosition: position,
         textObjects
       })
+    }
+
+    this.panelController.updateCrystal(this.buildCrystalFrame(currentPassageId))
+  }
+
+  /**
+   * The crystal: every known place in the unit cube of the first three
+   * projected dimensions, the links the map knows, and the way it walked.
+   */
+  private buildCrystalFrame(currentPassageId: string | null): CrystalFrame {
+    const basis = this.crystalBasis
+    const unitOf = (passageId: string) => {
+      const v = this.passageVectors.get(passageId)
+      if (!basis || !v) return { x: 0, y: 0, z: 0 }
+      const [x, y, z] = projectPca(basis, v)
+      return { x, y, z }
+    }
+    const docs = this.textWorld.getAllDocuments().map(d => d.documentId)
+    const visited = new Set(this.reader.getVisitedPassages())
+    const map = this.worldMap.getMap()
+    const known = new Set(Array.from(map.nodes.values()).map(n => n.passageId))
+    // The observer sees the whole world: places not yet on Olvasó's map are dust.
+    const nodes: CrystalNode[] = Array.from(this.passageVectors.keys()).map(passageId => {
+      const passage = this.textWorld.getPassage(passageId)
+      return {
+        passageId,
+        unit: unitOf(passageId),
+        visited: visited.has(passageId),
+        known: known.has(passageId),
+        current: passageId === currentPassageId,
+        group: Math.max(0, docs.indexOf(passage?.documentId ?? '')),
+        level: passage?.level ?? 'paragraph'
+      }
+    })
+    const links: CrystalLink[] = []
+    for (const edge of map.edges.values()) {
+      const a = map.nodes.get(edge.sourceId), b = map.nodes.get(edge.targetId)
+      if (!a || !b) continue
+      links.push({
+        a: a.passageId,
+        b: b.passageId,
+        kind: edge.relationTypes.includes('reference') ? 'reference' : 'structural',
+        walked: this.walked.has([a.passageId, b.passageId].sort().join('|'))
+      })
+    }
+    const body = this.getBodySnapshot()
+    return {
+      reader: currentPassageId ? unitOf(currentPassageId) : null,
+      nodes,
+      links,
+      asleep: body?.mode === 'asleep' || Date.now() - this.sleptAt < EndolexisEngine.NIGHT_MS,
+      distress: body?.distress ?? 0,
+      groups: this.textWorld.getAllDocuments().map(d => d.title)
     }
   }
 
