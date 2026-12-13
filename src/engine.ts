@@ -25,8 +25,18 @@ import { MetricsComputer, createMetricsComputer } from './observer/metrics'
 import { LeakageDetector, createLeakageDetector } from './observer/leakage'
 import { ReportGenerator, createReportGenerator } from './observer/reports'
 import { PanelController, createPanelController, StatePanelData, TimelineEvent } from './visualization/panels'
+import type { SurfaceSample } from './visualization/terrain'
 import { selectProjection, normalizeDimension, unitDimension, VisualizationProjection } from './visualization/projection'
 import { v4 as uuidv4 } from 'uuid'
+
+/**
+ * Neutral passage signals used only to calibrate the per-session projection
+ * before any real passage has been perceived.
+ */
+const NEUTRAL_SIGNALS = { structure: { depth: 0, orderIndex: 0, totalSiblings: 0, hasParent: false, hasChildren: false, childCount: 0, positionInDocument: 0, isSectionStart: false, isSectionEnd: false, sectionLevel: 0 }, surface: { charLength: 10, tokenCount: 50, wordCount: 30, sentenceCount: 5, avgSentenceLength: 5, avgWordLength: 4, tokenRhythmEntropy: 0.1, punctuationDensity: 0.05, hasQuestionMark: 0, hasExclamationMark: 0, hasEllipsis: 0, hasQuotes: 0, wordRepetitionRate: 0.01, charRepetitionRate: 0.005, uppercaseRatio: 0.1, titleCaseWords: 2, allCapsWords: 0 }, lexical: { uniqueWordCount: 100, typeTokenRatio: 0.5, hapaxLegomenaRatio: 0.1, charBigramEntropy: 0.1, charTrigramEntropy: 0.08, wordBigramEntropy: 0.1, brunetsIndex: 50, honoresStatistic: 10, nounLikeCount: 30, verbLikeCount: 25, adjectiveLikeCount: 20, functionWordRatio: 0.3, technicalTermDensity: 0.05, numberDensity: 0.01, dateLikePatterns: 2, urlLikePatterns: 0, localCooccurrenceEntropy: 0.05 }, temporal: { documentAge: 0, versionNumber: 0, sequenceIndex: 0, relativePosition: 0, changeMagnitude: 0, precedesEventCount: 0, followsEventCount: 0, isEventBoundary: 0, temporalExpressionCount: 0, hasExplicitDate: 0, hasRelativeTime: 0, hasDuration: 0, tenseDistribution: { past: 0, present: 0, future: 0, visitCount: 0, timeSinceLastVisit: 0 }, visitCount: 0, timeSinceLastVisit: 0 }, relations: { explicitRelationCount: 0, outgoingRelations: [], incomingRelations: [], hasExplicitReference: 0, referenceCount: 0, entityMentionCount: 0, uniqueEntities: [], localClusteringCoefficient: 0, avgConfidence: 0, minConfidence: 0, maxConfidence: 0 }, provenance: { isOriginal: 0, editingMarkers: 0, revisionNumber: 0, speakerConfidence: 0, hasPeerReview: 0, citationCount: 0, sourceReputation: 0 } } as unknown as Parameters<ChannelRegistry['extractVector']>[0]
+
+/** Fallback range for a dimension the projection has no range for. */
+const DEFAULT_RANGE = { center: 0, halfRange: 1 }
 
 // ============================================================================
 // Types
@@ -55,6 +65,9 @@ export interface NavigationStepResult {
 // ============================================================================
 
 export class EndolexisEngine {
+  /** Vertical offset of the landscape, used by preview and replay notices. */
+  static readonly HEIGHT_OFFSET = 22
+
   private config: EngineConfig
   
   // Core modules
@@ -131,7 +144,7 @@ export class EndolexisEngine {
     const enabledChannels = this.channelRegistry.getEnabledChannels()
     for (const ch of enabledChannels) {
       const sample = this.channelRegistry.extractVector(
-        { structure: { depth: 0, orderIndex: 0, totalSiblings: 0, hasParent: false, hasChildren: false, childCount: 0, positionInDocument: 0, isSectionStart: false, isSectionEnd: false, sectionLevel: 0 }, surface: { charLength: 10, tokenCount: 50, wordCount: 30, sentenceCount: 5, avgSentenceLength: 5, avgWordLength: 4, tokenRhythmEntropy: 0.1, punctuationDensity: 0.05, hasQuestionMark: 0, hasExclamationMark: 0, hasEllipsis: 0, hasQuotes: 0, wordRepetitionRate: 0.01, charRepetitionRate: 0.005, uppercaseRatio: 0.1, titleCaseWords: 2, allCapsWords: 0 }, lexical: { uniqueWordCount: 100, typeTokenRatio: 0.5, hapaxLegomenaRatio: 0.1, charBigramEntropy: 0.1, charTrigramEntropy: 0.08, wordBigramEntropy: 0.1, brunetsIndex: 50, honoresStatistic: 10, nounLikeCount: 30, verbLikeCount: 25, adjectiveLikeCount: 20, functionWordRatio: 0.3, technicalTermDensity: 0.05, numberDensity: 0.01, dateLikePatterns: 2, urlLikePatterns: 0, localCooccurrenceEntropy: 0.05 }, temporal: { documentAge: 0, versionNumber: 0, sequenceIndex: 0, relativePosition: 0, changeMagnitude: 0, precedesEventCount: 0, followsEventCount: 0, isEventBoundary: 0, temporalExpressionCount: 0, hasExplicitDate: 0, hasRelativeTime: 0, hasDuration: 0, tenseDistribution: { past: 0, present: 0, future: 0, visitCount: 0, timeSinceLastVisit: 0 }, visitCount: 0, timeSinceLastVisit: 0 }, relations: { explicitRelationCount: 0, outgoingRelations: [], incomingRelations: [], hasExplicitReference: 0, referenceCount: 0, entityMentionCount: 0, uniqueEntities: [], localClusteringCoefficient: 0, avgConfidence: 0, minConfidence: 0, maxConfidence: 0 }, provenance: { isOriginal: 0, editingMarkers: 0, revisionNumber: 0, speakerConfidence: 0, hasPeerReview: 0, citationCount: 0, sourceReputation: 0 } }, ch.sensorFamilies)
+        NEUTRAL_SIGNALS, ch.sensorFamilies)
       sampleVectors.push(sample)
     }
     const sampleSpans = enabledChannels.map(c => ({ channelId: c.channelId, start: 0, end: 0 }))
@@ -213,6 +226,7 @@ export class EndolexisEngine {
   private surfaceSignature = ''
 
   private ensureSurfaceSamples(combinedVector: number[]): void {
+    if (!this.projection) return
     // Project the 96-dim combined vector into the six landscape dimensions.
     const x = normalizeDimension(this.projection, this.projection.x, combinedVector[this.projection.x])
     const z = normalizeDimension(this.projection, this.projection.z, combinedVector[this.projection.z])
@@ -225,8 +239,9 @@ export class EndolexisEngine {
       { x, z, height, value, hue, saturation }
     ]
     // Rebuild the terrain surface so the orb and objects appear on it.
-    if (this.panelController?.landscapeViz) {
-      this.panelController.landscapeViz.setSurfaceSamples(this.surfaceSamples)
+    const landscape = this.panelController?.getLandscapeViz()
+    if (landscape) {
+      landscape.setSurfaceSamples(this.surfaceSamples)
     }
   }
 
@@ -529,12 +544,6 @@ export class EndolexisEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // Session Management
-  // ---------------------------------------------------------------------------
-
-  startSession(): string {
-
-  // ---------------------------------------------------------------------------
   // Visualization Updates
   // ---------------------------------------------------------------------------
 
@@ -558,7 +567,7 @@ export class EndolexisEngine {
       const enabledChannels = this.channelRegistry.getEnabledChannels()
       for (const ch of enabledChannels) {
         const sample = this.channelRegistry.extractVector(
-          { structure: { depth: 0, orderIndex: 0, totalSiblings: 0, hasParent: false, hasChildren: false, childCount: 0, positionInDocument: 0, isSectionStart: false, isSectionEnd: false, sectionLevel: 0 }, surface: { charLength: 10, tokenCount: 50, wordCount: 30, sentenceCount: 5, avgSentenceLength: 5, avgWordLength: 4, tokenRhythmEntropy: 0.1, punctuationDensity: 0.05, hasQuestionMark: 0, hasExclamationMark: 0, hasEllipsis: 0, hasQuotes: 0, wordRepetitionRate: 0.01, charRepetitionRate: 0.005, uppercaseRatio: 0.1, titleCaseWords: 2, allCapsWords: 0 }, lexical: { uniqueWordCount: 100, typeTokenRatio: 0.5, hapaxLegomenaRatio: 0.1, charBigramEntropy: 0.1, charTrigramEntropy: 0.08, wordBigramEntropy: 0.1, brunetsIndex: 50, honoresStatistic: 10, nounLikeCount: 30, verbLikeCount: 25, adjectiveLikeCount: 20, functionWordRatio: 0.3, technicalTermDensity: 0.05, numberDensity: 0.01, dateLikePatterns: 2, urlLikePatterns: 0, localCooccurrenceEntropy: 0.05 }, temporal: { documentAge: 0, versionNumber: 0, sequenceIndex: 0, relativePosition: 0, changeMagnitude: 0, precedesEventCount: 0, followsEventCount: 0, isEventBoundary: 0, temporalExpressionCount: 0, hasExplicitDate: 0, hasRelativeTime: 0, hasDuration: 0, tenseDistribution: { past: 0, present: 0, future: 0, visitCount: 0, timeSinceLastVisit: 0 }, visitCount: 0, timeSinceLastVisit: 0 }, relations: { explicitRelationCount: 0, outgoingRelations: [], incomingRelations: [], hasExplicitReference: 0, referenceCount: 0, entityMentionCount: 0, uniqueEntities: [], localClusteringCoefficient: 0, avgConfidence: 0, minConfidence: 0, maxConfidence: 0 }, provenance: { isOriginal: 0, editingMarkers: 0, revisionNumber: 0, speakerConfidence: 0, hasPeerReview: 0, citationCount: 0, sourceReputation: 0 } }, ch.sensorFamilies)
+          NEUTRAL_SIGNALS, ch.sensorFamilies)
         sampleVectors.push(sample)
       }
       const sampleSpans = enabledChannels.map(c => ({ channelId: c.channelId, start: 0, end: 0 }))
@@ -588,7 +597,6 @@ export class EndolexisEngine {
       currentPassage,
       readerPosition: position,
       projection: projectionLegend,
-      dimensionsUsed: undefined
     })
 
     // Update landscape. All structurally known places are drawn; unvisited
@@ -617,21 +625,22 @@ export class EndolexisEngine {
    * All remaining dimensions are flattened out.
    */
   projectPosition(p: number[]): { x: number; y: number; z: number } {
-    if (!this.projection) return { x: 0, y: 0, z: 0 }
+    const projection = this.projection
+    if (!projection) return { x: 0, y: 0, z: 0 }
 
     const normalize = (index: number, raw: number) => {
-      const range = this.projection.ranges[index] ?? DEFAULT_RANGE
+      const range = projection.ranges[index] ?? DEFAULT_RANGE
       const unit = (raw - range.center) / range.halfRange
       return Math.max(-1, Math.min(1, unit))
     }
 
-    const scale = this.projection.scale ?? 14
-    const heightScale = this.projection.heightScale ?? 12
+    const scale = projection.scale ?? 14
+    const heightScale = projection.heightScale ?? 12
 
     return {
-      x: normalize(this.projection.x, p[this.projection.x] || 0) * scale,
-      y: normalize(this.projection.height, p[this.projection.height] || 0) * heightScale + 2,
-      z: normalize(this.projection.z, p[this.projection.z] || 0) * scale
+      x: normalize(projection.x, p[projection.x] || 0) * scale,
+      y: normalize(projection.height, p[projection.height] || 0) * heightScale + 2,
+      z: normalize(projection.z, p[projection.z] || 0) * scale
     }
   }
 
@@ -705,7 +714,6 @@ export class EndolexisEngine {
       currentObservation: null,
       currentPassage: passage,
       readerPosition: position,
-      dimensionsUsed: { x: 0, height: 2, color: 3, scale: 12, heightOffset: EndolexisEngine.HEIGHT_OFFSET, heightScale: 4.8 },
       notice: {
         kind: 'preview',
         text: 'Kiválasztott szöveg előnézete – az Olvasó állapota nem változott.'
@@ -729,7 +737,6 @@ export class EndolexisEngine {
       currentObservation: null,
       currentPassage: passage,
       readerPosition: event.replay.position,
-      dimensionsUsed: { x: 0, height: 2, color: 3, scale: 12, heightOffset: EndolexisEngine.HEIGHT_OFFSET, heightScale: 4.8 },
       notice: {
         kind: 'replay',
         text: `Visszajátszás: ${new Date(event.timestamp).toLocaleTimeString()} – az akkori szöveg, állapot és koordináta.`
