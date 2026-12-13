@@ -122,6 +122,7 @@
         <button id="btn-auto" disabled>Auto Run</button>
         <button id="btn-stop" disabled class="danger">Stop</button>
         <button id="btn-report" disabled>Report</button>
+        <button id="btn-export-path" disabled title="Az útvonal pontjai, eseményei és kapcsolatai (megfigyelői adat)">Útvonal JSON</button>
       </div>
     </header>
     <div class="main">
@@ -140,6 +141,7 @@
   </div>
   <script type="module">
     import { createEngine } from './src/engine.ts'
+    import { SAMPLE_DOCS } from './src/sample_docs.ts'
 
     // UI Elements
     const sessionStatus = document.getElementById('session-status')
@@ -154,6 +156,7 @@
     const btnAuto = document.getElementById('btn-auto')
     const btnStop = document.getElementById('btn-stop')
     const btnReport = document.getElementById('btn-report')
+    const btnExportPath = document.getElementById('btn-export-path')
 
     // Engine
     const engine = createEngine({
@@ -204,42 +207,13 @@
       // A finished session can still be reported; only report before any
       // session exists is unavailable.
       btnReport.disabled = !engine.getSessionId()
+      btnExportPath.disabled = !engine.getSessionId()
       btnLoadSample.disabled = running
     }
 
     // Load sample documents
     btnLoadSample.addEventListener('click', () => {
-      const sampleDocs = [
-        {
-          title: 'Bevezetés a kognitív tudományba',
-          content: `Az emberi gondolkodás tanulmányozása évtizedek óta a tudományok központi kérdése. A kognitív tudomány interdiszciplináris mezőként egyesíti a pszichológiát, a mesterséges intelligenciát, a nyelvészetet, a filozófiát és az idegtudományt.
-
-A kognitív tudomány alapvető feltételezése, hogy az elme információfeldolgozó rendszer. A mintázatok felismerése, a szabályok megtanulása és az absztrakciók kialakítása mind ebben a keretben értelmezhetők.
-
-Amodern kutatások három nagy irányt különülten el: a szimbolikus AI, a kapcsolatista modellek és az embodied cognition. Ezek nem zárják ki egymást, hanem kiegészítik egymást.`,
-          metadata: { author: 'Dr. Kovács László', year: 2023, domain: 'cognitive_science' }
-        },
-        {
-          title: 'Neurális hálózatok és mély tanulás',
-          content: `A mesterséges neuronhálózatok biológiai neuronok egyszerűsített modelljei. A perceptrontól a modern transformer architektúrákig tart a fejlődés.
-
-A backpropagation algoritmus lehetővé tette a sokrétegű hálózatok hatékony betanítását. Ez megalapozta a mély tanulás forradalmát.
-
-A transformer architektúra (Vaswani et al., 2017) az attention mechanizmusra épít. Ez lehetővé teszi a párhuzamos feldolgozást és a távolsági függőségek modellezését.
-
-A nagy nyelvi modellek (LLM-ek) milliárdskálájú paraméterekkel rendelkeznek. Ezek a modellek nemcsak szöveget generálnak, de a kontextusukból tanulnak.`,
-          metadata: { author: 'Prof. Nagy Andrea', year: 2024, domain: 'machine_learning' }
-        },
-        {
-          title: 'Embodied cognition és a test szerepe',
-          content: `Az embodied cognition elmélet szerint a gondolkodás nem csupán az agyban történik, hanem a test és a környezet interakciójából emerges.
-
-A fogalmi metaforák (Lakoff & Johnson) mutatják, hogy az absztrakt fogalmaink testbeli élményekre épülnek. Pl. "meleg ember", "nehéz döntés", "magas cél".
-
-A kognitív robotika ezt az elvet alkalmazza: a robotok a fizikai interakció során tanulnak meg fogalmakat. A szenzorimotorikus tapasztalatok alapja a magasabb rendű gondolkodásnak.`,
-          metadata: { author: 'Dr. Szabó Péter', year: 2022, domain: 'embodied_cognition' }
-        }
-      ]
+      const sampleDocs = SAMPLE_DOCS
 
       for (const doc of sampleDocs) {
         engine.addDocument(doc.title, doc.content, doc.metadata)
@@ -287,14 +261,17 @@ A kognitív robotika ezt az elvet alkalmazza: a robotok a fizikai interakció so
       btnAuto.textContent = 'Running...'
       btnAuto.disabled = true
       btnStep.disabled = true
+      // Olvasó chooses every act itself now; keep the header counter live.
+      const uiTimer = setInterval(updateUI, 500)
       try {
         await engine.runUntilStopped()
       } catch (error) {
         log(`Auto run failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
       } finally {
+        clearInterval(uiTimer)
         btnAuto.textContent = 'Auto Run'
-        // The Reader's stop is suppressed during auto-roam; only the user's
-        // Stop Session ends it. Update UI to reflect current session state.
+        // Olvasó never stops itself (it rests and sleeps); only the user's
+        // Stop Session ends the run.
         setRunning(engine.isSessionActive())
         updateUI()
       }
@@ -322,6 +299,18 @@ A kognitív robotika ezt az elvet alkalmazza: a robotok a fizikai interakció so
       } catch (error) {
         log(`Report failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
       }
+    })
+
+    // Export the path (STATE_POINTS, EVENTS, RELATIONS, signature) as JSON
+    btnExportPath.addEventListener('click', () => {
+      const model = engine.getPathModel()
+      const blob = new Blob([JSON.stringify({ sessionId: engine.getSessionId(), exportedAt: new Date().toISOString(), ...model }, null, 1)], { type: 'application/json' })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `olvaso-utvonal-${engine.getStepCount()}-lepes.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      log(`Path exported: ${model.states.length} points, ${model.events.length} events`, 'outcome')
     })
 
     // Doc selection

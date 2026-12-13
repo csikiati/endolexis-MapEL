@@ -5,6 +5,8 @@
  * 3. Timeline Panel
  */
 
+import type { BodySnapshot } from '../body/olvaso'
+import { CrystalVisualization, CrystalFrame } from './crystal'
 import * as THREE from 'three'
 import { ContextLandscapeVisualization, createVisualization, SurfaceSample } from './terrain'
 import { ReaderInput } from '../context/collector'
@@ -42,6 +44,8 @@ export interface StatePanelData {
   readerPosition?: { x: number; y: number; z: number }
   projection?: ProjectionLegend
   notice?: { kind: 'replay' | 'preview'; text: string }
+  /** Observer view of Olvasó's body; shown only, never fed back. */
+  body?: BodySnapshot | null
 }
 
 export interface TimelineReplay {
@@ -73,6 +77,10 @@ export interface TimelineEvent {
 export class PanelController {
   private config: PanelConfig
   private landscapeViz: ContextLandscapeVisualization | null = null
+  private crystalViz: CrystalVisualization | null = null
+  private activeView: 'crystal' | 'landscape' = 'crystal'
+  private rotating = true
+  private showEvents = false
 
   // DOM elements
   private root: HTMLElement
@@ -127,10 +135,18 @@ export class PanelController {
           position: absolute; left: 12px; top: 10px; z-index: 2;
           font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
           color: #a9b7cf; pointer-events: none;
-        ">Kontextustáj · élő nézet</div>
+        ">Kontextuskristály · élő nézet</div>
+        <canvas id="path-strip" width="520" height="120" title="Szöveghely az olvasási idő függvényében" style="
+          position: absolute; right: 12px; bottom: 10px; z-index: 2; width: 260px; height: 60px;
+          background: rgba(6, 10, 24, 0.7); border: 1px solid #2c3c5a; border-radius: 6px;
+        "></canvas>
         <div id="landscape-views" style="
           position: absolute; right: 12px; top: 8px; z-index: 2; display: flex; gap: 6px;
         ">
+          <button data-view="crystal" class="view-btn">Kristály</button>
+          <button data-view="rotate" class="view-btn">Forgás</button>
+          <button data-view="events" class="view-btn">Események</button>
+          <span style="width: 10px;"></span>
           <button data-view="landscape" class="view-btn">Domborzat</button>
           <button data-view="path" class="view-btn">Útvonal</button>
           <button data-view="dimension" class="view-btn">Dimenzió</button>
@@ -178,12 +194,20 @@ export class PanelController {
       height: this.landscapeContainer.clientHeight || 500
     })
 
+    this.crystalViz = new CrystalVisualization(
+      this.landscapeContainer,
+      this.landscapeContainer.clientWidth || 800,
+      this.landscapeContainer.clientHeight || 500
+    )
+    this.setActiveView('crystal')
+
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
         const width = this.landscapeContainer.clientWidth
         const height = this.landscapeContainer.clientHeight
         if (width > 0 && height > 0) {
           this.landscapeViz?.resize(width, height)
+          this.crystalViz?.resize(width, height)
         }
       })
       observer.observe(this.landscapeContainer)
@@ -196,7 +220,7 @@ export class PanelController {
 
   updateStatePanel(data: StatePanelData): void {
     const content = this.stateContainer.querySelector('#state-content')!
-    const { snapshot, currentObservation, currentPassage, readerPosition, projection, notice } = data
+    const { snapshot, currentObservation, currentPassage, readerPosition, projection, notice, body } = data
 
     let html = ''
 
@@ -275,6 +299,34 @@ export class PanelController {
       </div>
     `
 
+    // The body (observer view): the hidden quantities Olvasó never sees
+    if (body) {
+      const names = ['Töltés', 'Nyugalom', 'Kapcsolat', 'Erőfeszítés']
+      const rest = [0.5, 0.7, 0.45, 0.15]
+      const actNames: Record<string, string> = {
+        rest: 'pihen', continue: 'tovább', structural_neighbor: 'szomszéd',
+        reference_link: 'kapcsolódás', return: 'vissza', explore: 'felfedez'
+      }
+      html += `
+        <div style="margin-bottom: 16px; padding: 12px; background: #0b1426; border-radius: 8px; border: 1px solid #2c3c5a;">
+          <div style="font-size: 0.75rem; color: #a9b7cf; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">Test (csak megfigyelő látja)</div>
+          <div style="font-size: 0.72rem; color: #7f8ba3; margin-bottom: 8px;">${body.mode === 'asleep' ? 'alszik' : 'ébren'} · ${body.patterns} minta · ${body.sleeps} alvás · utolsó: ${actNames[body.lastAct] ?? body.lastAct}</div>
+          ${body.hidden.map((v, i) => `
+            <div style="display: grid; grid-template-columns: 90px 1fr 40px; gap: 6px; align-items: center; font-size: 0.75rem; margin-bottom: 4px;">
+              <span style="color: #a9b7cf;">${names[i]}</span>
+              <div style="position: relative; height: 8px; background: #1a2740; border-radius: 4px;">
+                <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${(v * 100).toFixed(1)}%; background: #67e8f9; border-radius: 4px;"></div>
+                <div style="position: absolute; left: ${(rest[i] * 100).toFixed(1)}%; top: -2px; bottom: -2px; width: 2px; background: #fbbf24;"></div>
+              </div>
+              <span style="text-align: right;">${v.toFixed(2)}</span>
+            </div>`).join('')}
+          <div style="font-size: 0.75rem; margin-top: 6px;"><span style="color: #a9b7cf;">Rossz érzés:</span> <strong>${body.distress.toFixed(3)}</strong>
+            &nbsp; <span style="color: #a9b7cf;">Jutalom:</span> <strong>${body.lastReward === null ? '–' : body.lastReward.toFixed(2)}</strong></div>
+          <div style="font-size: 0.7rem; color: #7f8ba3; margin-top: 4px;">${Object.entries(body.actCounts).map(([k, n]) => `${actNames[k] ?? k} ${n}`).join(' · ')}</div>
+        </div>
+      `
+    }
+
     // Current observation channels
     if (currentObservation) {
       html += `
@@ -350,6 +402,67 @@ export class PanelController {
   // Landscape Updates
   // ---------------------------------------------------------------------------
 
+  /** Switch between the crystal and the landscape; only the shown one animates. */
+  setActiveView(view: 'crystal' | 'landscape'): void {
+    this.activeView = view
+    this.crystalViz?.setActive(view === 'crystal')
+    this.landscapeViz?.setActive(view === 'landscape')
+    const caption = this.root.querySelector('#landscape-caption')
+    if (caption) caption.textContent = view === 'crystal' ? 'Kontextuskristály · élő nézet' : 'Kontextustáj · élő nézet'
+    this.root.querySelectorAll<HTMLButtonElement>('.view-btn').forEach(btn => {
+      const on = btn.dataset.view === view
+      btn.style.borderColor = on ? '#67e8f9' : '#2c3c5a'
+      btn.style.color = on ? '#e7edf8' : '#a9b7cf'
+    })
+  }
+
+  getActiveView(): 'crystal' | 'landscape' { return this.activeView }
+
+  getCrystalViz(): CrystalVisualization | null { return this.crystalViz }
+
+  updateCrystal(frame: CrystalFrame): void {
+    this.crystalViz?.update(frame)
+  }
+
+  /**
+   * The strip under the crystal: where in the text (vertical, global passage
+   * order, coloured by document) Olvasó was at each moment of reading time
+   * (horizontal). Grey dots are rests, sleeps are blue columns, ticks under
+   * the strip mark returns (violet) and thresholds (white).
+   */
+  updatePathStrip(data: {
+    points: Array<{ t: number; pos: number; doc: number; moved: boolean; slept: boolean }>
+    total: number
+    marks: Array<{ t: number; type: string }>
+  }): void {
+    const canvas = this.root.querySelector<HTMLCanvasElement>('#path-strip')
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const W = canvas.width, H = canvas.height, pad = 8, base = H - 14
+    ctx.clearRect(0, 0, W, H)
+    const n = data.points.length
+    if (n < 2) return
+    const tMax = Math.max(1, data.points[n - 1].t)
+    const x = (t: number) => pad + (W - 2 * pad) * (t / tMax)
+    const y = (p: number) => pad + (base - 2 * pad) * (1 - p / Math.max(1, data.total - 1))
+    const hues = [0.53, 0.08, 0.83, 0.33, 0.62, 0.15]
+    const hsl = (doc: number, l: number) => `hsl(${Math.round(hues[doc % hues.length] * 360)}, 85%, ${l}%)`
+    ctx.fillStyle = 'rgba(64, 96, 255, 0.25)'
+    for (const p of data.points) if (p.slept) ctx.fillRect(x(p.t) - 2, pad, 4, base - pad)
+    ctx.lineWidth = 2
+    for (let i = 1; i < n; i++) {
+      const a = data.points[i - 1], b = data.points[i]
+      ctx.strokeStyle = hsl(b.doc, 60)
+      ctx.globalAlpha = b.doc === a.doc ? 0.9 : 0.35
+      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.pos)); ctx.lineTo(x(b.t), y(b.pos)); ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+    for (const m of data.marks) {
+      ctx.fillStyle = m.type === 'return' ? '#c084fc' : '#ffffff'
+      ctx.fillRect(x(m.t) - 1, base + (m.type === 'return' ? 2 : 7), 2, 4)
+    }
+  }
+
   getLandscapeViz(): ContextLandscapeVisualization | null {
     return this.landscapeViz
   }
@@ -397,6 +510,10 @@ export class PanelController {
       const passageId = this.landscapeViz?.pickPassageId(e.clientX, e.clientY)
       if (passageId) this.config.onPassageSelect?.(passageId)
     })
+    this.crystalViz?.getCanvas().addEventListener('click', (e) => {
+      const passageId = this.crystalViz?.pickPassageId(e.clientX, e.clientY)
+      if (passageId) this.config.onPassageSelect?.(passageId)
+    })
 
     this.timelineContainer.querySelector('#timeline-content')?.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement).closest('.timeline-event') as HTMLElement | null
@@ -412,10 +529,25 @@ export class PanelController {
         padding: 3px 10px; border-radius: 4px; cursor: pointer; font-size: 0.72rem;
       `
       btn.addEventListener('click', () => {
-        const view = btn.dataset.view as 'landscape' | 'path' | 'dimension' | undefined
-        if (view) this.landscapeViz?.setView(view)
+        const view = btn.dataset.view
+        if (view === 'crystal') {
+          this.setActiveView('crystal')
+          this.crystalViz?.setAngle('outside')
+        } else if (view === 'events') {
+          this.showEvents = !this.showEvents
+          this.crystalViz?.setShowEvents(this.showEvents)
+          btn.style.color = this.showEvents ? '#fbbf24' : '#a9b7cf'
+        } else if (view === 'rotate') {
+          this.rotating = !this.rotating
+          this.crystalViz?.setAutoRotate(this.rotating)
+          btn.style.color = this.rotating ? '#a9b7cf' : '#fbbf24'
+        } else if (view === 'landscape' || view === 'path' || view === 'dimension') {
+          this.setActiveView('landscape')
+          this.landscapeViz?.setView(view)
+        }
       })
     })
+    this.setActiveView(this.activeView)
   }
 
   // ---------------------------------------------------------------------------
