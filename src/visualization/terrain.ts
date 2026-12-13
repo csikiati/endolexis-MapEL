@@ -768,6 +768,18 @@ export class ContextLandscapeVisualization {
   getCanvas(): HTMLCanvasElement {
     return this.renderer.domElement
   }
+
+  /** Show or hide this view; a hidden view stops its animation loop. */
+  setActive(active: boolean): void {
+    this.renderer.domElement.style.display = active ? 'block' : 'none'
+    if (!active && this.animationId !== null) {
+      cancelAnimationFrame(this.animationId)
+      this.animationId = null
+    } else if (active && this.animationId === null) {
+      this.lastTime = performance.now()
+      this.animate()
+    }
+  }
 }
 
 // ============================================================================

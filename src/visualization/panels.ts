@@ -6,6 +6,7 @@
  */
 
 import type { BodySnapshot } from '../body/olvaso'
+import { CrystalVisualization, CrystalFrame } from './crystal'
 import * as THREE from 'three'
 import { ContextLandscapeVisualization, createVisualization, SurfaceSample } from './terrain'
 import { ReaderInput } from '../context/collector'
@@ -76,6 +77,9 @@ export interface TimelineEvent {
 export class PanelController {
   private config: PanelConfig
   private landscapeViz: ContextLandscapeVisualization | null = null
+  private crystalViz: CrystalVisualization | null = null
+  private activeView: 'crystal' | 'landscape' = 'crystal'
+  private rotating = true
 
   // DOM elements
   private root: HTMLElement
@@ -130,10 +134,13 @@ export class PanelController {
           position: absolute; left: 12px; top: 10px; z-index: 2;
           font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
           color: #a9b7cf; pointer-events: none;
-        ">Kontextustáj · élő nézet</div>
+        ">Kontextuskristály · élő nézet</div>
         <div id="landscape-views" style="
           position: absolute; right: 12px; top: 8px; z-index: 2; display: flex; gap: 6px;
         ">
+          <button data-view="crystal" class="view-btn">Kristály</button>
+          <button data-view="rotate" class="view-btn">Forgás</button>
+          <span style="width: 10px;"></span>
           <button data-view="landscape" class="view-btn">Domborzat</button>
           <button data-view="path" class="view-btn">Útvonal</button>
           <button data-view="dimension" class="view-btn">Dimenzió</button>
@@ -181,12 +188,20 @@ export class PanelController {
       height: this.landscapeContainer.clientHeight || 500
     })
 
+    this.crystalViz = new CrystalVisualization(
+      this.landscapeContainer,
+      this.landscapeContainer.clientWidth || 800,
+      this.landscapeContainer.clientHeight || 500
+    )
+    this.setActiveView('crystal')
+
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
         const width = this.landscapeContainer.clientWidth
         const height = this.landscapeContainer.clientHeight
         if (width > 0 && height > 0) {
           this.landscapeViz?.resize(width, height)
+          this.crystalViz?.resize(width, height)
         }
       })
       observer.observe(this.landscapeContainer)
@@ -381,6 +396,28 @@ export class PanelController {
   // Landscape Updates
   // ---------------------------------------------------------------------------
 
+  /** Switch between the crystal and the landscape; only the shown one animates. */
+  setActiveView(view: 'crystal' | 'landscape'): void {
+    this.activeView = view
+    this.crystalViz?.setActive(view === 'crystal')
+    this.landscapeViz?.setActive(view === 'landscape')
+    const caption = this.root.querySelector('#landscape-caption')
+    if (caption) caption.textContent = view === 'crystal' ? 'Kontextuskristály · élő nézet' : 'Kontextustáj · élő nézet'
+    this.root.querySelectorAll<HTMLButtonElement>('.view-btn').forEach(btn => {
+      const on = btn.dataset.view === view
+      btn.style.borderColor = on ? '#67e8f9' : '#2c3c5a'
+      btn.style.color = on ? '#e7edf8' : '#a9b7cf'
+    })
+  }
+
+  getActiveView(): 'crystal' | 'landscape' { return this.activeView }
+
+  getCrystalViz(): CrystalVisualization | null { return this.crystalViz }
+
+  updateCrystal(frame: CrystalFrame): void {
+    this.crystalViz?.update(frame)
+  }
+
   getLandscapeViz(): ContextLandscapeVisualization | null {
     return this.landscapeViz
   }
@@ -428,6 +465,10 @@ export class PanelController {
       const passageId = this.landscapeViz?.pickPassageId(e.clientX, e.clientY)
       if (passageId) this.config.onPassageSelect?.(passageId)
     })
+    this.crystalViz?.getCanvas().addEventListener('click', (e) => {
+      const passageId = this.crystalViz?.pickPassageId(e.clientX, e.clientY)
+      if (passageId) this.config.onPassageSelect?.(passageId)
+    })
 
     this.timelineContainer.querySelector('#timeline-content')?.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement).closest('.timeline-event') as HTMLElement | null
@@ -443,10 +484,21 @@ export class PanelController {
         padding: 3px 10px; border-radius: 4px; cursor: pointer; font-size: 0.72rem;
       `
       btn.addEventListener('click', () => {
-        const view = btn.dataset.view as 'landscape' | 'path' | 'dimension' | undefined
-        if (view) this.landscapeViz?.setView(view)
+        const view = btn.dataset.view
+        if (view === 'crystal') {
+          this.setActiveView('crystal')
+          this.crystalViz?.setAngle('outside')
+        } else if (view === 'rotate') {
+          this.rotating = !this.rotating
+          this.crystalViz?.setAutoRotate(this.rotating)
+          btn.style.color = this.rotating ? '#a9b7cf' : '#fbbf24'
+        } else if (view === 'landscape' || view === 'path' || view === 'dimension') {
+          this.setActiveView('landscape')
+          this.landscapeViz?.setView(view)
+        }
       })
     })
+    this.setActiveView(this.activeView)
   }
 
   // ---------------------------------------------------------------------------
