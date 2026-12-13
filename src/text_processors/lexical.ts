@@ -102,7 +102,9 @@ export class LexicalProcessor {
     const V = Object.keys(counts).length
     const V1 = Object.values(counts).filter(c => c === 1).length
     if (V === 0 || V1 === 0) return 0
-    return 100 * Math.log10(V) / (1 - V1 / V)
+    // When every word is a hapax (common in a short passage) the classic
+    // formula divides by zero; floor the denominator so it stays finite.
+    return 100 * Math.log10(V) / Math.max(1 - V1 / V, 1 / (V + 1))
   }
 
   process(observation: TextWorldObservation): LexicalSignal {

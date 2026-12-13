@@ -1,0 +1,89 @@
+/**
+ * Phase 4: Olvasó's body. The endolexis body chooses its own acts in the text
+ * world, rests and sleeps instead of stopping, and keeps going.
+ */
+import { describe, it, expect } from 'vitest'
+import { createEngine } from '../engine'
+import { TextWorld } from '../textworld'
+import { SAMPLE_DOCS } from '../sample_docs'
+import { OlvasoBody, BODY } from '../body/olvaso'
+
+async function run(seed: number, steps: number) {
+  const e = createEngine({ seed, enableVisualization: false })
+  e.loadDocuments(SAMPLE_DOCS)
+  e.startSession()
+  const acts: string[] = []
+  for (let i = 0; i < steps; i++) {
+    const r = await e.step()
+    expect(r).not.toBeNull()
+    acts.push(e.getBodySnapshot()!.lastAct)
+  }
+  return { e, acts }
+}
+
+describe('Phase 4: the body', () => {
+  it('roams by itself for 300 steps without stopping', async () => {
+    for (const seed of [12345, 7, 99]) {
+      const { e, acts } = await run(seed, 300)
+      expect(e.isSessionActive()).toBe(true)
+      const body = e.getBodySnapshot()!
+      const kinds = new Set(acts.filter(a => a !== 'rest'))
+      expect(kinds.size).toBeGreaterThanOrEqual(3)
+      expect(acts.filter(a => a === 'rest').length / acts.length).toBeLessThan(0.85)
+      const tw = e.getTextWorld()
+      const visited = e.getReader().getVisitedPassages()
+      expect(visited.length).toBeGreaterThanOrEqual(10)
+      expect(new Set(visited.map(p => tw.getPassage(p)?.documentId)).size).toBeGreaterThanOrEqual(2)
+      expect(body.patterns).toBeGreaterThanOrEqual(5)
+      expect(body.hidden.every(v => Number.isFinite(v))).toBe(true)
+    }
+  })
+
+  it('is replayable from its seed', async () => {
+    const a = await run(42, 120)
+    const b = await run(42, 120)
+    expect(a.acts).toEqual(b.acts)
+    expect(a.e.getReader().getVisitedPassages()).toEqual(b.e.getReader().getVisitedPassages())
+  })
+
+  it('falls asleep after resting and tells its night at waking', () => {
+    const body = new OlvasoBody(3)
+    const vec = Array.from({ length: 40 }, (_, i) => Math.sin(i))
+    for (let t = 0; t < BODY.RESTS_TO_SLEEP; t++) {
+      body.live(0, body.sense(vec, 0, 0), { connected: 0.5, failed: false })
+    }
+    expect(body.shouldSleep()).toBe(true)
+    const report = body.sleep(body.sense(vec, 0, 0))
+    expect(report).not.toBeNull()
+    expect(report!.report.length).toBeGreaterThan(0)
+    const snap = body.snapshot()
+    expect(snap.mode).toBe('awake')
+    expect(snap.sleeps).toBe(1)
+    expect(body.shouldSleep()).toBe(false)
+  })
+
+  it('only acts the world offers; otherwise it rests', () => {
+    const body = new OlvasoBody(5)
+    const onlyRest = [true, false, false, false, false, false]
+    for (let t = 0; t < 50; t++) expect(body.choose(onlyRest)).toBe(0)
+  })
+
+  it('links documents only when asked to', () => {
+    const linked = new TextWorld({ linkDocuments: true })
+    const plain = new TextWorld()
+    for (const d of SAMPLE_DOCS) {
+      linked.addDocument(d.title, d.content, d.metadata)
+      plain.addDocument(d.title, d.content, d.metadata)
+    }
+    const cross = (w: TextWorld) => w.getAllPassages().flatMap(p => w.getRelationsForPassage(p.passageId))
+      .filter(r => r.type === 'reference' && w.getPassage(r.sourceId)?.documentId !== w.getPassage(r.targetId)?.documentId)
+    expect(cross(linked).length).toBeGreaterThan(0)
+    expect(cross(plain).length).toBe(0)
+  })
+
+  it('senses stay finite (calibrated normalization, finite Honoré statistic)', async () => {
+    const { e } = await run(1, 20)
+    const v = e.getReader().getCurrentObservation()!.combinedVector
+    expect(v.every(x => Number.isFinite(x))).toBe(true)
+  })
+})

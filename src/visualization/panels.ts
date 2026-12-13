@@ -5,6 +5,7 @@
  * 3. Timeline Panel
  */
 
+import type { BodySnapshot } from '../body/olvaso'
 import * as THREE from 'three'
 import { ContextLandscapeVisualization, createVisualization, SurfaceSample } from './terrain'
 import { ReaderInput } from '../context/collector'
@@ -42,6 +43,8 @@ export interface StatePanelData {
   readerPosition?: { x: number; y: number; z: number }
   projection?: ProjectionLegend
   notice?: { kind: 'replay' | 'preview'; text: string }
+  /** Observer view of Olvasó's body; shown only, never fed back. */
+  body?: BodySnapshot | null
 }
 
 export interface TimelineReplay {
@@ -196,7 +199,7 @@ export class PanelController {
 
   updateStatePanel(data: StatePanelData): void {
     const content = this.stateContainer.querySelector('#state-content')!
-    const { snapshot, currentObservation, currentPassage, readerPosition, projection, notice } = data
+    const { snapshot, currentObservation, currentPassage, readerPosition, projection, notice, body } = data
 
     let html = ''
 
@@ -274,6 +277,34 @@ export class PanelController {
         </div>
       </div>
     `
+
+    // The body (observer view): the hidden quantities Olvasó never sees
+    if (body) {
+      const names = ['Töltés', 'Nyugalom', 'Kapcsolat', 'Erőfeszítés']
+      const rest = [0.5, 0.7, 0.45, 0.15]
+      const actNames: Record<string, string> = {
+        rest: 'pihen', continue: 'tovább', structural_neighbor: 'szomszéd',
+        reference_link: 'kapcsolódás', return: 'vissza', explore: 'felfedez'
+      }
+      html += `
+        <div style="margin-bottom: 16px; padding: 12px; background: #0b1426; border-radius: 8px; border: 1px solid #2c3c5a;">
+          <div style="font-size: 0.75rem; color: #a9b7cf; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">Test (csak megfigyelő látja)</div>
+          <div style="font-size: 0.72rem; color: #7f8ba3; margin-bottom: 8px;">${body.mode === 'asleep' ? 'alszik' : 'ébren'} · ${body.patterns} minta · ${body.sleeps} alvás · utolsó: ${actNames[body.lastAct] ?? body.lastAct}</div>
+          ${body.hidden.map((v, i) => `
+            <div style="display: grid; grid-template-columns: 90px 1fr 40px; gap: 6px; align-items: center; font-size: 0.75rem; margin-bottom: 4px;">
+              <span style="color: #a9b7cf;">${names[i]}</span>
+              <div style="position: relative; height: 8px; background: #1a2740; border-radius: 4px;">
+                <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${(v * 100).toFixed(1)}%; background: #67e8f9; border-radius: 4px;"></div>
+                <div style="position: absolute; left: ${(rest[i] * 100).toFixed(1)}%; top: -2px; bottom: -2px; width: 2px; background: #fbbf24;"></div>
+              </div>
+              <span style="text-align: right;">${v.toFixed(2)}</span>
+            </div>`).join('')}
+          <div style="font-size: 0.75rem; margin-top: 6px;"><span style="color: #a9b7cf;">Rossz érzés:</span> <strong>${body.distress.toFixed(3)}</strong>
+            &nbsp; <span style="color: #a9b7cf;">Jutalom:</span> <strong>${body.lastReward === null ? '–' : body.lastReward.toFixed(2)}</strong></div>
+          <div style="font-size: 0.7rem; color: #7f8ba3; margin-top: 4px;">${Object.entries(body.actCounts).map(([k, n]) => `${actNames[k] ?? k} ${n}`).join(' · ')}</div>
+        </div>
+      `
+    }
 
     // Current observation channels
     if (currentObservation) {

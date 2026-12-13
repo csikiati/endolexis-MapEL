@@ -14,9 +14,10 @@ requirements of `References/olvaso_kontextustaj_vizualizacios_koncepcio.md`.
 | 1 – TextWorld, Hand, Guard, Resolver | done | `src/tests/phase1.test.ts` |
 | 2 – sensor bench and validity gates | done | `src/tests/phase2.test.ts`, `src/sensorbench/index.ts` |
 | 3 – controlled discrimination experiment | done | `src/tests/phase3.test.ts`, `src/experiments/discrimination.ts` |
+| 4 – Olvasó's body (endolexis port) | done | `src/tests/phase4.test.ts`, `src/body/olvaso.ts` |
 | visualization prototype | working | smooth data-driven surface, per-session dimension projection, auto-roam loop, landscape legend |
 
-Current test command result: **44 tests passing** in 4 files.
+Current test command result: **50 tests passing** in 5 files.
 
 
 ### Phase 2 – sensor validity
@@ -50,6 +51,27 @@ distractor, both). The diverse sanity set is intentionally **not** used as the
 gate: its surface-only baseline reaches 1.000, which shows why that set alone
 would not prove content discrimination.
 
+### Phase 4 – a body instead of a goal
+
+Olvasó now has the body of the [endolexis](https://github.com/csikiati/endolexis) engine, ported from
+`reference/js/engine.js` to `src/body/olvaso.ts`. Four hidden quantities (charge, steadiness, contact, effort) are
+felt only through scrambled channels; it learns patterns over what it senses and feels, and acts to feel better and
+to forecast its own feeling well. There is no goal and no forced step: Auto Run only calls `step()`.
+
+The text world moves the hidden quantities: a still world lets charge sink (boredom) and novelty lifts it, too
+much novelty or an unanswered reach shakes steadiness, contact follows how many of the current place's neighbours
+it has already visited, and every act costs effort. Its acts are the Hands (continue, structural neighbour,
+reference link, return, explore) plus rest. After a long rest, or a long day, it sleeps, and the night is read at
+waking. The observer's record of the true hidden state per pattern was deliberately not ported (the leak ChatEL
+found). The state panel shows the hidden quantities to the observer only.
+
+Paragraphs of different documents that share content words are linked (`TextWorld({ linkDocuments: true })`, on in
+the app, off in the controlled experiments), so Olvasó can cross between documents. Sensor normalization is now
+calibrated on the whole world at session start; before, it was frozen with no samples and raw values (and an
+infinite Honoré statistic) reached the Reader.
+
+Notes: `reports/findings-20261213-related-repos.md`.
+
 ## How to run
 
 ```bash
@@ -67,7 +89,7 @@ Open `http://localhost:4173/`.
 1. **Sample Docs** loads three short Hungarian documents.
 2. **Start Session** perceives the first paragraph and starts the Reader loop.
 3. **Step** performs one perceive → choose → Hand → retrieve → feedback cycle.
-4. **Auto Run** roams continuously until the user clicks **Stop**; the Reader's own `stop` action is suppressed so only the user's Stop Session ends it.
+4. **Auto Run** lets Olvasó roam by itself until the user clicks **Stop**. It chooses every act, rests and sleeps on its own.
 5. **Timeline** items are replayable: clicking one restores the text, state
    vector, metrics and projected coordinate from that moment. **Élő nézet**
    returns to the live state.
@@ -118,6 +140,7 @@ Fixed ranges (computed from observed corpus samples, then frozen) map each selec
   informative anonymized dimensions (ranked by variance with redundancy penalty),
   interpolated with Gaussian kernels for smooth transitions; no procedural noise
   is used.
-- Auto Run loops continuously until the user clicks **Stop**; the Reader's own
-  `stop` action is suppressed during auto-roam so only the user's Stop Session
-  ends the run.
+- The body's couplings to the text world (how novelty, links and acts move the
+  hidden quantities) are a first design, tuned on the three sample documents.
+  New patterns form slowly, as in ChatEL: early in a life it reads itself as one
+  or two patterns. The sample world (30 passages) is small for a long life.

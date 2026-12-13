@@ -94,6 +94,12 @@ export class TextWorld {
   private documents: Map<string, Document> = new Map()
   private passages: Map<string, Passage> = new Map()
   private relations: Map<string, Relation> = new Map()
+  /** Infer links between documents that share content words (off in controlled experiments). */
+  private readonly linkDocuments: boolean
+
+  constructor(options: { linkDocuments?: boolean } = {}) {
+    this.linkDocuments = options.linkDocuments ?? false
+  }
   private passageToRelations: Map<string, Set<string>> = new Map()
 
   // ---------------------------------------------------------------------------
@@ -133,6 +139,7 @@ export class TextWorld {
 
     this.documents.set(documentId, document)
     this.segmentDocument(documentId, versionId, content)
+    this.linkAcrossDocuments(documentId)
     return document
   }
 
@@ -164,6 +171,7 @@ export class TextWorld {
     document.currentVersionId = versionId
     document.metadata = { ...document.metadata, ...metadata }
     this.segmentDocument(documentId, versionId, content)
+    this.linkAcrossDocuments(documentId)
     return document
   }
 
@@ -276,6 +284,49 @@ export class TextWorld {
         }
       }
     })
+  }
+
+  /**
+   * Inferred links between paragraphs of different documents that share
+   * content words, like hyperlinks a reader could follow. Words are compared
+   * by a crude stem (lower case, first five letters of words of five or more
+   * letters), so Hungarian suffixes do not hide a shared word. Each paragraph
+   * keeps its three strongest links.
+   */
+  private linkAcrossDocuments(documentId: string): void {
+    if (!this.linkDocuments) return
+    const stems = (text: string) => new Set(
+      (text.toLowerCase().match(/[\p{L}]{5,}/gu) || []).map(w => w.slice(0, 5)))
+    const current = (docId: string) => {
+      const version = this.documents.get(docId)?.currentVersionId
+      return Array.from(this.passages.values())
+        .filter(p => p.documentId === docId && p.versionId === version && p.level === 'paragraph')
+    }
+    const mine = current(documentId)
+    for (const other of this.documents.keys()) {
+      if (other === documentId) continue
+      for (const a of mine) {
+        const sa = stems(a.text)
+        const scored = current(other).map(b => {
+          const sb = stems(b.text)
+          let shared = 0
+          for (const w of sa) if (sb.has(w)) shared++
+          return { b, shared, jaccard: shared / Math.max(1, sa.size + sb.size - shared) }
+        }).filter(c => c.shared >= 2).sort((x, y) => y.jaccard - x.jaccard).slice(0, 3)
+        for (const c of scored) {
+          for (const [src, dst] of [[a, c.b], [c.b, a]]) {
+            this.addRelation({
+              sourceId: src.passageId,
+              targetId: dst.passageId,
+              type: 'reference',
+              confidence: Math.min(1, 0.4 + c.jaccard * 3),
+              source: 'inferred',
+              metadata: { relationType: 'shared-words', shared: c.shared }
+            })
+          }
+        }
+      }
+    }
   }
 
   getPassage(passageId: string): Passage | undefined {

@@ -10,7 +10,8 @@ import { AnonymousCollector } from './context/collector'
 import { ProfileStore } from './context/profiles'
 import { WorldMapBuilder } from './context/map'
 import { ReaderCore, ReaderConfig, ReaderSnapshot } from './reader/core'
-import { ActionOutcome } from './reader/actions'
+import { ActionOutcome, ActionChoice, ActionOption } from './reader/actions'
+import { OlvasoBody, ACTS, BODY, BodySnapshot, SleepReport, softmax } from './body/olvaso'
 import { ReaderInput } from './context/collector'
 import { HandExecutor, GuardContext } from './hands/protocol'
 import { CoordinateResolver } from './hands/resolver'
@@ -48,6 +49,8 @@ export interface EngineConfig {
   enableVisualization: boolean
   enableSpeech: boolean
   enableObserver: boolean
+  /** Give Olvasó the endolexis body: it then chooses its own acts and sleeps instead of stopping. */
+  enableBody: boolean
   visualizationContainer?: HTMLElement
 }
 
@@ -78,6 +81,8 @@ export class EndolexisEngine {
   private profileStore: ProfileStore
   private worldMap: WorldMapBuilder
   private reader: ReaderCore
+  private body: OlvasoBody | null = null
+  private lastSleep: SleepReport | null = null
   private projection: VisualizationProjection | null = null  // per-session dimension ranking
   
   // Hand modules
@@ -116,11 +121,12 @@ export class EndolexisEngine {
       enableVisualization: true,
       enableSpeech: false,
       enableObserver: true,
+      enableBody: true,
       ...config
     }
 
     // Initialize core modules
-    this.textWorld = new TextWorld()
+    this.textWorld = new TextWorld({ linkDocuments: true })
     this.textProcessors = new TextProcessors()
     this.channelRegistry = new ChannelRegistry()
     createDefaultChannels(this.channelRegistry)
@@ -128,6 +134,7 @@ export class EndolexisEngine {
     this.profileStore = new ProfileStore()
     this.worldMap = new WorldMapBuilder(96, 0.01)
     this.reader = new ReaderCore({ ...this.config.reader, seed: this.config.seed })
+    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed)
 
     // Inject dependencies into reader
     this.reader.setTextWorld(this.textWorld)
@@ -267,6 +274,9 @@ export class EndolexisEngine {
       if (traceSessionId) this.sessionId = traceSessionId
     }
 
+    // Calibrate the senses on the world as it is now, then freeze them
+    this.calibrateSenses()
+
     // Start at first passage if available
     const passages = this.textWorld.getAllPassages().filter(p => p.level === 'paragraph')
     if (passages.length > 0) {
@@ -274,6 +284,44 @@ export class EndolexisEngine {
     }
 
     return this.sessionId
+  }
+
+  /**
+   * Calibrate sensor normalization on every passage of the current world and
+   * freeze it, then rebuild the visualization projection from the same
+   * anonymous vectors the Reader will receive. Before this, normalization was
+   * frozen in the constructor with no samples, so raw values reached the Reader.
+   */
+  private calibrateSenses(): void {
+    const passages = this.textWorld.getAllPassages()
+    const bundles = passages
+      .map(p => this.textWorld.observe(p.passageId))
+      .filter((o): o is NonNullable<typeof o> => !!o)
+      .map(o => ({ o, bundle: this.textProcessors.process(o) }))
+    if (!bundles.length) return
+
+    this.channelRegistry.resetNormalization()
+    for (const { bundle } of bundles) this.channelRegistry.processBundle(bundle)
+    this.channelRegistry.freezeNormalization()
+
+    const vectors = bundles.map(({ o, bundle }) =>
+      this.collector.anonymize(this.channelRegistry.processBundle(bundle), {
+        passageText: o.passage.text,
+        documentTitle: o.documentContext.documentTitle,
+        positionInDocument: o.documentContext.positionInDocument
+      }).combinedVector)
+    const first = this.collector.anonymize(this.channelRegistry.processBundle(bundles[0].bundle), {
+      passageText: '', documentTitle: '', positionInDocument: 0
+    })
+    let start = 0
+    const spans = first.anonymousChannels.map(ch => {
+      const span = { channelId: ch.anonChannelId, start, end: start + ch.dimensionCount }
+      start += ch.dimensionCount
+      return span
+    })
+    this.projection = selectProjection(vectors, spans)
+    this.worldMap.setProjection(this.projection)
+    this.ensureSurfaceSamples(vectors[0])
   }
 
   endSession(): void {
@@ -355,8 +403,8 @@ export class EndolexisEngine {
   private async performStep(): Promise<NavigationStepResult | null> {
     if (!this.isRunning) return null
 
-    // 1. Reader chooses action
-    const choice = this.reader.chooseAction()
+    // 1. Olvasó chooses: from its body's wanting when it has one, else the Reader's scoring
+    const choice = this.body ? this.chooseWithBody(this.body) : this.reader.chooseAction()
     if (!choice) return null
 
     // 2. Trace action choice
@@ -473,6 +521,9 @@ export class EndolexisEngine {
       this.isRunning = false
     }
 
+    // 10b. The body lives the moment that followed its act
+    if (this.body) this.feedBody(this.body, choice, technicalSuccess)
+
     // 11. Trace outcome
     if (this.traceRecorder) {
       this.traceRecorder.recordOutcome(choice.choiceId, technicalSuccess, 0)
@@ -508,40 +559,122 @@ export class EndolexisEngine {
   // ---------------------------------------------------------------------------
 
   /**
-   * Run the reader until the user stops the session.
-   * Auto-roams freely; the Reader's own `stop` action is suppressed so only
-   * the user's Stop Session ends it. The delayMs parameter is ignored – the
-   * loop runs as fast as the Reader can choose actions.
+   * Run until the user stops the session. With a body, Olvasó picks every act
+   * itself and rests or sleeps when it wants to; nothing is overridden.
+   * `delayMs` leaves the browser time to draw between steps.
    */
-  async runUntilStopped(delayMs: number = 0): Promise<void> {
+  async runUntilStopped(delayMs: number = 120): Promise<void> {
     while (this.isRunning) {
-      // Suppress the Reader's own stop action during auto-roam so only the
-      // user's Stop Session ends the loop.
-      const originalChooseAction = this.reader.chooseAction.bind(this.reader)
-      this.reader.chooseAction = (): any => {
-        // Force 'continue' so the auto-roam never stops on Reader's stop
-        return { selectedActionId: 'act_continue_000000', selectedOption: {
-          actionId: 'act_continue_000000',
-          type: 'continue',
-          targetPassageId: null,
-          label: 'Continue to next passage',
-          features: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-          metadata: { relationType: 'structural-next', confidence: 1.0, distance: 1, isVisited: false }
-        } }
-      }
+      const result = await this.step()
+      if (!result && !this.body) break
+      if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs))
+    }
+  }
 
-      try {
-        await this.step()
-      } finally {
-        // Restore the original chooseAction
-        this.reader.chooseAction = originalChooseAction
-      }
+  // ---------------------------------------------------------------------------
+  // The body
+  // ---------------------------------------------------------------------------
 
-      if (delayMs > 0) {
-        await new Promise(r => setTimeout(r, delayMs))
+  /** Build a choice from the act the body wants, among the options the world offers. */
+  private chooseWithBody(body: OlvasoBody): ActionChoice | null {
+    const selector = this.reader.getActionSelector()
+    const observation = this.reader.getCurrentObservation()
+    const passageId = this.reader.getCurrentPassageId()
+    if (!selector || !observation || !passageId) return null
+
+    const visited = new Set(this.reader.getVisitedPassages())
+    const options = selector.generateOptions(observation, passageId, visited)
+    const byAct: ActionOption[][] = ACTS.map(a =>
+      a === 'rest' ? options.filter(o => o.type === 'wait') : options.filter(o => o.type === a))
+    if (!byAct[0].length) {
+      byAct[0].push({
+        actionId: `act_wait_${uuidv4().slice(0, 6)}`, type: 'wait', targetPassageId: null,
+        label: 'Rest', features: [], metadata: { relationType: 'wait', confidence: 1, distance: 0, isVisited: false }
+      })
+    }
+    const act = body.choose(byAct.map(list => list.length > 0))
+    const list = byAct[act]
+    // Among options of one kind, prefer places not yet visited; the body chose the kind, not the place.
+    const fresh = list.filter(o => !o.metadata.isVisited)
+    const pool = fresh.length ? fresh : list
+    const option = pool[Math.floor(this.bodyPick() * pool.length)]
+    const selected = { ...option, label: act === 0 ? 'Pihenés' : option.label }
+
+    const scores = options.map(o => (o.actionId === option.actionId ? 1 : 0))
+    const snapshot = this.reader.getSnapshot()
+    return {
+      choiceId: `choice_${uuidv4().slice(0, 8)}`,
+      timestamp: Date.now(),
+      selectedActionId: option.actionId,
+      selectedOption: selected,
+      allOptions: options.some(o => o.actionId === option.actionId) ? options : [...options, option],
+      scores,
+      normalizedScores: softmax(scores),
+      entropy: 0,
+      confidence: 1,
+      stateVector: [...snapshot.stateVector],
+      pressure: snapshot.pressure,
+      uncertainty: snapshot.uncertainty
+    }
+  }
+
+  private pickState = 0x2545f491
+  /** A small deterministic picker, separate from the body's own random stream. */
+  private bodyPick(): number {
+    this.pickState = (Math.imul(this.pickState ^ (this.pickState >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0
+    return this.pickState / 4294967296
+  }
+
+  /** Share of the current passage's map neighbours it has already been to. */
+  private connectedness(passageId: string | null): number {
+    if (!passageId) return 0
+    const node = this.worldMap.getNodeByPassage(passageId)
+    if (!node) return 0
+    const visited = new Set(this.reader.getVisitedPassages())
+    const edges = this.worldMap.getAllEdges(node.nodeId)
+    if (!edges.length) return 0
+    let seen = 0
+    for (const e of edges) {
+      const other = this.worldMap.getNode(e.sourceId === node.nodeId ? e.targetId : e.sourceId)
+      if (other && visited.has(other.passageId)) seen++
+    }
+    return seen / edges.length
+  }
+
+  private feedBody(body: OlvasoBody, choice: ActionChoice, technicalSuccess: boolean): void {
+    const type = choice.selectedOption.type
+    const act = type === 'wait' ? 0 : Math.max(0, ACTS.indexOf(type as typeof ACTS[number]))
+    const observation = this.reader.getCurrentObservation()
+    if (!observation) return
+    const moved = act > 0 && technicalSuccess
+    const jump = act === 0 ? 0 : (type === 'explore' || type === 'return' ? 1 : 0.5)
+    const x = body.sense(observation.combinedVector, moved ? 1 : 0, jump)
+    const touch = { connected: this.connectedness(this.reader.getCurrentPassageId()), failed: act > 0 && !technicalSuccess }
+    body.live(act, x, touch)
+
+    if (body.shouldSleep()) {
+      const report = body.sleep(x)
+      this.lastSleep = report
+      if (this.panelController) {
+        this.panelController.addTimelineEvent({
+          timestamp: Date.now(),
+          type: 'outcome',
+          label: 'Alvás és ébredés',
+          details: {
+            ticks: report?.ticks ?? BODY.SLEEP_TICKS,
+            patterns: body.snapshot().patterns,
+            dreamt: report ? new Set(report.dreamt).size : 0,
+            told: report ? new Set(report.report).size : 0
+          },
+          replay: this.makeReplay()
+        })
       }
     }
   }
+
+  /** Observer view of the body (never fed back to Olvasó). */
+  getBodySnapshot(): BodySnapshot | null { return this.body ? this.body.snapshot() : null }
+  getLastSleep(): SleepReport | null { return this.lastSleep }
 
   // ---------------------------------------------------------------------------
   // Visualization Updates
@@ -597,6 +730,7 @@ export class EndolexisEngine {
       currentPassage,
       readerPosition: position,
       projection: projectionLegend,
+      body: this.getBodySnapshot()
     })
 
     // Update landscape. All structurally known places are drawn; unvisited

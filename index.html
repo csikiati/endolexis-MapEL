@@ -258,14 +258,17 @@
       btnAuto.textContent = 'Running...'
       btnAuto.disabled = true
       btnStep.disabled = true
+      // Olvasó chooses every act itself now; keep the header counter live.
+      const uiTimer = setInterval(updateUI, 500)
       try {
         await engine.runUntilStopped()
       } catch (error) {
         log(`Auto run failed: ${error instanceof Error ? error.message : String(error)}`, 'error')
       } finally {
+        clearInterval(uiTimer)
         btnAuto.textContent = 'Auto Run'
-        // The Reader's stop is suppressed during auto-roam; only the user's
-        // Stop Session ends it. Update UI to reflect current session state.
+        // Olvasó never stops itself (it rests and sleeps); only the user's
+        // Stop Session ends the run.
         setRunning(engine.isSessionActive())
         updateUI()
       }
