@@ -5,7 +5,8 @@ The implementation follows the phase order of
 `References/endolexis_olvaso_kozeppontu_rendszerterv.md` and the visualization
 requirements of `References/olvaso_kontextustaj_vizualizacios_koncepcio.md`.
 
-<img width="1907" height="1129" alt="image" src="https://github.com/user-attachments/assets/25253859-ad58-4941-ab5f-b712634d6953" />
+<img width="1944" height="968" alt="image" src="https://github.com/user-attachments/assets/5e58bfee-127c-4f9f-b45a-e015a299ca05" />
+
 ## What is implemented
 
 | Phase | Status | Main evidence |
