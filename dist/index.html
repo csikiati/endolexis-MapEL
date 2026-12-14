@@ -73,7 +73,12 @@
       text-transform: uppercase; 
       letter-spacing: 0.1em; 
     }
-    .doc-list { max-height: 200px; overflow-y: auto; }
+    .doc-list { max-height: 150px; overflow-y: auto; }
+    .life { font-size: 0.8rem; line-height: 1.55; color: #cbd5e6; }
+    .life q { color: #fff3a8; quotes: '„' '”'; }
+    .life .muted { color: #7f8ba3; font-size: 0.72rem; }
+    .life .pattern { margin: 6px 0 8px; padding-left: 8px; border-left: 2px solid #2c3c5a; }
+    .life .pattern b { color: #67e8f9; font-weight: 600; }
     .doc-item { 
       padding: 8px 12px; 
       margin-bottom: 4px; 
@@ -105,7 +110,7 @@
     .log-entry.outcome { color: #34d399; }
     .log-entry.error { color: #ef4444; }
   </style>
-  <script type="module" crossorigin src="/assets/index-CpDVseBw.js"></script>
+  <script type="module" crossorigin src="/assets/index-BMIUoZrI.js"></script>
 </head>
 <body>
   <div id="app">
@@ -133,6 +138,14 @@
         <div class="sidebar-section">
           <h3>Dokumentumok</h3>
           <div class="doc-list" id="doc-list"></div>
+        </div>
+        <div class="sidebar-section">
+          <h3>Életút</h3>
+          <div class="life" id="life-story"><span class="muted">Indítsd el az olvasást; itt jelenik meg, mit hozott eddig a vándorlása.</span></div>
+        </div>
+        <div class="sidebar-section">
+          <h3>Megértés</h3>
+          <div class="life" id="life-understanding"><span class="muted">Amit eddig megkülönböztet: belső mintái, és a helyek, amelyek mindegyiket előhívják.</span></div>
         </div>
         <div class="sidebar-section">
           <h3>Napló</h3>

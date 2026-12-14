@@ -30,6 +30,7 @@ import type { SurfaceSample } from './visualization/terrain'
 import type { CrystalFrame, CrystalNode, CrystalLink } from './visualization/crystal'
 import { fitPca, projectPca, PcaBasis } from './visualization/pca'
 import { PathRecorder, PathModel } from './observer/path'
+import { lifeStory, understanding, snippetOf, PlaceInfo, LifeStory, Understanding } from './observer/lifestory'
 import { selectProjection, normalizeDimension, unitDimension, VisualizationProjection } from './visualization/projection'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -100,6 +101,7 @@ export class EndolexisEngine {
   /** Observer side: the path log, and each passage's place in reading order. */
   private path = new PathRecorder()
   private pathViewCache: PathModel | null = null
+  private pathViewCacheAt = 0
   private textOrder = new Map<string, number>()
   private sleepCount = 0
   /** How long the observer sees a night (the body sleeps within one step). */
@@ -721,6 +723,60 @@ export class EndolexisEngine {
   /** The path so far as STATE_POINTS, EVENTS, RELATIONS and its signature (observer only). */
   getPathModel(): PathModel { return this.path.build() }
 
+  /**
+   * The path for export: the model plus the text of every place visited, so a
+   * reader can see where Olvasó went (with visit counts).
+   */
+  getPathExport(): PathModel & { places: Array<{ passageId: string; documentIndex: number; documentTitle: string; level: string; visits: number; text: string }> } {
+    const model = this.path.build()
+    const visits = new Map<string, number>()
+    const docOf = new Map<string, number>()
+    for (const s of model.states) {
+      visits.set(s.passageId, (visits.get(s.passageId) ?? 0) + 1)
+      docOf.set(s.passageId, s.documentIndex)
+    }
+    const titles = this.textWorld.getAllDocuments().map(d => d.title)
+    const places = Array.from(visits.entries())
+      .sort((a, b) => b[1] - a[1])
+      .flatMap(([passageId, n]) => {
+        const p = this.textWorld.getPassage(passageId)
+        if (!p) return []
+        const documentIndex = docOf.get(passageId) ?? -1
+        return [{ passageId, documentIndex, documentTitle: titles[documentIndex] ?? '', level: p.level, visits: n, text: p.text }]
+      })
+    return { ...model, places }
+  }
+
+  private placeInfo(passageId: string): PlaceInfo | null {
+    const p = this.textWorld.getPassage(passageId)
+    if (!p) return null
+    const docs = this.textWorld.getAllDocuments()
+    const documentIndex = docs.findIndex(d => d.documentId === p.documentId)
+    return { passageId, documentIndex, documentTitle: docs[documentIndex]?.title ?? '', snippet: snippetOf(p.text) }
+  }
+
+  /** Observer's reading of the life so far: its story and its understanding (never fed back). */
+  getLifeView(): { story: LifeStory; understanding: Understanding } | null {
+    const model = this.getPathModelForView()
+    const body = this.getBodySnapshot()
+    if (!model || !body) return null
+    const docs = this.textWorld.getAllDocuments()
+    const docIndex = new Map(docs.map((d, i) => [d.documentId, i]))
+    const knownPerDocument = new Map<number, number>()
+    for (const node of this.worldMap.getMap().nodes.values()) {
+      const p = this.textWorld.getPassage(node.passageId)
+      const i = p ? docIndex.get(p.documentId) : undefined
+      if (i !== undefined) knownPerDocument.set(i, (knownPerDocument.get(i) ?? 0) + 1)
+    }
+    const place = (pid: string) => this.placeInfo(pid)
+    return {
+      story: lifeStory(model.states, model.signature, place, knownPerDocument, docs.map(d => d.title), body.sleeps),
+      understanding: understanding(model.states, place, {
+        patternsNow: body.patterns, patternsBorn: body.patternsBorn, merged: body.patternsMerged, forgotten: body.patternsForgotten
+      })
+    }
+  }
+
   private feedBody(body: OlvasoBody, choice: ActionChoice, technicalSuccess: boolean): void {
     const type = choice.selectedOption.type
     const act = type === 'wait' ? 0 : Math.max(0, ACTS.indexOf(type as typeof ACTS[number]))
@@ -867,8 +923,11 @@ export class EndolexisEngine {
     const n = this.path.getStates().length
     if (n === 0) return null
     const every = n < 200 ? 1 : n < 1000 ? 5 : 20
-    if (!this.pathViewCache || n - this.pathViewCache.states.length >= every || n < this.pathViewCache.states.length) {
+    // The model shares the recorder's live states array, so its length can't
+    // tell how old the cache is: keep the length it was built at.
+    if (!this.pathViewCache || n - this.pathViewCacheAt >= every || n < this.pathViewCacheAt) {
       this.pathViewCache = this.path.build()
+      this.pathViewCacheAt = n
     }
     return this.pathViewCache
   }

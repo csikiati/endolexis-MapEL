@@ -240,7 +240,7 @@ export class PanelController {
       html += `
         <div style="margin-bottom: 16px; padding: 12px; background: #0b1426; border-radius: 8px; border: 1px solid #2c3c5a;">
           <div style="font-size: 0.75rem; color: #a9b7cf; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">Jelenlegi szöveghely</div>
-          <div style="font-family: monospace; font-size: 0.85rem; color: #fff; max-height: 140px; overflow: auto; line-height: 1.5;">${this.escapeHtml(currentPassage.text || String(currentPassage))}</div>
+          <div style="font-family: monospace; font-size: 0.85rem; color: #fff; height: 140px; overflow-y: auto; line-height: 1.5;">${this.escapeHtml(currentPassage.text || String(currentPassage))}</div>
           <div style="margin-top: 8px; font-size: 0.75rem; color: #a9b7cf;">
             ${'documentTitle' in currentPassage && currentPassage.documentTitle ? `Dokumentum: ${this.escapeHtml(currentPassage.documentTitle)}` : ''}
             ${currentPassage.passageId ? ` | ID: ${currentPassage.passageId.slice(0, 12)}` : ''}
