@@ -47,7 +47,7 @@ const lifeStoryEl = document.getElementById('life-story')
 const lifeUnderstandingEl = document.getElementById('life-understanding')
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const partName = (title) => esc(title.includes(' – ') ? title.slice(title.lastIndexOf(' – ') + 3) : title)
-const ACT_HU = { rest: 'megpihen', continue: 'továbbolvas', structural_neighbor: 'a szomszédjába lép', reference_link: 'átugrik egy kapcsolódó helyre', return: 'visszatér', explore: 'felfedez', start: 'indul' }
+const ACT_HU = { rest: 'megpihen', continue: 'továbbolvas', structural_neighbor: 'a szomszédjába lép', reference_link: 'átugrik egy kapcsolódó helyre', return: 'visszatér', explore: 'felfedez', look_back: 'visszalapoz', start: 'indul' }
 let lastLifeAt = 0
 // Hungarian "-szor/-szer/-ször" after a number, by the sound of its last word.
 function szor(n) {

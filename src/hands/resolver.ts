@@ -82,6 +82,9 @@ export class CoordinateResolver {
         case 'continue':
           result = this.resolveContinue(request, addStep)
           break
+        case 'look_back':
+          result = this.resolveContinue(request, addStep, -1)
+          break
         case 'structural_neighbor':
         case 'reference_link':
         case 'return':
@@ -111,7 +114,7 @@ export class CoordinateResolver {
   // Resolution Strategies
   // ---------------------------------------------------------------------------
 
-  private resolveContinue(request: ResolutionRequest, addStep: (d: string, i: unknown, o: unknown) => void): ResolutionResult {
+  private resolveContinue(request: ResolutionRequest, addStep: (d: string, i: unknown, o: unknown) => void, step: 1 | -1 = 1): ResolutionResult {
     const currentPassageId = request.readerContext.currentPassageId
     if (!currentPassageId) {
       return this.createResult(request, 'stale', null, null, 0, { reason: 'No current passage' }, [])
@@ -132,14 +135,14 @@ export class CoordinateResolver {
     const currentIndex = passages.findIndex(p => p.passageId === currentPassageId)
     addStep('Locate current index', { currentIndex, totalPassages: passages.length }, { currentIndex })
 
-    if (currentIndex >= 0 && currentIndex < passages.length - 1) {
-      const nextPassage = passages[currentIndex + 1]
+    if (currentIndex >= 0 && currentIndex + step >= 0 && currentIndex + step < passages.length) {
+      const nextPassage = passages[currentIndex + step]
       addStep('Resolve next passage', { nextPassageId: nextPassage.passageId }, { resolved: true })
       return this.createResult(request, 'resolved', nextPassage.passageId, this.toSource(nextPassage), 1.0, {}, [])
     }
 
     addStep('No next passage', {}, { atEnd: true })
-    return this.createResult(request, 'empty', null, null, 0, { reason: 'End of document' }, [])
+    return this.createResult(request, 'empty', null, null, 0, { reason: step > 0 ? 'End of document' : 'Start of document' }, [])
   }
 
   private resolveDirectAnchor(request: ResolutionRequest, addStep: (d: string, i: unknown, o: unknown) => void): ResolutionResult {

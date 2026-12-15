@@ -34,7 +34,7 @@ export const BODY = {
   FEEL: 6,
   NY: 8,
   /** Acts: rest, continue, structural neighbour, reference link, return, explore. */
-  NA: 6,
+  NA: 7,
   /**
    * Room for patterns. endolexis stopped at 60 for good, so after a few
    * hundred steps nothing new could form. Now, as in endolexis, something
@@ -78,7 +78,7 @@ export const BODY = {
 
 export const HNAMES = ['charge', 'steadiness', 'contact', 'effort'] as const
 
-export const ACTS = ['rest', 'continue', 'structural_neighbor', 'reference_link', 'return', 'explore'] as const
+export const ACTS = ['rest', 'continue', 'structural_neighbor', 'reference_link', 'return', 'explore', 'look_back'] as const
 export type BodyAct = (typeof ACTS)[number]
 
 /** How much each act costs the body (feeds effort). */
@@ -89,6 +89,7 @@ const ACT_COST: Record<BodyAct, number> = {
   reference_link: 0.35,
   return: 0.25,
   explore: 0.4,
+  look_back: 0.25,
 }
 
 // ============================================================================
