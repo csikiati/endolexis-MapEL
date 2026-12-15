@@ -84,7 +84,7 @@ export function createDefaultGuards(): GuardRule[] {
       name: 'Not Stale',
       description: 'Action must reference current passage',
       validate: (request, context) => {
-        if (request.actionType === 'continue' || request.actionType === 'structural_neighbor') {
+        if (request.actionType === 'continue' || request.actionType === 'look_back' || request.actionType === 'structural_neighbor') {
           if (!context.currentPassageId) {
             return { allowed: false, reason: 'No current passage for relative action' }
           }
@@ -197,6 +197,9 @@ export class HandExecutor {
         case 'continue':
           resolvedPassage = this.resolveContinue(context.currentPassageId!)
           break
+        case 'look_back':
+          resolvedPassage = this.resolveContinue(context.currentPassageId!, -1)
+          break
         case 'structural_neighbor':
           resolvedPassage = targetPassageId ? this.textWorld.getPassage(targetPassageId) || null : null
           break
@@ -244,7 +247,8 @@ export class HandExecutor {
     }
   }
 
-  private resolveContinue(currentPassageId: string): Passage | null {
+  /** The next paragraph in the same document (step 1), or the previous one (step -1). */
+  private resolveContinue(currentPassageId: string, step: 1 | -1 = 1): Passage | null {
     const current = this.textWorld.getPassage(currentPassageId)
     if (!current) return null
 
@@ -254,8 +258,9 @@ export class HandExecutor {
       .sort((a, b) => a.span[0] - b.span[0])
 
     const currentIndex = passages.findIndex(p => p.passageId === currentPassageId)
-    if (currentIndex >= 0 && currentIndex < passages.length - 1) {
-      return passages[currentIndex + 1]
+    const target = currentIndex + step
+    if (currentIndex >= 0 && target >= 0 && target < passages.length) {
+      return passages[target]
     }
 
     return null

@@ -96,6 +96,11 @@ It is observer-only. In the app:
   `….slim.json`, is the same path in columnar form, about 9× smaller. Options: `--slices N`, `--felt`
   (keeps the felt channels) and `--no-slim`. A 117 MB file takes under 2 s.
 
+**Visszalapoz (look back).** Besides "continue" to the next paragraph, the body can now step back to the
+previous one. Without it every walk drifted forward: on a single text both Olvasó and the random control spent
+the whole second half of a 40,000-step life in the last tenth of the text (7 seeds). With it, homes spread over
+the text. The body now has seven acts, so lives started before this change don't replay with the same seed.
+
 Observation runs, comparing the body's own choice with a random control on the same body:
 `OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. Report: `reports/observation-20261213-path.md`.
 With a body, the Hands' 1,000-act session cap is removed. It used to make every act fail silently after step 1,000.

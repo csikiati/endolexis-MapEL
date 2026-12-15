@@ -14,6 +14,7 @@ import { v4 as uuidv4 } from 'uuid'
 
 export type ActionType = 
   | 'continue'           // Next sequential passage
+  | 'look_back'          // Previous sequential passage (visszalapoz)
   | 'structural_neighbor' // Parent, child, sibling
   | 'reference_link'     // Follow explicit reference/quote
   | 'return'             // Return to previous passage
@@ -100,7 +101,7 @@ export class ActionSelector {
       pressureThreshold: 0.1,
       uncertaintyThreshold: 0.9,
       minOptions: 2,
-      maxOptions: 8,
+      maxOptions: 9, // one more than before look_back, so the other options keep their room
       ...config
     }
     let rngState = Date.now()
@@ -127,6 +128,10 @@ export class ActionSelector {
     // 1. Continue (next sequential)
     const continueOption = this.createContinueOption(currentPassageId, visitedPassages)
     if (continueOption) options.push(continueOption)
+
+    // 1b. Look back (previous sequential): the mirror of continue, so reading
+    // has no built-in direction that drifts Olvasó toward the end of a text.
+    options.push(this.createLookBackOption())
 
     // 2. Structural neighbors (parent, children, siblings)
     const structuralOptions = this.createStructuralOptions(currentPassageId, visitedPassages)
@@ -162,6 +167,17 @@ export class ActionSelector {
       label: 'Continue to next passage',
       features: this.encodeActionFeatures('continue', false, 1.0),
       metadata: { relationType: 'structural-next', confidence: 0.9, distance: 1, isVisited: false }
+    }
+  }
+
+  private createLookBackOption(): ActionOption {
+    return {
+      actionId: `act_lookback_${uuidv4().slice(0, 6)}`,
+      type: 'look_back',
+      targetPassageId: null, // Resolved by Hand
+      label: 'Look back to previous passage',
+      features: this.encodeActionFeatures('look_back', false, 1.0),
+      metadata: { relationType: 'structural-previous', confidence: 0.9, distance: 1, isVisited: false }
     }
   }
 
@@ -290,20 +306,21 @@ export class ActionSelector {
   private encodeActionFeatures(type: ActionType, isVisited: boolean, weight: number): number[] {
     // Fixed feature encoding for action types (12 dimensions)
     const typeEncoding: Record<ActionType, number[]> = {
-      continue: [1,0,0,0,0,0,0],
-      structural_neighbor: [0,1,0,0,0,0,0],
-      reference_link: [0,0,1,0,0,0,0],
-      return: [0,0,0,1,0,0,0],
-      explore: [0,0,0,0,1,0,0],
-      stop: [0,0,0,0,0,1,0],
-      wait: [0,0,0,0,0,0,1]
+      continue: [1,0,0,0,0,0,0,0],
+      structural_neighbor: [0,1,0,0,0,0,0,0],
+      reference_link: [0,0,1,0,0,0,0,0],
+      return: [0,0,0,1,0,0,0,0],
+      explore: [0,0,0,0,1,0,0,0],
+      stop: [0,0,0,0,0,1,0,0],
+      wait: [0,0,0,0,0,0,1,0],
+      look_back: [0,0,0,0,0,0,0,1]
     }
     
     return [
       ...typeEncoding[type],
       isVisited ? 1 : 0,
       weight,
-      0, 0, 0 // Padding to 12
+      0, 0 // Padding to 12
     ]
   }
 
@@ -446,7 +463,7 @@ export class ActionSelector {
   getActionDistribution(): Record<ActionType, number> {
     const dist: Record<ActionType, number> = {
       continue: 0, structural_neighbor: 0, reference_link: 0,
-      return: 0, explore: 0, stop: 0, wait: 0
+      return: 0, explore: 0, stop: 0, wait: 0, look_back: 0
     }
     for (const choice of this.choiceHistory) {
       dist[choice.selectedOption.type]++
@@ -462,7 +479,8 @@ export class ActionSelector {
       return: { total: 0, success: 0, rate: 0 },
       explore: { total: 0, success: 0, rate: 0 },
       stop: { total: 0, success: 0, rate: 0 },
-      wait: { total: 0, success: 0, rate: 0 }
+      wait: { total: 0, success: 0, rate: 0 },
+      look_back: { total: 0, success: 0, rate: 0 }
     }
 
     for (const outcome of this.outcomeHistory) {
