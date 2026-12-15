@@ -159,6 +159,7 @@ export class EndolexisEngine {
     this.worldMap = new WorldMapBuilder(96, 0.01)
     this.reader = new ReaderCore({ ...this.config.reader, seed: this.config.seed })
     if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed, this.config.bodyPolicy)
+    this.pickState = EndolexisEngine.pickStart(this.config.seed)
 
     // Inject dependencies into reader
     this.reader.setTextWorld(this.textWorld)
@@ -237,6 +238,52 @@ export class EndolexisEngine {
         onResumeLive: () => this.updateVisualization()
       })
     }
+  }
+
+  /** The seed this life was started with. */
+  getSeed(): number { return this.config.seed }
+
+  /**
+   * Start a new life with another seed: a fresh Reader, body and anonymous
+   * senses, on the same loaded texts. Only between sessions. Two runs on the
+   * same text with the same seed are the same life; a new seed gives another.
+   */
+  setSeed(seed: number): void {
+    if (this.isRunning) throw new Error('setSeed: stop the session first')
+    this.config.seed = seed
+    this.collector = new AnonymousCollector(seed)
+    this.profileStore = new ProfileStore()
+    // The map of the world it walked is its experience too: a new life starts without it.
+    this.worldMap = new WorldMapBuilder(96, 0.01)
+    if (this.projection) this.worldMap.setProjection(this.projection)
+    this.handExecutor = new HandExecutor(this.textWorld)
+    if (this.config.enableBody) this.handExecutor.removeGuard('guard_session_limit')
+    this.reader = new ReaderCore({ ...this.config.reader, seed })
+    this.reader.setTextWorld(this.textWorld)
+    this.reader.setTextProcessors(this.textProcessors)
+    this.reader.setChannelRegistry(this.channelRegistry)
+    this.reader.setCollector(this.collector)
+    this.reader.setProfileStore(this.profileStore)
+    this.reader.setWorldMap(this.worldMap)
+    this.body = this.config.enableBody ? new OlvasoBody(seed, this.config.bodyPolicy) : null
+    this.pickState = EndolexisEngine.pickStart(seed)
+    if (this.traceRecorder && this.metricsComputer) {
+      this.leakageDetector = createLeakageDetector(this.traceRecorder, this.collector)
+      this.reportGenerator = createReportGenerator(this.traceRecorder, this.metricsComputer, this.leakageDetector)
+    }
+    if (this.mouth) {
+      this.mouth = createMouthAdapter(this.reader.getStateManager())
+      this.mouth.setLLM(new MockMouthLLM())
+      this.speaker = createSpeakerLoop(this.mouth, this.reader.getStateManager())
+    }
+    this.lastSleep = null
+    this.sleptAt = 0
+    this.sleepCount = 0
+    this.walked.clear()
+    this.path.clear()
+    this.pathViewCache = null
+    this.stepCount = 0
+    this.sessionId = null
   }
 
   // ---------------------------------------------------------------------------
@@ -680,7 +727,12 @@ export class EndolexisEngine {
     }
   }
 
-  private pickState = 0x2545f491
+  private pickState = 0
+  /**
+   * The place-picking stream follows the seed. Offset so that seed 12345, the
+   * page's old fixed seed, still replays the lives exported before seeds.
+   */
+  private static pickStart(seed: number): number { return (0x2545f491 ^ ((seed - 12345) >>> 0)) >>> 0 }
   /** A small deterministic picker, separate from the body's own random stream. */
   private bodyPick(): number {
     this.pickState = (Math.imul(this.pickState ^ (this.pickState >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0

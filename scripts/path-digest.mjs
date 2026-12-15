@@ -172,7 +172,7 @@ const out = []
 const w = s => out.push(s)
 w(`# Olvasó's path: digest of ${basename(file)}`)
 w('')
-w(`Session \`${data.sessionId ?? '?'}\`${data.exportedAt ? `, exported ${data.exportedAt}` : ''}. Source ${sizeMb.toFixed(1)} MB.`)
+w(`Session \`${data.sessionId ?? '?'}\`${data.seed != null ? `, seed ${data.seed}` : ''}${data.exportedAt ? `, exported ${data.exportedAt}` : ''}. Source ${sizeMb.toFixed(1)} MB.`)
 w('')
 w(`**${n.toLocaleString('en')} moments**, ${seen.size.toLocaleString('en')} places in ${docVisits.size} documents, ${sleeps} sleeps, ` +
   `${events.length.toLocaleString('en')} events. ${data.places ? '' : '_(This export has no place texts: re-export with a newer app to see them.)_'}`)
@@ -263,6 +263,7 @@ if (WRITE_SLIM) {
     note: 'Columnar: states.<field>[i] is moment i. place indexes places[]; act indexes acts[]; events.type indexes eventTypes[], events.kind indexes eventKinds[], events.state is the moment index.',
     source: basename(file),
     sessionId: data.sessionId,
+    seed: data.seed,
     exportedAt: data.exportedAt,
     signature: sig,
     documents: titles,
