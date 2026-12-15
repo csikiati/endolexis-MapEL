@@ -611,10 +611,19 @@ export class EndolexisEngine {
    * `delayMs` leaves the browser time to draw between steps.
    */
   async runUntilStopped(delayMs: number = 120): Promise<void> {
+    let sinceYield = 0
     while (this.isRunning) {
       const nights = this.sleepCount
       const result = await this.step()
       if (!result && !this.body) break
+      // No graphics: run as fast as it goes, yielding now and then so the page stays responsive.
+      if (this.panelController && !this.panelController.isGraphicsOn()) {
+        if (++sinceYield >= 25) {
+          sinceYield = 0
+          await new Promise(r => setTimeout(r, 0))
+        }
+        continue
+      }
       // A night is lived inside one step; give the observer time to see it.
       const wait = this.sleepCount > nights && delayMs > 0 ? EndolexisEngine.NIGHT_MS : delayMs
       if (wait > 0) {
@@ -824,6 +833,10 @@ export class EndolexisEngine {
 
   private updateVisualization(): void {
     if (!this.panelController) return
+    if (!this.panelController.isGraphicsOn()) {
+      this.panelController.showBackgroundProgress(`${this.stepCount.toLocaleString('hu-HU')} lépés · ${this.sleepCount} alvás`)
+      return
+    }
 
     const snapshot = this.reader.getSnapshot()
     const currentObs = this.reader.getCurrentObservation()

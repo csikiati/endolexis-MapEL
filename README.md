@@ -1,6 +1,6 @@
 # endolexis-MapEL
 
-Reader-centred text-world prototype with a Three.js "context landscape" visualization.
+Reader-centred text-world prototype with a Three.js "context crystal" visualization.
 The implementation follows the phase order of
 `References/endolexis_olvaso_kozeppontu_rendszerterv.md` and the visualization
 requirements of `References/olvaso_kontextustaj_vizualizacios_koncepcio.md`.
@@ -126,14 +126,16 @@ Open `http://localhost:4173/`.
 5. **Timeline** items are replayable: clicking one restores the text, state
    vector, metrics and projected coordinate from that moment. **Élő nézet**
    returns to the live state.
-6. **Text objects** on the landscape are clickable and open a passage preview.
+6. **Places** in the crystal are clickable and open a passage preview.
    This is an Observer-side preview and does **not** change the Reader state.
 7. **Kristály** (default) shows the context space as a glass cube seen from outside: every passage is a point
    placed by the three main directions of the world's anonymous vectors (PCA), coloured by document; bright
    points are visited, dim ones are on Olvasó's map, dust is still unknown. Golden lines are links between
    documents, cyan ones the ways it walked, and the fading trail is its journey. The orb turns warmer and pulses
    faster the worse it feels, and dims blue while it sleeps. **Forgás** toggles the slow rotation.
-   **Domborzat / Útvonal / Dimenzió** switch to the landscape and its camera views.
+   **Pontok** draws every place as a single point and Olvasó as a small solid sphere (lighter, clearer on big
+   worlds). **Grafika ki** stops all drawing, and Olvasó runs in the background many times faster; the Életút and
+   Megértés panels keep updating, and **Grafika be** brings the view back. (The landscape views were dropped.)
 8. **Report** prints the Observer session report (summary, metrics, leakage
    tests, event timeline) into the log.
 

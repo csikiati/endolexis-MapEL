@@ -8,7 +8,7 @@
 import type { BodySnapshot } from '../body/olvaso'
 import { CrystalVisualization, CrystalFrame } from './crystal'
 import * as THREE from 'three'
-import { ContextLandscapeVisualization, createVisualization, SurfaceSample } from './terrain'
+import { ContextLandscapeVisualization, SurfaceSample } from './terrain'
 import { ReaderInput } from '../context/collector'
 import { ReaderSnapshot } from '../reader/core'
 import { Passage } from '../textworld'
@@ -81,6 +81,7 @@ export class PanelController {
   private activeView: 'crystal' | 'landscape' = 'crystal'
   private rotating = true
   private showEvents = false
+  private graphicsOn = true
 
   // DOM elements
   private root: HTMLElement
@@ -146,10 +147,17 @@ export class PanelController {
           <button data-view="crystal" class="view-btn">Kristály</button>
           <button data-view="rotate" class="view-btn">Forgás</button>
           <button data-view="events" class="view-btn">Események</button>
+          <button data-view="points" class="view-btn" title="Minden hely egy pont, Olvasó egy kis gömb">Pontok</button>
           <span style="width: 10px;"></span>
-          <button data-view="landscape" class="view-btn">Domborzat</button>
-          <button data-view="path" class="view-btn">Útvonal</button>
-          <button data-view="dimension" class="view-btn">Dimenzió</button>
+          <button data-view="nographics" class="view-btn" title="Nincs rajzolás: Olvasó a háttérben olvas, gyorsabban">Grafika ki</button>
+        </div>
+        <div id="graphics-off" style="
+          display: none; position: absolute; inset: 0; z-index: 1; align-items: center; justify-content: center;
+          flex-direction: column; gap: 8px; color: #a9b7cf; font-size: 0.85rem; background: #091426;
+        ">
+          <div style="font-size: 1rem; color: #67e8f9;">Grafika kikapcsolva</div>
+          <div>Olvasó a háttérben olvas. Az Életút és a Megértés panel tovább frissül.</div>
+          <div id="graphics-off-steps" style="font-family: monospace;"></div>
         </div>
       </div>
       <div id="state-panel" style="
@@ -189,11 +197,8 @@ export class PanelController {
   }
 
   private initLandscape(): void {
-    this.landscapeViz = createVisualization(this.landscapeContainer, {
-      width: this.landscapeContainer.clientWidth || 800,
-      height: this.landscapeContainer.clientHeight || 500
-    })
-
+    // The landscape (Domborzat / Útvonal / Dimenzió) was dropped: the crystal
+    // does its job. ContextLandscapeVisualization stays in terrain.ts, unused.
     this.crystalViz = new CrystalVisualization(
       this.landscapeContainer,
       this.landscapeContainer.clientWidth || 800,
@@ -356,7 +361,7 @@ export class PanelController {
     if (this.timelineEvents.length > this.maxTimelineEvents) {
       this.timelineEvents.pop()
     }
-    this.renderTimeline()
+    if (this.graphicsOn) this.renderTimeline()
   }
 
   private renderTimeline(): void {
@@ -417,6 +422,28 @@ export class PanelController {
   }
 
   getActiveView(): 'crystal' | 'landscape' { return this.activeView }
+
+  /**
+   * No-graphics mode: nothing is drawn (the crystal stops rendering, the state
+   * panel and timeline stop updating), so Olvasó can run in the background.
+   */
+  setGraphics(on: boolean): void {
+    this.graphicsOn = on
+    this.crystalViz?.setActive(on && this.activeView === 'crystal')
+    const off = this.root.querySelector<HTMLElement>('#graphics-off')
+    if (off) off.style.display = on ? 'none' : 'flex'
+    const strip = this.root.querySelector<HTMLElement>('#path-strip')
+    if (strip) strip.style.display = on ? 'block' : 'none'
+    if (on) this.renderTimeline()
+  }
+
+  isGraphicsOn(): boolean { return this.graphicsOn }
+
+  /** In no-graphics mode, a single cheap line of progress. */
+  showBackgroundProgress(text: string): void {
+    const el = this.root.querySelector('#graphics-off-steps')
+    if (el) el.textContent = text
+  }
 
   getCrystalViz(): CrystalVisualization | null { return this.crystalViz }
 
@@ -541,9 +568,14 @@ export class PanelController {
           this.rotating = !this.rotating
           this.crystalViz?.setAutoRotate(this.rotating)
           btn.style.color = this.rotating ? '#a9b7cf' : '#fbbf24'
-        } else if (view === 'landscape' || view === 'path' || view === 'dimension') {
-          this.setActiveView('landscape')
-          this.landscapeViz?.setView(view)
+        } else if (view === 'points') {
+          const on = !this.crystalViz?.isSimple()
+          this.crystalViz?.setSimple(on)
+          btn.style.color = on ? '#fbbf24' : '#a9b7cf'
+        } else if (view === 'nographics') {
+          this.setGraphics(!this.graphicsOn)
+          btn.textContent = this.graphicsOn ? 'Grafika ki' : 'Grafika be'
+          btn.style.color = this.graphicsOn ? '#a9b7cf' : '#fbbf24'
         }
       })
     })
