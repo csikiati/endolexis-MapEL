@@ -91,6 +91,15 @@ export class CrystalVisualization {
   private legendKey = ''
   private distress = 0
   private eventGroup = new THREE.Group()
+  /** Simple view: every place is one point, Olvasó a small solid sphere. */
+  private simple = false
+  private pointCloud = new THREE.Points(
+    new THREE.BufferGeometry(),
+    new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })
+  )
+  private pointIds: string[] = []
+  private lastFrame: CrystalFrame | null = null
+  private lastEvents: CrystalEvent[] = []
   private eventKey = ''
   private showEvents = false
   private lastGroups: string[] = []
@@ -160,6 +169,8 @@ export class CrystalVisualization {
     this.scene.add(this.trail)
     this.eventGroup.visible = false
     this.scene.add(this.eventGroup)
+    this.pointCloud.visible = false
+    this.scene.add(this.pointCloud)
 
     this.start()
   }
@@ -221,6 +232,7 @@ export class CrystalVisualization {
   }
 
   update(frame: CrystalFrame): void {
+    this.lastFrame = frame
     this.asleep = frame.asleep
     this.distress = frame.distress
     this.renderLegend(frame.groups)
@@ -274,6 +286,7 @@ export class CrystalVisualization {
     this.setLines(this.linkLines, all, allCol)
     this.setLines(this.walkedLines, walked, walkedCol)
 
+    if (this.simple) this.updatePoints(frame)
     if (frame.events) this.updateEvents(frame.events)
 
     if (frame.reader) {
@@ -298,7 +311,40 @@ export class CrystalVisualization {
    * moved inside while standing still), orange sparks for sharp turns, white
    * flashes for thresholds. Older markers fade.
    */
+  private updatePoints(frame: CrystalFrame): void {
+    const pos: number[] = [], col: number[] = []
+    this.pointIds = []
+    for (const n of frame.nodes) {
+      const p = this.toWorld(n.unit)
+      const c = this.nodeColor(n).multiplyScalar(n.current ? 1.4 : n.visited ? 1 : n.known ? 0.6 : 0.28)
+      pos.push(p.x, p.y, p.z)
+      col.push(c.r, c.g, c.b)
+      this.pointIds.push(n.passageId)
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+    this.pointCloud.geometry.dispose()
+    this.pointCloud.geometry = g
+  }
+
+  /** Switch between the shaped crystal and the point-only one. */
+  setSimple(on: boolean): void {
+    this.simple = on
+    this.nodeGroup.visible = !on
+    this.pointCloud.visible = on
+    this.orbHalo.visible = !on
+    this.orbLight.visible = !on
+    this.orb.scale.setScalar(on ? 0.4 : 1)
+    if (this.lastFrame) this.update(this.lastFrame)
+    this.eventKey = ''
+    this.updateEvents(this.lastEvents)
+  }
+
+  isSimple(): boolean { return this.simple }
+
   private updateEvents(events: CrystalEvent[]): void {
+    this.lastEvents = events
     const shown = events.filter(e => e.type === 'return' || e.type === 'pause' || e.type === 'turn' || e.type === 'threshold').slice(-EVENT_MAX)
     const key = shown.length ? `${shown.length}:${shown[shown.length - 1].id}` : '0'
     if (key === this.eventKey) return
@@ -308,6 +354,23 @@ export class CrystalVisualization {
       this.eventGroup.remove(m)
       m.geometry.dispose()
       ;(m.material as THREE.Material).dispose()
+    }
+    if (this.simple) {
+      const pos: number[] = [], col: number[] = []
+      const colorOf = (e: CrystalEvent) => e.type === 'return' ? (e.kind === 'meaningful' ? 0xc084fc : 0x8a94a8)
+        : e.type === 'pause' ? (e.kind === 'inner-moving' ? 0x4ade80 : 0x60a5fa)
+        : e.type === 'turn' ? 0xfb923c : 0xffffff
+      shown.forEach(e => {
+        const p = this.toWorld(e.unit)
+        const c = new THREE.Color(colorOf(e))
+        pos.push(p.x, p.y + 0.35, p.z)
+        col.push(c.r, c.g, c.b)
+      })
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+      this.eventGroup.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, depthWrite: false })))
+      return
     }
     shown.forEach((e, i) => {
       const age = shown.length > 1 ? 1 - i / (shown.length - 1) : 0
@@ -476,6 +539,11 @@ export class CrystalVisualization {
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
     const ray = new THREE.Raycaster()
     ray.setFromCamera(ndc, this.camera)
+    if (this.simple) {
+      ray.params.Points = { threshold: 0.4 }
+      const hitPoint = ray.intersectObject(this.pointCloud, false)[0]
+      return hitPoint?.index !== undefined ? this.pointIds[hitPoint.index] ?? null : null
+    }
     const hit = ray.intersectObjects(Array.from(this.nodeMeshes.values()), false)[0]
     const id = hit?.object.userData.passageId
     return typeof id === 'string' ? id : null
