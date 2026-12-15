@@ -20,10 +20,11 @@ const btnAuto = document.getElementById('btn-auto')
 const btnStop = document.getElementById('btn-stop')
 const btnReport = document.getElementById('btn-report')
 const btnExportPath = document.getElementById('btn-export-path')
+const seedInput = document.getElementById('seed-input')
+const btnSeedAgain = document.getElementById('btn-seed-again')
 
 // Engine
 const engine = createEngine({
-  seed: 12345,
   enableVisualization: true,
   enableSpeech: false,
   enableObserver: true,
@@ -84,7 +85,7 @@ function updateLife(force = false) {
 
 function updateUI() {
   const reader = engine.getReader()
-  stepCountEl.textContent = `Steps: ${engine.getStepCount()}`
+  stepCountEl.textContent = `Steps: ${engine.getStepCount()}${engine.getSessionId() ? ` · mag ${engine.getSeed()}` : ''}`
   const currentPid = reader.getCurrentPassageId()
   currentPassageEl.textContent = currentPid ? currentPid.slice(0, 20) : 'N/A'
   updateDocList()
@@ -105,6 +106,7 @@ function setRunning(running) {
   sessionStatus.textContent = running ? 'Running' : 'Stopped'
   sessionStatus.className = `status-badge ${running ? 'running' : 'stopped'}`
   btnStart.disabled = running
+  seedInput.disabled = running
   btnStep.disabled = !running
   btnAuto.disabled = !running
   btnStop.disabled = !running
@@ -128,6 +130,8 @@ btnLoadSample.addEventListener('click', () => {
 })
 
 // Load your own texts: one document per file (per part for MEK-style books)
+btnSeedAgain.addEventListener('click', () => { seedInput.value = String(engine.getSeed()) })
+
 btnLoadFiles.addEventListener('click', () => fileInput.click())
 fileInput.addEventListener('change', async () => {
   const files = Array.from(fileInput.files || [])
@@ -157,10 +161,16 @@ btnStart.addEventListener('click', () => {
   btnStart.disabled = true
   if (passages > 3000) log(`Calibrating senses on ${passages} passages, this takes a few seconds per 10,000…`, 'perception')
   // Let the log paint before calibration blocks the page.
+  // Every start is a new life: the seed typed in, or a random one when empty.
+  const typed = seedInput.value.trim()
+  const seed = /^\d+$/.test(typed) ? Number(typed) : Math.floor(Math.random() * 1e9)
+  seedInput.value = ''
   setTimeout(() => {
+    engine.setSeed(seed)
     engine.startSession()
     setRunning(engine.isSessionActive())
-    log('Session started', 'perception')
+    btnSeedAgain.disabled = false
+    log(`Session started, seed ${seed}${typed ? '' : ' (random)'}`, 'perception')
     updateUI()
   }, 50)
 })
@@ -235,10 +245,10 @@ btnReport.addEventListener('click', async () => {
 // Export the path (STATE_POINTS, EVENTS, RELATIONS, signature) as JSON
 btnExportPath.addEventListener('click', () => {
   const model = engine.getPathExport()
-  const blob = new Blob([JSON.stringify({ sessionId: engine.getSessionId(), exportedAt: new Date().toISOString(), ...model }, null, 1)], { type: 'application/json' })
+  const blob = new Blob([JSON.stringify({ sessionId: engine.getSessionId(), seed: engine.getSeed(), exportedAt: new Date().toISOString(), ...model }, null, 1)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `olvaso-utvonal-${engine.getStepCount()}-lepes.json`
+  a.download = `olvaso-utvonal-${engine.getStepCount()}-lepes-mag${engine.getSeed()}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   log(`Path exported: ${model.states.length} points, ${model.events.length} events`, 'outcome')

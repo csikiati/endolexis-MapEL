@@ -49,6 +49,8 @@
       transition: all 0.2s;
     }
     button:hover { background: #3a4f7a; }
+    #seed-input { padding: 8px 10px; border: 1px solid #3a4f7a; border-radius: 6px; background: #14203a; color: #e7edf8; font-size: 0.85rem; width: 9.5em; }
+    #seed-input:disabled { opacity: 0.5; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary { background: #1e40af; }
     button.primary:hover { background: #1e3a8a; }
@@ -124,6 +126,8 @@
         <button id="btn-load-sample" class="primary">Sample Docs</button>
         <button id="btn-load-files" class="primary" title="Saját szövegek (.txt, .md): fájlonként egy dokumentum, MEK-formátumnál részenként">Szöveg betöltése</button>
         <input id="file-input" type="file" accept=".txt,.md,.markdown,text/plain" multiple hidden>
+        <input id="seed-input" type="text" inputmode="numeric" placeholder="mag: véletlen" size="11" title="Mag (seed). Üresen minden indítás új, véletlen életet ad; ugyanazzal a maggal és szöveggel ugyanaz az élet ismétlődik.">
+        <button id="btn-seed-again" disabled title="Az előző élet magjának visszaírása, hogy ugyanaz az élet ismétlődjön">Ismét</button>
         <button id="btn-start" class="primary">Start Session</button>
         <button id="btn-step" disabled>Step</button>
         <button id="btn-auto" disabled>Auto Run</button>

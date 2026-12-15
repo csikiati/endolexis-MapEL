@@ -85,6 +85,10 @@ It is observer-only. In the app:
   sparks are sharp turns, white flashes are thresholds.
 - The strip under the crystal plots position in the text against reading time, coloured by document. Blue columns
   are sleep.
+- **Mag (seed).** Each Start Session begins a new life with a random seed, shown beside the step count and
+  stored in the export (`olvaso-utvonal-<steps>-lepes-mag<seed>.json`). To replay a life on the same texts, type its
+  seed before Start, or press **Ismét** to fill in the last one. Seed 12345 replays the lives exported before seeds
+  existed: the page used to start with that seed every time.
 - **Útvonal JSON** downloads the whole path model. A long run makes a big file (40–100 MB). To shrink it:
   `npm run digest -- logs/olvaso-utvonal-43694-lepes.json` writes two files next to it. The first,
   `….digest.md`, is a few-KB readable summary: the signature, documents, the life in ten slices, favourite
