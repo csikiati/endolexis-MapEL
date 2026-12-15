@@ -85,7 +85,12 @@ It is observer-only. In the app:
   sparks are sharp turns, white flashes are thresholds.
 - The strip under the crystal plots position in the text against reading time, coloured by document. Blue columns
   are sleep.
-- **Útvonal JSON** downloads the whole path model.
+- **Útvonal JSON** downloads the whole path model. A long run makes a big file (40–100 MB). To shrink it:
+  `npm run digest -- logs/olvaso-utvonal-43694-lepes.json` writes two files next to it. The first,
+  `….digest.md`, is a few-KB readable summary: the signature, documents, the life in ten slices, favourite
+  places with their text, the strongest inner patterns, and common event chains. The second,
+  `….slim.json`, is the same path in columnar form, about 9× smaller. Options: `--slices N`, `--felt`
+  (keeps the felt channels) and `--no-slim`. A 117 MB file takes under 2 s.
 
 Observation runs, comparing the body's own choice with a random control on the same body:
 `OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. Report: `reports/observation-20261213-path.md`.
