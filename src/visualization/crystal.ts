@@ -52,7 +52,7 @@ export interface CrystalFrame {
 export interface CrystalEvent {
   id: number
   type: 'return' | 'pause' | 'turn' | 'threshold' | 'detour' | 'acceleration' | 'slowing'
-  /** Sub-kind, e.g. meaningful/mechanical return, still/inner-moving pause. */
+  /** Sub-kind, e.g. changed/same return, still/inner-moving pause. */
   kind?: string
   unit: { x: number; y: number; z: number }
   /** 0 = just happened, 1 = oldest shown. */
@@ -306,8 +306,8 @@ export class CrystalVisualization {
   }
 
   /**
-   * Event markers along the trail: rings for returns (violet when the inner
-   * reading changed, grey when it did not), halos for pauses (green when it
+   * Event markers along the trail: rings for returns (violet when it read the
+   * place differently from its previous arrival there, grey when it did not), halos for pauses (green when it
    * moved inside while standing still), orange sparks for sharp turns, white
    * flashes for thresholds. Older markers fade.
    */
@@ -357,7 +357,7 @@ export class CrystalVisualization {
     }
     if (this.simple) {
       const pos: number[] = [], col: number[] = []
-      const colorOf = (e: CrystalEvent) => e.type === 'return' ? (e.kind === 'meaningful' ? 0xc084fc : 0x8a94a8)
+      const colorOf = (e: CrystalEvent) => e.type === 'return' ? (e.kind === 'changed' ? 0xc084fc : 0x8a94a8)
         : e.type === 'pause' ? (e.kind === 'inner-moving' ? 0x4ade80 : 0x60a5fa)
         : e.type === 'turn' ? 0xfb923c : 0xffffff
       shown.forEach(e => {
@@ -378,7 +378,7 @@ export class CrystalVisualization {
       let geo: THREE.BufferGeometry, color: number, wire = false, additive = true
       if (e.type === 'return') {
         geo = new THREE.TorusGeometry(1.0, 0.09, 8, 32)
-        color = e.kind === 'meaningful' ? 0xc084fc : 0x8a94a8
+        color = e.kind === 'changed' ? 0xc084fc : 0x8a94a8
       } else if (e.type === 'pause') {
         geo = new THREE.SphereGeometry(1.25, 16, 12)
         color = e.kind === 'inner-moving' ? 0x4ade80 : 0x60a5fa

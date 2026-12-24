@@ -62,7 +62,7 @@ export interface PathEvent {
   /** Reading time when the event is complete. */
   t: number
   stateId: number
-  /** Earlier state the event refers to (the visit returned to, the pause's start, ...). */
+  /** Earlier state the event refers to (a return's previous arrival at that place, the pause's start, ...). */
   sourceStateId: number | null
   intensity: number
   /** The event before and after it in reading time. */
@@ -89,8 +89,15 @@ export interface PathSignature {
   moveShare: number
   /** Events per 100 steps, by type. */
   rates: Record<PathEventType, number>
-  /** Share of returns that came back from a different inner state. */
-  meaningfulReturnShare: number
+  /**
+   * Share of returns read differently from the previous arrival at the same
+   * place, among the returns that have one (see `comparableReturns`).
+   * Exports made before this measure carry `meaningfulReturnShare` instead,
+   * which compared with the last moment of the previous visit.
+   */
+  changedReturnShare: number
+  /** Returns to a place it had arrived at before: the base of `changedReturnShare`. */
+  comparableReturns: number
   /** Share of pauses during which the inner reading kept changing. */
   innerMovingPauseShare: number
   meanTurnAngle: number
@@ -177,7 +184,15 @@ export function analyzePath(states: StatePoint[]): PathModel {
   const add = (e: Omit<PathEvent, 'id' | 'prevEventId' | 'nextEventId'>) => events.push(e)
 
   // --- returns, reconnections, walks, document thresholds
+  //
+  // A return is compared like for like: this arrival with the previous arrival
+  // at the same place. Comparing it with the last moment of the previous visit
+  // mostly counts rests, because a resting moment feels different from an
+  // arriving one anywhere, and Olvasó rests far more than the random walker.
+  // The place a life starts in was not arrived at, so the first return to it
+  // has nothing to be compared with ('first').
   const lastVisit = new Map<string, StatePoint>()
+  const lastArrival = new Map<string, StatePoint>()
   const seenDocs = new Set<number>()
   const seenRegions = new Set<string>()
   const walks = new Map<string, number>()
@@ -189,17 +204,20 @@ export function analyzePath(states: StatePoint[]): PathModel {
       walks.set(key, (walks.get(key) ?? 0) + 1)
       const earlier = lastVisit.get(s.passageId)
       if (earlier) {
-        const meaningful = earlier.reading !== s.reading
+        const arrival = lastArrival.get(s.passageId)
+        const kind = !arrival ? 'first' : arrival.reading !== s.reading ? 'changed' : 'same'
         add({
-          type: 'return', t: s.readingTime, stateId: s.id, sourceStateId: earlier.id,
-          intensity: round(dist(earlier.felt, s.felt)),
-          meta: { kind: meaningful ? 'meaningful' : 'mechanical', gap: s.readingTime - earlier.readingTime, immediate: s.readingTime - earlier.readingTime <= 2 }
+          type: 'return', t: s.readingTime, stateId: s.id, sourceStateId: (arrival ?? earlier).id,
+          intensity: arrival ? round(dist(arrival.felt, s.felt)) : 0,
+          // gap: how long it was away, from the last moment of the previous visit
+          meta: { kind, gap: s.readingTime - earlier.readingTime, immediate: s.readingTime - earlier.readingTime <= 2 }
         })
-        relations.push({ type: 'return', source: earlier.id, target: s.id, meta: { meaningful } })
+        relations.push({ type: 'return', source: (arrival ?? earlier).id, target: s.id, meta: { kind } })
         if (s.readingTime - earlier.readingTime >= PATH.RECONNECT_GAP) {
           relations.push({ type: 'reconnect', source: earlier.id, target: s.id, meta: { gap: s.readingTime - earlier.readingTime } })
         }
       }
+      lastArrival.set(s.passageId, s)
       if (prev.documentIndex !== s.documentIndex) {
         relations.push({ type: 'cross-document', source: prev.passageId, target: s.passageId, meta: { from: prev.documentIndex, to: s.documentIndex } })
       }
@@ -338,6 +356,7 @@ function signatureOf(
   for (const t of types) rates[t] = per100(events.filter(e => e.type === t).length)
 
   const returns = events.filter(e => e.type === 'return')
+  const comparable = returns.filter(e => e.meta.kind !== 'first').length
   const pauses = events.filter(e => e.type === 'pause')
 
   // walked graph topology
@@ -382,7 +401,8 @@ function signatureOf(
     documents: new Set(states.map(s => s.documentIndex)).size,
     moveShare: round(moved / n),
     rates,
-    meaningfulReturnShare: returns.length ? round(returns.filter(e => e.meta.kind === 'meaningful').length / returns.length) : 0,
+    changedReturnShare: comparable ? round(returns.filter(e => e.meta.kind === 'changed').length / comparable) : 0,
+    comparableReturns: comparable,
     innerMovingPauseShare: pauses.length ? round(pauses.filter(e => e.meta.kind === 'inner-moving').length / pauses.length) : 0,
     meanTurnAngle: round(mean(turnAngles), 1),
     textSpeed: round(mean(textSpeed.slice(1))),

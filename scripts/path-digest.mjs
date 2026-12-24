@@ -60,7 +60,38 @@ const snippet = (t, n = 110) => {
   const cut = f.slice(0, n)
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), n - 15)) + '…'
 }
+const changedShare = ret => {
+  const c = ret.filter(e => e.meta?.kind !== 'first')
+  return c.length ? c.filter(e => e.meta?.kind === 'changed').length / c.length : 0
+}
 const md = t => String(t).replace(/\|/g, '\\|')
+
+// Returns are compared like for like: this arrival with the previous arrival at
+// the same place. Computed here from the states, so exports made before the
+// measure was corrected (they compared with the last moment of the previous
+// visit, usually a rest) read the same as new ones.
+{
+  const lastArrival = new Map(), kindAt = new Map(), present = new Set()
+  states.forEach((s, i) => {
+    if (i > 0 && s.passageId !== states[i - 1].passageId) {
+      const a = lastArrival.get(s.passageId)
+      if (present.has(s.passageId)) kindAt.set(s.id, { kind: !a ? 'first' : a.reading !== s.reading ? 'changed' : 'same', source: a?.id })
+      lastArrival.set(s.passageId, s)
+    }
+    present.add(s.passageId)
+  })
+  for (const e of events) {
+    const k = e.type === 'return' ? kindAt.get(e.stateId) : null
+    if (!k) continue
+    e.meta = { ...e.meta, kind: k.kind }
+    if (k.source !== undefined) e.sourceStateId = k.source
+  }
+  const kinds = [...kindAt.values()].map(k => k.kind)
+  const comparable = kinds.filter(k => k !== 'first').length
+  delete sig.meaningfulReturnShare
+  sig.changedReturnShare = comparable ? kinds.filter(k => k === 'changed').length / comparable : 0
+  sig.comparableReturns = comparable
+}
 
 // Places: the export's own list (with text) if present, else from the states.
 const placeInfo = new Map()
@@ -138,7 +169,7 @@ const slices = Array.from({ length: SLICES }, (_, k) => {
     moved: moves.length / len,
     rest: part.filter(s => s.act === 'rest').length / len,
     returnsPer100: 100 * ret.length / len,
-    changedReturns: ret.length ? ret.filter(e => e.meta?.kind === 'meaningful').length / ret.length : 0,
+    changedReturns: changedShare(ret),
     pausesPer100: 100 * ev.filter(e => e.type === 'pause').length / len,
     firstVisits: part.filter((s, i) => firstSeenAt.get(s.passageId) === from + i).length,
     newPatterns: part.filter(s => s.newPattern).length,
@@ -201,6 +232,8 @@ w('')
 w('| slice | steps | moved | rest | returns/100 | changed returns | pauses/100 | first visits | new patterns | sleeps | moves between docs | distress | charge / steadiness / contact / effort |')
 w('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
 slices.forEach((s, k) => w(`| ${k + 1} | ${s.from}–${s.to - 1} | ${pct(s.moved)} | ${pct(s.rest)} | ${r(s.returnsPer100, 1)} | ${pct(s.changedReturns)} | ${r(s.pausesPer100, 1)} | ${s.firstVisits} | ${s.newPatterns} | ${s.sleeps} | ${pct(s.crossShare)} | ${r(s.distress)} | ${s.hidden.map(h => r(h, 2)).join(' / ')} |`))
+w('')
+w('_Changed returns: how often it read a place differently from the previous time it arrived there._')
 w('')
 w('## Favourite places')
 w('')

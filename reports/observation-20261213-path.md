@@ -1,5 +1,13 @@
 # Observation 2026-12-13: Olvasó's path as meaning
 
+> **Correction, 2026-12-24.** The share of "changed returns" in this report compared an arrival with the last moment of
+> the previous visit. For Olvasó that moment was usually a rest, and resting moments feel different from arriving ones
+> anywhere, so the number mostly counted rests. Compared like for like (arrival with previous arrival), Olvasó has no
+> lead over the random walker. The conclusions drawn from it (structural finding 2 and the
+> "rereading rather than looping" hypothesis) do not hold. Neither does "finds new places more efficiently" (finding 1):
+> at equal numbers of moves, both walkers reach equally many places.
+> The numbers below are left as they were measured. See `observation-20261224-controls.md`.
+
 Step 4 of the plan. Olvasó's walk is recorded as a path and read from the outside, following Attila's two notes
 (`References/olvaso_utvonal_mint_jelentes.md`, `References/olvaso_utvonal_haromretegu_reprezentacio.md`).
 Everything here is observer-only: nothing is fed back to Olvasó.

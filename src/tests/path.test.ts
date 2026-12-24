@@ -13,11 +13,24 @@ function path(script: Array<[string, number, number[], number]>): StatePoint[] {
 }
 
 describe('Path analysis', () => {
-  it('tells a mechanical return from a meaningful one', () => {
-    const m = analyzePath(path([['a', 0, [0, 0, 0], 1], ['b', 0, [1, 0, 0], 1], ['a', 0, [0, 0, 0], 1], ['b', 0, [1, 0, 0], 2]]))
+  it('compares a return with the previous arrival at that place', () => {
+    const at = (p: string, reading: number): [string, number, number[], number] => [p, 0, [p === 'a' ? 0 : 1, 0, 0], reading]
+    // start a, arrive b(1), back to a(1): the start was no arrival, then b(1) same, a(2) changed
+    const m = analyzePath(path([at('a', 1), at('b', 1), at('a', 1), at('b', 1), at('a', 2)]))
     const returns = m.events.filter(e => e.type === 'return')
-    expect(returns.map(e => e.meta.kind)).toEqual(['mechanical', 'meaningful'])
-    expect(m.signature.meaningfulReturnShare).toBe(0.5)
+    expect(returns.map(e => e.meta.kind)).toEqual(['first', 'same', 'changed'])
+    expect(returns.map(e => e.sourceStateId)).toEqual([0, 1, 2])
+    expect(m.signature.comparableReturns).toBe(2)
+    expect(m.signature.changedReturnShare).toBe(0.5)
+  })
+
+  it('does not count resting there as a changed return', () => {
+    const at = (p: string, reading: number): [string, number, number[], number] => [p, 0, [p === 'a' ? 0 : 1, 0, 0], reading]
+    // It always arrives at b as 1 and always leaves it resting as 9.
+    const m = analyzePath(path([at('a', 1), at('b', 1), at('b', 9), at('a', 1), at('b', 1), at('b', 9), at('a', 1), at('b', 1)]))
+    expect(m.signature.changedReturnShare).toBe(0)
+    // Away from the last moment there, not from the arrival.
+    expect(m.events.filter(e => e.type === 'return').map(e => e.meta.gap)).toEqual([3, 2, 3, 2])
   })
 
   it('finds pauses and whether it moved inside while still', () => {
@@ -71,5 +84,20 @@ describe('Path analysis', () => {
       return e.getPathModel().states.map(s => s.act).join(',')
     }
     expect(await run('wanting')).not.toEqual(await run('random'))
+  })
+
+  it('the rest-matched control rests as often as asked, and still moves at random', async () => {
+    const run = async (restShare: number) => {
+      const e = createEngine({ seed: 9, enableVisualization: false, bodyPolicy: 'rest-matched', restShare })
+      e.loadDocuments(SAMPLE_DOCS)
+      e.startSession()
+      for (let i = 0; i < 1000; i++) await e.step()
+      return e.getPathModel().states.slice(1).map(s => s.act)
+    }
+    const acts = await run(0.65)
+    expect(Math.abs(acts.filter(a => a === 'rest').length / acts.length - 0.65)).toBeLessThan(0.05)
+    expect(new Set(acts).size).toBeGreaterThan(4)
+    expect((await run(0)).includes('rest')).toBe(false)
+    expect(() => createEngine({ seed: 9, enableVisualization: false, bodyPolicy: 'rest-matched' })).toThrow('restShare')
   })
 })

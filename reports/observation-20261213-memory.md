@@ -1,5 +1,13 @@
 # Observation 2026-12-13 (2): a memory that keeps growing, 10,000-step lives, and a corpus unrelated to Olvasó
 
+> **Correction, 2026-12-24.** The share of "changed returns" in this report compared an arrival with the last moment of
+> the previous visit. For Olvasó that moment was usually a rest, and resting moments feel different from arriving ones
+> anywhere, so the number mostly counted rests. Compared like for like (arrival with previous arrival), Olvasó has no
+> lead over the random walker. The conclusions drawn from it (structural finding 2 and the first two
+> hypotheses) do not hold. "Wanting's inner world is richer" (finding 3) does not hold either: new patterns follow the
+> number of sleeps, and Olvasó sleeps more often.
+> The numbers below are left as they were measured. See `observation-20261224-controls.md`.
+
 This follows `observation-20261213-path.md` and covers all three of its follow-ups:
 
 - pattern memory that does not stop at 60,

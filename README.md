@@ -80,9 +80,12 @@ time, and position in the text), events (return, pause, turn, acceleration, slow
 (walk, return, reconnection, crossing between documents), topology (loops, branching) and a signature.
 It is observer-only. In the app:
 
-- **Események** shows the events on the crystal trail. Rings are returns: violet when the reading changed since the
-  last visit, grey when it did not. Halos are pauses: green when it moved inside while standing still. Orange
-  sparks are sharp turns, white flashes are thresholds.
+- **Események** shows the events on the crystal trail. Rings are returns: violet when it read the place
+  differently from the previous time it arrived there, grey when it did not. Halos are pauses: green when it moved inside while standing still. Orange
+  sparks are sharp turns, white flashes are thresholds. "Changed" is like for like: this arrival at a place against
+  the previous arrival there. The first version compared with the last moment of the previous visit, which for Olvasó
+  was usually a rest, and so mostly counted rests. In exports the share is now `changedReturnShare` (it was
+  `meaningfulReturnShare`). `npm run digest` recomputes old exports with the new measure.
 - The strip under the crystal plots position in the text against reading time, coloured by document. Blue columns
   are sleep.
 - **Mag (seed).** Each Start Session begins a new life with a random seed, shown beside the step count and
@@ -101,8 +104,13 @@ previous one. Without it every walk drifted forward: on a single text both Olvas
 the whole second half of a 40,000-step life in the last tenth of the text (7 seeds). With it, homes spread over
 the text. The body now has seven acts, so lives started before this change don't replay with the same seed.
 
-Observation runs, comparing the body's own choice with a random control on the same body:
-`OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. Report: `reports/observation-20261213-path.md`.
+Observation runs compare Olvasó with two controls on the same body:
+`OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. The **random walker** draws every act evenly from those
+offered. The **rest-matched walker** rests as often as Olvasó did with the same seed and draws only its moves at
+random. Olvasó differs from the random walker in two ways at once, it chooses differently and it rests much more, so
+a claim about its choices should hold against the rest-matched walker. That control matches how much Olvasó rests, not
+when. Report on these two changes: `reports/observation-20261224-controls.md`. Earlier reports:
+`reports/observation-20261213-path.md` and `-memory.md`, both with a correction at the top.
 With a body, the Hands' 1,000-act session cap is removed. It used to make every act fail silently after step 1,000.
 
 Pattern memory no longer stops at 60. Each night, sleep merges patterns that turned out to be the same and forgets
