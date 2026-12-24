@@ -6,10 +6,13 @@
  *
  * For each corpus and seed these walkers live STEPS steps on the same body
  * (WALKERS picks some of them; wanting always runs first):
- *   wanting         Olvasó: the body chooses the act, and the place by how it felt
+ *   wanting         Olvasó: the body chooses the act, and the place by what
+ *                   stays there did to how it feels
  *   place-chance    the body chooses the act, chance the place
- *   place-shuffled  the body chooses the act, and the place by the memory of
- *                   another, fixed place: firm habits without knowing places
+ *   place-borrowed  like wanting, but every stay is remembered with the outcome
+ *                   of another, random stay: habits without knowing places
+ *   place-arrival   the body chooses the act, and the place by how arriving
+ *                   there felt (Olvasó's first place memory)
  *   rest-matched    rests as often as the wanting life of the same seed did, and
  *                   draws only its moves uniformly
  *   random          acts drawn uniformly from the offered ones
@@ -18,7 +21,7 @@
  *
  * Writes the path signature plus a few body numbers to
  * reports/observe-runs-<TAG>.json. DUMP=<dir> also writes every life moment by
- * moment (place, act, reading, slept, distress) for closer analysis.
+ * moment (place, act, reading, slept, distress) and stay by stay for closer analysis.
  * Observer only: nothing here feeds back.
  */
 import { describe, it } from 'vitest'
@@ -32,9 +35,10 @@ const SEEDS = (process.env.SEEDS ?? '1,2,3,4,5').split(',').map(Number)
 const CORPORA = (process.env.CORPORA ?? 'sample,references').split(',')
 const DUMP = process.env.DUMP
 const WALKERS = {
-  'wanting': { bodyPolicy: 'wanting', placePolicy: 'memory' },
+  'wanting': { bodyPolicy: 'wanting', placePolicy: 'change' },
   'place-chance': { bodyPolicy: 'wanting', placePolicy: 'chance' },
-  'place-shuffled': { bodyPolicy: 'wanting', placePolicy: 'shuffled' },
+  'place-borrowed': { bodyPolicy: 'wanting', placePolicy: 'borrowed' },
+  'place-arrival': { bodyPolicy: 'wanting', placePolicy: 'arrival' },
   'rest-matched': { bodyPolicy: 'rest-matched', placePolicy: 'chance' },
   'random': { bodyPolicy: 'random', placePolicy: 'chance' }
 } as const
@@ -57,6 +61,7 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           const e = createEngine({ seed, enableVisualization: false, ...WALKERS[walker], restShare })
           e.loadDocuments(docs)
           e.startSession()
+          if (DUMP) e.recordStays()
           for (let i = 0; i < STEPS; i++) await e.step()
           const m = e.getPathModel()
           const body = e.getBodySnapshot()
@@ -115,7 +120,9 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           if (DUMP) {
             writeFileSync(join(DUMP, `${c}_${walker}_${seed}.json`), JSON.stringify({
               corpus: c, seed, policy: walker,
-              s: m.states.map(s => [s.passageId, s.act, s.reading, s.moved ? 1 : 0, s.slept ? 1 : 0, +s.distress.toFixed(3), s.textPosition])
+              s: m.states.map(s => [s.passageId, s.act, s.reading, s.moved ? 1 : 0, s.slept ? 1 : 0, +s.distress.toFixed(3), s.textPosition]),
+              // finished stays: place, arrival moment, what the place did, what is remembered of it
+              stays: e.getStays().map(s => [s.place, s.at, +s.effect.toFixed(5), +s.remembered.toFixed(5)])
             }))
           }
           // Progress goes to a file too: vitest holds console output until the end.

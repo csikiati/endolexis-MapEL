@@ -11,7 +11,7 @@ import { ProfileStore } from './context/profiles'
 import { WorldMapBuilder } from './context/map'
 import { ReaderCore, ReaderConfig, ReaderSnapshot } from './reader/core'
 import { ActionOutcome, ActionChoice, ActionOption } from './reader/actions'
-import { OlvasoBody, ACTS, BODY, BodyPolicy, BodySnapshot, PlacePolicy, SleepReport, softmax } from './body/olvaso'
+import { OlvasoBody, ACTS, BODY, BodyPolicy, BodySnapshot, PlacePolicy, SleepReport, StayRecord, softmax } from './body/olvaso'
 import { ReaderInput } from './context/collector'
 import { HandExecutor, GuardContext } from './hands/protocol'
 import { CoordinateResolver } from './hands/resolver'
@@ -62,9 +62,9 @@ export interface EngineConfig {
    */
   bodyPolicy: BodyPolicy
   /**
-   * Who picks the place once the act is chosen: its memory of how places felt,
-   * or one of the controls (chance, or the memory of another place). The two
-   * act controls always leave the place to chance.
+   * Who picks the place once the act is chosen: its memory of what places did
+   * to how it feels, or one of the comparisons (see PlacePolicy). The two act
+   * controls always leave the place to chance.
    */
   placePolicy: PlacePolicy
   /** For 'rest-matched': the share of moments to rest, taken from the Olvasó life it is compared with. */
@@ -158,7 +158,7 @@ export class EndolexisEngine {
       enableObserver: true,
       enableBody: true,
       bodyPolicy: 'wanting',
-      placePolicy: 'memory',
+      placePolicy: 'change',
       ...config
     }
 
@@ -716,7 +716,7 @@ export class EndolexisEngine {
     }
     const act = body.choose(byAct.map(list => list.length > 0))
     const list = byAct[act]
-    // Among the places this kind of act could lead to, the body picks by how they felt (or chance does, for the controls).
+    // Among the places this kind of act could lead to, the body picks by what they did to it (or chance does, for the controls).
     const option = list[body.choosePlace(list.map(o => o.targetPassageId), this.bodyPick())]
     const selected = { ...option, label: act === 0 ? 'Pihenés' : option.label }
 
@@ -860,10 +860,8 @@ export class EndolexisEngine {
     const touch = { connected: this.connectedness(this.reader.getCurrentPassageId()), failed: act > 0 && !technicalSuccess }
     const before = body.snapshot().patternsBorn
     const { felt } = body.live(act, x, touch)
-    // moved only says the act was answered; an arrival is at another place than before
     const here = this.reader.getCurrentPassageId()
-    const states = this.path.getStates()
-    if (here && states.length && states[states.length - 1].passageId !== here) body.rememberPlace(here, felt)
+    if (here) body.beAt(here, felt)
 
     this.recordPathPoint(body, choice.selectedOption.type, before)
 
@@ -892,6 +890,9 @@ export class EndolexisEngine {
 
   /** Observer view of the body (never fed back to Olvasó). */
   getBodySnapshot(): BodySnapshot | null { return this.body ? this.body.snapshot() : null }
+  /** Observer only: record every finished stay from now on, and read the record. */
+  recordStays(): void { if (this.body) this.body.keepStays = true }
+  getStays(): StayRecord[] { return this.body?.getStays() ?? [] }
   getLastSleep(): SleepReport | null { return this.lastSleep }
 
   // ---------------------------------------------------------------------------

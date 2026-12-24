@@ -68,8 +68,10 @@ export const BODY = {
   GMAX: 0.5,
   TRACE_MAX: 320,
   REPORT_LEN: 80,
-  /** A place's remembered feeling is a plain average at first, then follows new arrivals at this rate. */
+  /** What it remembers of a place is a plain average at first, then follows new stays at this rate. */
   PLACE_RATE: 0.1,
+  /** Until it has lived some stays, it expects its mood not to shift by itself. */
+  SHIFT_RIDGE: 0.01,
   /** Consecutive rests after which it falls asleep. */
   RESTS_TO_SLEEP: 16,
   /** After this many moments awake, the next rest becomes sleep. */
@@ -88,12 +90,25 @@ export type BodyPolicy = 'wanting' | 'random' | 'rest-matched'
 
 /**
  * Who picks the place, once the kind of act is chosen:
- *   memory    its own memory of how arriving at each place felt
+ *   change    its own memory of what a stay at each place did to how it feels
  *   chance    evenly among the places the act could lead to
- *   shuffled  like memory, but every place is judged by the memory of another,
- *             fixed place: habits as firm as Olvasó's, without knowing places
+ *   borrowed  like change, but every stay is remembered with the outcome of
+ *             another, random stay: as firm and as often corrected, knowing nothing
+ *   arrival   its memory of how arriving at each place felt (the first version,
+ *             which mostly stored the mood it brought there)
  */
-export type PlacePolicy = 'memory' | 'chance' | 'shuffled'
+export type PlacePolicy = 'change' | 'chance' | 'borrowed' | 'arrival'
+
+/** One finished stay at a place, for the observer's record. */
+export interface StayRecord {
+  place: string
+  /** The moment (age) it arrived. */
+  at: number
+  /** How much better it felt at the end than it expected from its mood and the length of the stay. */
+  effect: number
+  /** What it remembers of the stay: the effect, or for 'borrowed' another stay's. */
+  remembered: number
+}
 
 /** How much each act costs the body (feeds effort). */
 const ACT_COST: Record<BodyAct, number> = {
@@ -137,6 +152,26 @@ export const softmax = (v: number[]): number[] => {
   const e = v.map(x => Math.exp(x - m))
   const s = e.reduce((a, b) => a + b, 0)
   return e.map(x => x / s)
+}
+/** Solve the small symmetric system a·x = b (Gaussian elimination with pivoting). */
+function solve(a: number[][], b: number[]): number[] {
+  const n = b.length, m = a.map((row, i) => [...row, b[i]])
+  for (let c = 0; c < n; c++) {
+    let p = c
+    for (let r = c + 1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r
+    ;[m[c], m[p]] = [m[p], m[c]]
+    for (let r = c + 1; r < n; r++) {
+      const f = m[r][c] / m[c][c]
+      for (let k = c; k <= n; k++) m[r][k] -= f * m[c][k]
+    }
+  }
+  const x = new Array(n).fill(0)
+  for (let r = n - 1; r >= 0; r--) {
+    let v = m[r][n]
+    for (let k = r + 1; k < n; k++) v -= m[r][k] * x[k]
+    x[r] = v / m[r][r]
+  }
+  return x
 }
 const r3 = (x: number) => Math.round(x * 1000) / 1000
 
@@ -246,13 +281,23 @@ export class OlvasoBody {
   private policy: BodyPolicy
   private restShare: number
   private placePolicy: PlacePolicy
-  /** How bad it felt on arriving at each place: running average and number of arrivals. */
-  private placeFelt = new Map<string, { felt: number; n: number }>()
-  /** The same for arriving anywhere new: one expectation shared by all unknown places. */
-  private newPlaceFelt = { felt: 0, n: 0 }
-  /** 'shuffled' only: the place whose memory stands in for each place's own. */
-  private partner = new Map<string, string>()
-  private partnerRng: ORng
+  /**
+   * What it remembers of each place, as a running average: how much good a stay
+   * did it ('change', 'borrowed') or how arriving felt, negated ('arrival').
+   * Higher is better, on the scale of what it feels.
+   */
+  private placeMemory = new Map<string, { value: number; n: number }>()
+  /** The same for first stays anywhere: one expectation shared by all unknown places. */
+  private newPlace = { value: 0, n: 0 }
+  /** The stay it is in: how it felt before arriving and now, and whether a night makes it unusable. */
+  private stay: { place: string; at: number; before: number; now: number; moments: number; skip: boolean; sleptLast: boolean } | null = null
+  /** How its mood shifts over a stay by itself: least squares on mood and length, as normal equations. */
+  private shiftXX: number[][] = Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => (i === j ? BODY.SHIFT_RIDGE : 0)))
+  private shiftXY: number[] = [0, 0, 0, 0]
+  /** 'borrowed' only: outcomes to draw from, and the stream that draws. */
+  private outcomes: number[] = []
+  private borrowRng: ORng
+  private stays: StayRecord[] = []
   private actCounts: number[] = new Array(BODY.NA).fill(0)
 
   // Senses: a fixed random projection of the anonymous text vector, adapted to its own running spread.
@@ -271,14 +316,14 @@ export class OlvasoBody {
    * uniformly, so what is left between the two is choosing, not resting. It
    * matches how much Olvasó rests, not when.
    */
-  constructor(seed: number, policy: BodyPolicy = 'wanting', restShare?: number, placePolicy: PlacePolicy = 'memory') {
+  constructor(seed: number, policy: BodyPolicy = 'wanting', restShare?: number, placePolicy: PlacePolicy = 'change') {
     if (policy === 'rest-matched' && !(restShare !== undefined && restShare >= 0 && restShare <= 1)) {
       throw new Error("policy 'rest-matched' needs a restShare between 0 and 1")
     }
     this.policy = policy
     this.restShare = restShare ?? 0
     this.placePolicy = policy === 'wanting' ? placePolicy : 'chance'
-    this.partnerRng = new ORng((seed ^ 0x3c6ef372) >>> 0)
+    this.borrowRng = new ORng((seed ^ 0x3c6ef372) >>> 0)
     this.seed = seed >>> 0
     this.rng = new ORng(this.seed)
     const r = new ORng(this.seed ^ 0x5bd1e995)
@@ -576,50 +621,75 @@ export class OlvasoBody {
 
   /**
    * Which of the places the chosen act could lead to. It leans towards places
-   * where arriving felt better, on the same scale and with the same looseness
-   * as when it chooses acts (a reward is ten times the felt change). `u` in
-   * [0, 1) comes from the place-picking stream, apart from the body's own.
+   * it remembers better, on the same scale and with the same looseness as when
+   * it chooses acts (a reward is ten times the felt change). `u` in [0, 1)
+   * comes from the place-picking stream, apart from the body's own.
    */
   choosePlace(places: Array<string | null>, u: number): number {
     if (places.length < 2) return 0
     if (this.placePolicy === 'chance') return Math.floor(u * places.length)
-    const p = softmax(places.map(id => (-10 * this.expectedFelt(id)) / BODY.TEMP))
+    const value = (id: string | null) => ((id !== null && this.placeMemory.get(id)) || this.newPlace).value
+    const p = softmax(places.map(id => (10 * value(id)) / BODY.TEMP))
     let c = 0
     for (let i = 0; i < p.length; i++) { c += p[i]; if (u < c) return i }
     return p.length - 1
   }
 
-  /** How bad it expects arriving there to feel. */
-  private expectedFelt(id: string | null): number {
-    if (id === null || !this.placeFelt.has(id)) return this.newPlaceFelt.felt
-    const from = this.placePolicy === 'shuffled' ? this.partner.get(id) ?? id : id
-    return this.placeFelt.get(from)!.felt
+  /** Tell it where it is after each moment it lives, so that it can tell its stays apart. */
+  beAt(place: string, felt: number): void {
+    const s = this.stay
+    if (s && s.place === place) {
+      s.now = felt
+      s.moments++
+      s.sleptLast = false
+      return
+    }
+    if (s && !s.skip) this.endStay(s)
+    // The very first stay has no "before", and one begun right after a night
+    // has a "before" that sleep has already undone: neither can be judged.
+    this.stay = { place, at: this.age, before: s ? s.now : felt, now: felt, moments: 1, skip: !s || s.sleptLast, sleptLast: false }
+    if (this.placePolicy === 'arrival' && s) this.remember(place, -felt)
   }
 
   /**
-   * It has just arrived at a place: remember how that felt. Only arrivals
-   * count, because resting there feels different from arriving anywhere.
+   * It has left a place: how much better does it feel than before it came,
+   * beyond what its mood and the length of the stay would have brought anyway?
    */
-  rememberPlace(id: string, felt: number): void {
-    const follow = (m: { felt: number; n: number }) => {
-      m.n++
-      m.felt += Math.max(1 / m.n, BODY.PLACE_RATE) * (felt - m.felt)
+  private endStay(s: { place: string; at: number; before: number; now: number; moments: number }): void {
+    const l = Math.log(s.moments)
+    const x = [1, s.before, l, s.before * l]
+    const change = s.before - s.now
+    const beta = solve(this.shiftXX, this.shiftXY)
+    const effect = change - x.reduce((a, v, i) => a + v * beta[i], 0)
+    x.forEach((v, i) => {
+      this.shiftXY[i] += v * change
+      x.forEach((w, j) => { this.shiftXX[i][j] += v * w })
+    })
+    let remembered = effect
+    if (this.placePolicy === 'borrowed') {
+      if (this.outcomes.length) remembered = this.outcomes[Math.floor(this.borrowRng.next() * this.outcomes.length)]
+      this.outcomes.push(effect)
     }
-    let own = this.placeFelt.get(id)
+    if (this.placePolicy !== 'arrival') this.remember(s.place, remembered)
+    if (this.keepStays) this.stays.push({ place: s.place, at: s.at, effect, remembered })
+  }
+
+  private remember(place: string, value: number): void {
+    const follow = (m: { value: number; n: number }) => {
+      m.n++
+      m.value += Math.max(1 / m.n, BODY.PLACE_RATE) * (value - m.value)
+    }
+    let own = this.placeMemory.get(place)
     if (!own) {
-      follow(this.newPlaceFelt)
-      if (this.placePolicy === 'shuffled') {
-        const known = Array.from(this.placeFelt.keys())
-        if (known.length) {
-          const other = known[Math.floor(this.partnerRng.next() * known.length)]
-          this.partner.set(id, other)
-          if (!this.partner.has(other)) this.partner.set(other, id) // the very first place
-        }
-      }
-      this.placeFelt.set(id, (own = { felt: 0, n: 0 }))
+      follow(this.newPlace)
+      this.placeMemory.set(place, (own = { value: 0, n: 0 }))
     }
     follow(own)
   }
+
+  /** Observer only: every finished stay, recorded once `keepStays` is set. */
+  keepStays = false
+  getStays(): StayRecord[] { return this.stays }
 
   /** Live the moment that followed `act`: feel, learn, and learn what acting did. */
   live(act: number, x: number[], touch: WorldTouch): LiveResult {
@@ -713,6 +783,7 @@ export class OlvasoBody {
    */
   sleep(xCue: number[], ticks: number = BODY.SLEEP_TICKS): SleepReport | null {
     this.mode = 'asleep'
+    if (this.stay) this.stay.skip = this.stay.sleptLast = true // a night resets the body: no telling what the place did
     for (let t = 0; t < ticks; t++) this.sleepTick(xCue, t)
     this.sleeps++
     this.rests = 0
