@@ -105,19 +105,22 @@ the whole second half of a 40,000-step life in the last tenth of the text (7 see
 the text. The body now has seven acts, so lives started before this change don't replay with the same seed.
 
 **Choosing the place.** Olvasó chooses the kind of act and then, when the act could lead to several places, the place
-too. It remembers how bad it felt on arriving at each place (a running average of what it feels, never of the hidden
-quantities) and leans towards places that felt better. Places it has never been to share one expectation: how arriving
-somewhere new has usually felt. "Return" offers the last five different places it was at; before, it always led to
+too. It remembers what its stays at each place did to how it feels: how much better or worse it left than before it came,
+beyond what its mood and the length of the stay bring by themselves. It leans towards places that did it good. It uses
+only what it feels, never the hidden quantities. Places it has never been to share one expectation: what first stays
+have usually done. "Return" offers the last five different places it was at; before, it always led to
 the last-but-one newly discovered place. Lives started before this change don't replay with the same seed. The
-predictions made before the test, and how they came out: `reports/observation-20261224-place.md`.
+predictions made before the test, and how they came out: `reports/observation-20261224-change.md`. The first version
+remembered how arriving felt, which was mostly the mood it brought: `reports/observation-20261224-place.md`.
 
 Observation runs compare Olvasó with controls on the same body:
 `OBSERVE=1 npx vitest run scripts/observe-runs.test.ts`. The **random walker** draws every act evenly from those
 offered. The **rest-matched walker** rests as often as Olvasó did with the same seed and draws only its moves at
 random. Olvasó differs from the random walker in two ways at once, it chooses differently and it rests much more, so
 a claim about its choices should hold against the rest-matched walker. That control matches how much Olvasó rests, not
-when. Two more walkers choose their acts as Olvasó does: **place-chance** leaves the place to chance, and
-**place-shuffled** judges each place by the memory of another, fixed place. Report on these two changes: `reports/observation-20261224-controls.md`. Earlier reports:
+when. Three more walkers choose their acts as Olvasó does: **place-chance** leaves the place to chance,
+**place-borrowed** remembers every stay with the outcome of another, random stay, and **place-arrival** uses the first
+place memory. Report on these two changes: `reports/observation-20261224-controls.md`. Earlier reports:
 `reports/observation-20261213-path.md` and `-memory.md`, both with a correction at the top.
 With a body, the Hands' 1,000-act session cap is removed. It used to make every act fail silently after step 1,000.
 
