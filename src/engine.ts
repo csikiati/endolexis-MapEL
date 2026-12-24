@@ -11,7 +11,7 @@ import { ProfileStore } from './context/profiles'
 import { WorldMapBuilder } from './context/map'
 import { ReaderCore, ReaderConfig, ReaderSnapshot } from './reader/core'
 import { ActionOutcome, ActionChoice, ActionOption } from './reader/actions'
-import { OlvasoBody, ACTS, BODY, BodySnapshot, SleepReport, softmax } from './body/olvaso'
+import { OlvasoBody, ACTS, BODY, BodyPolicy, BodySnapshot, SleepReport, softmax } from './body/olvaso'
 import { ReaderInput } from './context/collector'
 import { HandExecutor, GuardContext } from './hands/protocol'
 import { CoordinateResolver } from './hands/resolver'
@@ -55,8 +55,14 @@ export interface EngineConfig {
   enableObserver: boolean
   /** Give Olvasó the endolexis body: it then chooses its own acts and sleeps instead of stopping. */
   enableBody: boolean
-  /** 'random' is the control: acts drawn uniformly among those offered. */
-  bodyPolicy: 'wanting' | 'random'
+  /**
+   * The controls: 'random' draws acts uniformly among those offered;
+   * 'rest-matched' rests with probability `restShare` and draws only its moves
+   * at random.
+   */
+  bodyPolicy: BodyPolicy
+  /** For 'rest-matched': the share of moments to rest, taken from the Olvasó life it is compared with. */
+  restShare?: number
   visualizationContainer?: HTMLElement
 }
 
@@ -158,7 +164,7 @@ export class EndolexisEngine {
     this.profileStore = new ProfileStore()
     this.worldMap = new WorldMapBuilder(96, 0.01)
     this.reader = new ReaderCore({ ...this.config.reader, seed: this.config.seed })
-    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed, this.config.bodyPolicy)
+    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed, this.config.bodyPolicy, this.config.restShare)
     this.pickState = EndolexisEngine.pickStart(this.config.seed)
 
     // Inject dependencies into reader
@@ -265,7 +271,7 @@ export class EndolexisEngine {
     this.reader.setCollector(this.collector)
     this.reader.setProfileStore(this.profileStore)
     this.reader.setWorldMap(this.worldMap)
-    this.body = this.config.enableBody ? new OlvasoBody(seed, this.config.bodyPolicy) : null
+    this.body = this.config.enableBody ? new OlvasoBody(seed, this.config.bodyPolicy, this.config.restShare) : null
     this.pickState = EndolexisEngine.pickStart(seed)
     if (this.traceRecorder && this.metricsComputer) {
       this.leakageDetector = createLeakageDetector(this.traceRecorder, this.collector)
@@ -973,7 +979,7 @@ export class EndolexisEngine {
         points: model.states.map(s => ({ t: s.readingTime, pos: s.textPosition, doc: s.documentIndex, moved: s.moved, slept: s.slept })),
         total: this.textOrder.size,
         marks: model.events
-          .filter(e => (e.type === 'return' && e.meta.kind === 'meaningful') || (e.type === 'threshold' && e.meta.space === 'text'))
+          .filter(e => (e.type === 'return' && e.meta.kind === 'changed') || (e.type === 'threshold' && e.meta.space === 'text'))
           .map(e => ({ t: e.t, type: e.type }))
       })
     }

@@ -81,6 +81,9 @@ export const HNAMES = ['charge', 'steadiness', 'contact', 'effort'] as const
 export const ACTS = ['rest', 'continue', 'structural_neighbor', 'reference_link', 'return', 'explore', 'look_back'] as const
 export type BodyAct = (typeof ACTS)[number]
 
+/** Who picks the acts: the body's own wanting, or one of the two controls. */
+export type BodyPolicy = 'wanting' | 'random' | 'rest-matched'
+
 /** How much each act costs the body (feeds effort). */
 const ACT_COST: Record<BodyAct, number> = {
   rest: 0,
@@ -229,7 +232,8 @@ export class OlvasoBody {
   private lastR: number | null = null
   private lastNov = 0
   private lastXi: number[] = []
-  private policy: 'wanting' | 'random'
+  private policy: BodyPolicy
+  private restShare: number
   private actCounts: number[] = new Array(BODY.NA).fill(0)
 
   // Senses: a fixed random projection of the anonymous text vector, adapted to its own running spread.
@@ -242,9 +246,18 @@ export class OlvasoBody {
   /**
    * `policy: 'random'` is the control: the same body, senses and learning, but
    * acts are drawn uniformly among those the world offers, ignoring its wanting.
+   * `policy: 'rest-matched'` is the second control. The random walker differs
+   * from Olvasó in two ways at once, it chooses differently and it rests much
+   * less. This one rests with probability `restShare` and draws only its moves
+   * uniformly, so what is left between the two is choosing, not resting. It
+   * matches how much Olvasó rests, not when.
    */
-  constructor(seed: number, policy: 'wanting' | 'random' = 'wanting') {
+  constructor(seed: number, policy: BodyPolicy = 'wanting', restShare?: number) {
+    if (policy === 'rest-matched' && !(restShare !== undefined && restShare >= 0 && restShare <= 1)) {
+      throw new Error("policy 'rest-matched' needs a restShare between 0 and 1")
+    }
     this.policy = policy
+    this.restShare = restShare ?? 0
     this.seed = seed >>> 0
     this.rng = new ORng(this.seed)
     const r = new ORng(this.seed ^ 0x5bd1e995)
@@ -522,6 +535,11 @@ export class OlvasoBody {
     if (this.mode === 'awake' && this.policy === 'random') {
       const offered = available.map((ok, a) => (ok ? a : -1)).filter(a => a >= 0)
       return offered[Math.floor(this.rng.next() * offered.length)] ?? 0
+    }
+    if (this.mode === 'awake' && this.policy === 'rest-matched') {
+      if (this.rng.next() < this.restShare) return 0
+      const moves = available.map((ok, a) => (ok ? a : -1)).filter(a => a > 0)
+      return moves[Math.floor(this.rng.next() * moves.length)] ?? 0
     }
     if (this.mode === 'awake' && this.belief && this.belief.length) {
       const v: number[] = []

@@ -71,7 +71,7 @@ function updateLife(force = false) {
   if (s.favourite) html += ` Kedvenc helye, ahová ${szor(s.favourite.returns)} tért vissza: <q>${esc(s.favourite.snippet)}</q> <span class="muted">(${partName(s.favourite.documentTitle)})</span>.`
   if (s.dwellsIn) html += ` Ideje ${Math.round(s.dwellsIn.share * 100)}%-át itt tölti: ${partName(s.dwellsIn.documentTitle)}${/[.?!]$/.test(s.dwellsIn.documentTitle) ? '' : '.'}`
   if (s.avoids) html += ` Kerülni látszik ezt: ${partName(s.avoids.documentTitle)}; ${s.avoids.known} helyét ismeri, ${s.avoids.visits ? `mégis csak ${szor(s.avoids.visits)} járt ott` : 'mégsem járt ott soha'}.`
-  if (s.steps > 50) html += ` Visszatéréseinek ${Math.round(s.changedReturnShare * 100)}%-ában már másként olvasta a helyet, mint előtte.`
+  if (s.steps > 50 && s.changedReturnShare !== null) html += ` Visszatéréseinek ${Math.round(s.changedReturnShare * 100)}%-ában másként olvasta a helyet, mint amikor előzőleg odaérkezett.`
   lifeStoryEl.innerHTML = html
   const u = view.understanding
   let uh = `<div>Most ${u.patternsNow} belső mintát különböztet meg <span class="muted">(eddig ${u.patternsBorn} született, ${u.merged} összeolvadt, ${u.forgotten} elfelejtődött)</span>. A legerősebbek az utóbbi időből:</div>`

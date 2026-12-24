@@ -31,7 +31,8 @@ export interface LifeStory {
   favourite: (PlaceInfo & { visits: number; returns: number }) | null
   dwellsIn: { documentTitle: string; share: number } | null
   avoids: { documentTitle: string; known: number; visits: number } | null
-  changedReturnShare: number
+  /** Share of returns read differently from the previous arrival there; null while there are none to compare. */
+  changedReturnShare: number | null
 }
 
 export interface UnderstoodPattern {
@@ -122,7 +123,7 @@ export function lifeStory(
     favourite,
     dwellsIn,
     avoids,
-    changedReturnShare: signature.meaningfulReturnShare,
+    changedReturnShare: signature.comparableReturns ? signature.changedReturnShare : null,
   }
 }
 

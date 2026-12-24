@@ -4,10 +4,18 @@
  *   OBSERVE=1 npx vitest run scripts/observe-runs.test.ts
  *   OBSERVE=1 STEPS=2000 SEEDS=1,2,3,4,5 CORPORA=sample,references npx vitest run scripts/observe-runs.test.ts
  *
- * For each corpus, seed and policy ('wanting' = the body chooses, 'random' =
- * the same body, but acts drawn uniformly from the offered ones) it walks
- * STEPS steps and writes the path signature plus a few body numbers to
- * reports/observe-runs-<date>.json. Observer only: nothing here feeds back.
+ * For each corpus and seed three walkers live STEPS steps on the same body:
+ *   wanting        the body chooses
+ *   random         acts drawn uniformly from the offered ones
+ *   rest-matched   rests as often as the wanting life of the same seed did, and
+ *                  draws only its moves uniformly
+ * A claim about what Olvasó chooses should hold against rest-matched; a
+ * difference from random alone may only be an effect of resting.
+ *
+ * Writes the path signature plus a few body numbers to
+ * reports/observe-runs-<TAG>.json. DUMP=<dir> also writes every life moment by
+ * moment (place, act, reading, slept, distress) for closer analysis.
+ * Observer only: nothing here feeds back.
  */
 import { describe, it } from 'vitest'
 import { writeFileSync, mkdirSync, appendFileSync } from 'node:fs'
@@ -18,23 +26,37 @@ import { corpus } from './corpora'
 const STEPS = Number(process.env.STEPS ?? 2000)
 const SEEDS = (process.env.SEEDS ?? '1,2,3,4,5').split(',').map(Number)
 const CORPORA = (process.env.CORPORA ?? 'sample,references').split(',')
+const DUMP = process.env.DUMP
+const POLICIES = ['wanting', 'random', 'rest-matched'] as const // wanting first: rest-matched needs its rest share
 const ROOT = join(__dirname, '..')
 
 describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
   it('walks every corpus × seed × policy', async () => {
+    if (DUMP) mkdirSync(DUMP, { recursive: true })
     mkdirSync(join(ROOT, 'reports'), { recursive: true })
     const out: unknown[] = []
     for (const c of CORPORA) {
       const docs = corpus(c)
       for (const seed of SEEDS) {
-        for (const bodyPolicy of ['wanting', 'random'] as const) {
+        let restShare = 0
+        for (const bodyPolicy of POLICIES) {
           const t0 = Date.now()
-          const e = createEngine({ seed, enableVisualization: false, bodyPolicy })
+          const e = createEngine({ seed, enableVisualization: false, bodyPolicy, restShare })
           e.loadDocuments(docs)
           e.startSession()
           for (let i = 0; i < STEPS; i++) await e.step()
           const m = e.getPathModel()
           const body = e.getBodySnapshot()
+          const lived = m.states.slice(1) // without the starting point, which is no act
+          const rested = lived.filter(s => s.act === 'rest').length / lived.length
+          if (bodyPolicy === 'wanting') restShare = rested
+          // Home: where it stood most often, as a place in its own document (0 = first, 1 = last).
+          const stood = new Map<string, number>()
+          m.states.forEach(s => stood.set(s.passageId, (stood.get(s.passageId) ?? 0) + 1))
+          const [homeId, homeMoments] = Array.from(stood.entries()).sort((a, b) => b[1] - a[1])[0]
+          const world = e.getTextWorld()
+          const homeDoc = world.getPassage(homeId)!.documentId
+          const inDoc = world.getPassagesByDocument(homeDoc).slice().sort((a, b) => a.span[0] - b.span[0] || b.span[1] - a.span[1])
           const total = e.getTextWorld().getAllDocuments()
             .reduce((n, d) => n + e.getTextWorld().getPassagesByDocument(d.documentId).length, 0)
           // How the walk changes over time: the run cut into ten equal slices.
@@ -43,10 +65,12 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           const share = (from: number, to: number) => {
             const part = m.events.filter(ev => ev.t >= from && ev.t < to)
             const ret = part.filter(ev => ev.type === 'return')
+            const comparable = ret.filter(ev => ev.meta.kind !== 'first')
             const states = m.states.slice(from, to)
             return {
               returnsPer100: +(100 * ret.length / (to - from)).toFixed(1),
-              meaningfulReturnShare: ret.length ? +(ret.filter(ev => ev.meta.kind === 'meaningful').length / ret.length).toFixed(3) : 0,
+              changedReturnShare: comparable.length ? +(comparable.filter(ev => ev.meta.kind === 'changed').length / comparable.length).toFixed(3) : 0,
+              distress: +(states.reduce((n, s) => n + s.distress, 0) / Math.max(1, states.length)).toFixed(4),
               moveShare: +(states.filter(s => s.moved).length / (to - from)).toFixed(3),
               restShare: +(states.filter(s => s.act === 'rest').length / (to - from)).toFixed(3),
               placesSeen: new Set(states.map(s => s.passageId)).size,
@@ -61,6 +85,13 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           const row = {
             corpus: c, seed, policy: bodyPolicy, steps: STEPS, passages: total,
             coverage: +(m.signature.places / total).toFixed(3),
+            restShare: +rested.toFixed(3),
+            distress: +(lived.reduce((n, s) => n + s.distress, 0) / lived.length).toFixed(4),
+            home: {
+              document: world.getDocument(homeDoc)?.title ?? '?',
+              position: +(inDoc.findIndex(p => p.passageId === homeId) / Math.max(1, inDoc.length - 1)).toFixed(3),
+              share: +(homeMoments / m.states.length).toFixed(3)
+            },
             sleeps: body?.sleeps ?? null, patterns: body?.patterns ?? null,
             patternsBorn: body?.patternsBorn ?? null, patternsMerged: body?.patternsMerged ?? null, patternsForgotten: body?.patternsForgotten ?? null,
             signature: m.signature,
@@ -68,6 +99,12 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
             seconds: +((Date.now() - t0) / 1000).toFixed(1)
           }
           out.push(row)
+          if (DUMP) {
+            writeFileSync(join(DUMP, `${c}_${bodyPolicy}_${seed}.json`), JSON.stringify({
+              corpus: c, seed, policy: bodyPolicy,
+              s: m.states.map(s => [s.passageId, s.act, s.reading, s.moved ? 1 : 0, s.slept ? 1 : 0, +s.distress.toFixed(3), s.textPosition])
+            }))
+          }
           // Progress goes to a file too: vitest holds console output until the end.
           appendFileSync(join(ROOT, 'reports', '.observe-progress.log'), JSON.stringify({ corpus: c, seed, policy: bodyPolicy, coverage: row.coverage, seconds: row.seconds }) + '\n')
           console.log(JSON.stringify({ corpus: c, seed, policy: bodyPolicy, coverage: row.coverage, seconds: row.seconds }))
