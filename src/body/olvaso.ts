@@ -68,6 +68,8 @@ export const BODY = {
   GMAX: 0.5,
   TRACE_MAX: 320,
   REPORT_LEN: 80,
+  /** A place's remembered feeling is a plain average at first, then follows new arrivals at this rate. */
+  PLACE_RATE: 0.1,
   /** Consecutive rests after which it falls asleep. */
   RESTS_TO_SLEEP: 16,
   /** After this many moments awake, the next rest becomes sleep. */
@@ -83,6 +85,15 @@ export type BodyAct = (typeof ACTS)[number]
 
 /** Who picks the acts: the body's own wanting, or one of the two controls. */
 export type BodyPolicy = 'wanting' | 'random' | 'rest-matched'
+
+/**
+ * Who picks the place, once the kind of act is chosen:
+ *   memory    its own memory of how arriving at each place felt
+ *   chance    evenly among the places the act could lead to
+ *   shuffled  like memory, but every place is judged by the memory of another,
+ *             fixed place: habits as firm as Olvasó's, without knowing places
+ */
+export type PlacePolicy = 'memory' | 'chance' | 'shuffled'
 
 /** How much each act costs the body (feeds effort). */
 const ACT_COST: Record<BodyAct, number> = {
@@ -234,6 +245,14 @@ export class OlvasoBody {
   private lastXi: number[] = []
   private policy: BodyPolicy
   private restShare: number
+  private placePolicy: PlacePolicy
+  /** How bad it felt on arriving at each place: running average and number of arrivals. */
+  private placeFelt = new Map<string, { felt: number; n: number }>()
+  /** The same for arriving anywhere new: one expectation shared by all unknown places. */
+  private newPlaceFelt = { felt: 0, n: 0 }
+  /** 'shuffled' only: the place whose memory stands in for each place's own. */
+  private partner = new Map<string, string>()
+  private partnerRng: ORng
   private actCounts: number[] = new Array(BODY.NA).fill(0)
 
   // Senses: a fixed random projection of the anonymous text vector, adapted to its own running spread.
@@ -252,12 +271,14 @@ export class OlvasoBody {
    * uniformly, so what is left between the two is choosing, not resting. It
    * matches how much Olvasó rests, not when.
    */
-  constructor(seed: number, policy: BodyPolicy = 'wanting', restShare?: number) {
+  constructor(seed: number, policy: BodyPolicy = 'wanting', restShare?: number, placePolicy: PlacePolicy = 'memory') {
     if (policy === 'rest-matched' && !(restShare !== undefined && restShare >= 0 && restShare <= 1)) {
       throw new Error("policy 'rest-matched' needs a restShare between 0 and 1")
     }
     this.policy = policy
     this.restShare = restShare ?? 0
+    this.placePolicy = policy === 'wanting' ? placePolicy : 'chance'
+    this.partnerRng = new ORng((seed ^ 0x3c6ef372) >>> 0)
     this.seed = seed >>> 0
     this.rng = new ORng(this.seed)
     const r = new ORng(this.seed ^ 0x5bd1e995)
@@ -551,6 +572,53 @@ export class OlvasoBody {
     }
     if (!available[act]) act = 0
     return act
+  }
+
+  /**
+   * Which of the places the chosen act could lead to. It leans towards places
+   * where arriving felt better, on the same scale and with the same looseness
+   * as when it chooses acts (a reward is ten times the felt change). `u` in
+   * [0, 1) comes from the place-picking stream, apart from the body's own.
+   */
+  choosePlace(places: Array<string | null>, u: number): number {
+    if (places.length < 2) return 0
+    if (this.placePolicy === 'chance') return Math.floor(u * places.length)
+    const p = softmax(places.map(id => (-10 * this.expectedFelt(id)) / BODY.TEMP))
+    let c = 0
+    for (let i = 0; i < p.length; i++) { c += p[i]; if (u < c) return i }
+    return p.length - 1
+  }
+
+  /** How bad it expects arriving there to feel. */
+  private expectedFelt(id: string | null): number {
+    if (id === null || !this.placeFelt.has(id)) return this.newPlaceFelt.felt
+    const from = this.placePolicy === 'shuffled' ? this.partner.get(id) ?? id : id
+    return this.placeFelt.get(from)!.felt
+  }
+
+  /**
+   * It has just arrived at a place: remember how that felt. Only arrivals
+   * count, because resting there feels different from arriving anywhere.
+   */
+  rememberPlace(id: string, felt: number): void {
+    const follow = (m: { felt: number; n: number }) => {
+      m.n++
+      m.felt += Math.max(1 / m.n, BODY.PLACE_RATE) * (felt - m.felt)
+    }
+    let own = this.placeFelt.get(id)
+    if (!own) {
+      follow(this.newPlaceFelt)
+      if (this.placePolicy === 'shuffled') {
+        const known = Array.from(this.placeFelt.keys())
+        if (known.length) {
+          const other = known[Math.floor(this.partnerRng.next() * known.length)]
+          this.partner.set(id, other)
+          if (!this.partner.has(other)) this.partner.set(other, id) // the very first place
+        }
+      }
+      this.placeFelt.set(id, (own = { felt: 0, n: 0 }))
+    }
+    follow(own)
   }
 
   /** Live the moment that followed `act`: feel, learn, and learn what acting did. */

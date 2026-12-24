@@ -8,7 +8,7 @@ import { LearningEngine } from './learning'
 import { UncertaintyEstimator } from './uncertainty'
 import { ReaderMemory } from './memory'
 import { Discriminator } from './discrimination'
-import { ActionSelector, ActionChoice, ActionOutcome, ActionOption } from './actions'
+import { ActionSelector, ActionChoice, ActionOutcome, ActionOption, RETURN_PLACES } from './actions'
 import { WorldMapBuilder } from '../context/map'
 import { TextWorld } from '../textworld'
 import { TextProcessors } from '../text_processors'
@@ -72,6 +72,8 @@ export class ReaderCore {
   private currentPassageId: string | null = null
   private currentObservation: ReaderInput | null = null
   private visitedPassages: Set<string> = new Set()
+  /** The different places it was at last, latest first (the present one included). */
+  private recentPlaces: string[] = []
   private sessionStartTime: number = Date.now()
 
   constructor(config: Partial<ReaderConfig> = {}) {
@@ -211,6 +213,7 @@ export class ReaderCore {
     this.currentPassageId = passageId
     this.currentObservation = anonymousObservation
     this.visitedPassages.add(passageId)
+    this.recentPlaces = [passageId, ...this.recentPlaces.filter(p => p !== passageId)].slice(0, RETURN_PLACES + 1)
 
     return anonymousObservation
   }
@@ -270,7 +273,7 @@ export class ReaderCore {
       return null
     }
 
-    return this.actionSelector.selectAction(this.currentObservation, this.currentPassageId, this.visitedPassages)
+    return this.actionSelector.selectAction(this.currentObservation, this.currentPassageId, this.visitedPassages, this.recentPlaces)
   }
 
   async executeAction(choice: ActionChoice): Promise<ActionOutcome> {
@@ -345,6 +348,7 @@ export class ReaderCore {
   getCurrentPassageId(): string | null { return this.currentPassageId }
   getCurrentObservation(): ReaderInput | null { return this.currentObservation }
   getVisitedPassages(): string[] { return Array.from(this.visitedPassages) }
+  getRecentPlaces(): string[] { return this.recentPlaces.slice() }
 
   // ---------------------------------------------------------------------------
   // Snapshot
@@ -389,6 +393,7 @@ export class ReaderCore {
     this.currentPassageId = null
     this.currentObservation = null
     this.visitedPassages.clear()
+    this.recentPlaces = []
     this.sessionStartTime = Date.now()
   }
 
@@ -406,6 +411,7 @@ export class ReaderCore {
       actionSelector: this.actionSelector?.toJSON(),
       currentPassageId: this.currentPassageId,
       visitedPassages: Array.from(this.visitedPassages),
+      recentPlaces: this.recentPlaces,
       sessionStartTime: this.sessionStartTime
     })
   }
@@ -422,6 +428,7 @@ export class ReaderCore {
     }
     reader.currentPassageId = data.currentPassageId
     reader.visitedPassages = new Set(data.visitedPassages)
+    reader.recentPlaces = data.recentPlaces ?? []
     reader.sessionStartTime = data.sessionStartTime
     return reader
   }

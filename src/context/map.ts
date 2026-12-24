@@ -63,6 +63,9 @@ export interface NavigationContext {
 
 export class WorldMapBuilder {
   private map: WorldMap
+  /** Lookups for large worlds: nodes by passage, and each node's edges in the order they were made. */
+  private byPassage = new Map<string, MapNode>()
+  private edgesOf = new Map<string, MapEdge[]>()
   private readonly initialDimensions: number
   private readonly learningRate: number
 
@@ -93,7 +96,7 @@ export class WorldMapBuilder {
   // ============================================================================
 
   ensureNode(passageId: string, profileId: string, observation: ReaderInput): MapNode {
-    let node = Array.from(this.map.nodes.values()).find(n => n.passageId === passageId)
+    let node = this.byPassage.get(passageId)
     
     if (!node) {
       // Initialize position from observation vector (first N dimensions)
@@ -112,7 +115,7 @@ export class WorldMapBuilder {
         clusterId: null,
         centrality: 0
       }
-      this.map.nodes.set(node.nodeId, node)
+      this.addNode(node)
     }
 
     // Update visit info
@@ -123,8 +126,22 @@ export class WorldMapBuilder {
     return node
   }
 
+  private addNode(node: MapNode): void {
+    this.map.nodes.set(node.nodeId, node)
+    this.byPassage.set(node.passageId, node)
+  }
+
+  private addEdge(edge: MapEdge): void {
+    this.map.edges.set(edge.edgeId, edge)
+    for (const id of new Set([edge.sourceId, edge.targetId])) {
+      const list = this.edgesOf.get(id)
+      if (list) list.push(edge)
+      else this.edgesOf.set(id, [edge])
+    }
+  }
+
   getNodeByPassage(passageId: string): MapNode | undefined {
-    return Array.from(this.map.nodes.values()).find(n => n.passageId === passageId)
+    return this.byPassage.get(passageId)
   }
 
   /**
@@ -166,7 +183,7 @@ export class WorldMapBuilder {
       clusterId: null,
       centrality: 0
     }
-    this.map.nodes.set(node.nodeId, node)
+    this.addNode(node)
     return node
   }
 
@@ -180,7 +197,7 @@ export class WorldMapBuilder {
 
   ensureEdge(sourceId: string, targetId: string, relationTypes: string[] = [], weight: number = 1): MapEdge {
     // Check if edge exists (either direction)
-    let edge = Array.from(this.map.edges.values()).find(
+    let edge = this.getAllEdges(sourceId).find(
       e => (e.sourceId === sourceId && e.targetId === targetId) ||
            (e.sourceId === targetId && e.targetId === sourceId)
     )
@@ -197,7 +214,7 @@ export class WorldMapBuilder {
         isBidirectional: false,
         predictiveness: 0
       }
-      this.map.edges.set(edge.edgeId, edge)
+      this.addEdge(edge)
     } else {
       // Update existing edge
       edge.weight = Math.max(edge.weight, weight)
@@ -212,7 +229,7 @@ export class WorldMapBuilder {
   }
 
   recordTraversal(sourceId: string, targetId: string): void {
-    const edge = Array.from(this.map.edges.values()).find(
+    const edge = this.getAllEdges(sourceId).find(
       e => e.sourceId === sourceId && e.targetId === targetId
     )
     if (edge) {
@@ -230,9 +247,7 @@ export class WorldMapBuilder {
   }
 
   getAllEdges(nodeId: string): MapEdge[] {
-    return Array.from(this.map.edges.values()).filter(
-      e => e.sourceId === nodeId || e.targetId === nodeId
-    )
+    return this.edgesOf.get(nodeId)?.slice() ?? []
   }
 
   // ============================================================================
@@ -467,8 +482,8 @@ export class WorldMapBuilder {
   static fromJSON(json: string): WorldMapBuilder {
     const data = JSON.parse(json)
     const builder = new WorldMapBuilder(data.dimensionCount)
-    builder.map.nodes = new Map(data.nodes)
-    builder.map.edges = new Map(data.edges)
+    for (const [, node] of data.nodes as Array<[string, MapNode]>) builder.addNode(node)
+    for (const [, edge] of data.edges as Array<[string, MapEdge]>) builder.addEdge(edge)
     builder.map.isGeometric = data.isGeometric
     builder.map.lastUpdated = data.lastUpdated
     builder.map.version = data.version
