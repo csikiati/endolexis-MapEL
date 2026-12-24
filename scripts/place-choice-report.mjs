@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
- * The five written predictions about place choice, judged on dumped lives.
+ * The five written predictions about the first place memory, judged on dumped
+ * lives. Its walker place-shuffled exists only in the code of PR 15; kept as
+ * the record of how that test was judged. The later test: place-change-report.mjs.
  *
  *   node scripts/place-choice-report.mjs <dir>
  *

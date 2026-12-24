@@ -6,6 +6,9 @@ approved before anything was built: [plan and predictions](https://claude.ai/art
 **Outcome: choosing the place does not make its life better in general, and there is no sign of taste.** Three of the
 five predictions held. The two that expected a gain in well-being did not.
 
+> The memory described here was replaced the same day: see `observation-20261224-change.md`. The shuffled walker exists
+> only in the code of PR 15.
+
 ## What was built
 
 - **Return** offers the last five different places it was at, for every walker.
