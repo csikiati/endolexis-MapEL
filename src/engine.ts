@@ -11,7 +11,7 @@ import { ProfileStore } from './context/profiles'
 import { WorldMapBuilder } from './context/map'
 import { ReaderCore, ReaderConfig, ReaderSnapshot } from './reader/core'
 import { ActionOutcome, ActionChoice, ActionOption } from './reader/actions'
-import { OlvasoBody, ACTS, BODY, BodyPolicy, BodySnapshot, SleepReport, softmax } from './body/olvaso'
+import { OlvasoBody, ACTS, BODY, BodyPolicy, BodySnapshot, PlacePolicy, SleepReport, softmax } from './body/olvaso'
 import { ReaderInput } from './context/collector'
 import { HandExecutor, GuardContext } from './hands/protocol'
 import { CoordinateResolver } from './hands/resolver'
@@ -61,6 +61,12 @@ export interface EngineConfig {
    * at random.
    */
   bodyPolicy: BodyPolicy
+  /**
+   * Who picks the place once the act is chosen: its memory of how places felt,
+   * or one of the controls (chance, or the memory of another place). The two
+   * act controls always leave the place to chance.
+   */
+  placePolicy: PlacePolicy
   /** For 'rest-matched': the share of moments to rest, taken from the Olvasó life it is compared with. */
   restShare?: number
   visualizationContainer?: HTMLElement
@@ -152,6 +158,7 @@ export class EndolexisEngine {
       enableObserver: true,
       enableBody: true,
       bodyPolicy: 'wanting',
+      placePolicy: 'memory',
       ...config
     }
 
@@ -164,7 +171,7 @@ export class EndolexisEngine {
     this.profileStore = new ProfileStore()
     this.worldMap = new WorldMapBuilder(96, 0.01)
     this.reader = new ReaderCore({ ...this.config.reader, seed: this.config.seed })
-    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed, this.config.bodyPolicy, this.config.restShare)
+    if (this.config.enableBody) this.body = new OlvasoBody(this.config.seed, this.config.bodyPolicy, this.config.restShare, this.config.placePolicy)
     this.pickState = EndolexisEngine.pickStart(this.config.seed)
 
     // Inject dependencies into reader
@@ -271,7 +278,7 @@ export class EndolexisEngine {
     this.reader.setCollector(this.collector)
     this.reader.setProfileStore(this.profileStore)
     this.reader.setWorldMap(this.worldMap)
-    this.body = this.config.enableBody ? new OlvasoBody(seed, this.config.bodyPolicy, this.config.restShare) : null
+    this.body = this.config.enableBody ? new OlvasoBody(seed, this.config.bodyPolicy, this.config.restShare, this.config.placePolicy) : null
     this.pickState = EndolexisEngine.pickStart(seed)
     if (this.traceRecorder && this.metricsComputer) {
       this.leakageDetector = createLeakageDetector(this.traceRecorder, this.collector)
@@ -698,7 +705,7 @@ export class EndolexisEngine {
     if (!selector || !observation || !passageId) return null
 
     const visited = new Set(this.reader.getVisitedPassages())
-    const options = selector.generateOptions(observation, passageId, visited)
+    const options = selector.generateOptions(observation, passageId, visited, this.reader.getRecentPlaces())
     const byAct: ActionOption[][] = ACTS.map(a =>
       a === 'rest' ? options.filter(o => o.type === 'wait') : options.filter(o => o.type === a))
     if (!byAct[0].length) {
@@ -709,10 +716,8 @@ export class EndolexisEngine {
     }
     const act = body.choose(byAct.map(list => list.length > 0))
     const list = byAct[act]
-    // Among options of one kind, prefer places not yet visited; the body chose the kind, not the place.
-    const fresh = list.filter(o => !o.metadata.isVisited)
-    const pool = fresh.length ? fresh : list
-    const option = pool[Math.floor(this.bodyPick() * pool.length)]
+    // Among the places this kind of act could lead to, the body picks by how they felt (or chance does, for the controls).
+    const option = list[body.choosePlace(list.map(o => o.targetPassageId), this.bodyPick())]
     const selected = { ...option, label: act === 0 ? 'Pihenés' : option.label }
 
     const scores = options.map(o => (o.actionId === option.actionId ? 1 : 0))
@@ -854,7 +859,11 @@ export class EndolexisEngine {
     const x = body.sense(observation.combinedVector, moved ? 1 : 0, jump)
     const touch = { connected: this.connectedness(this.reader.getCurrentPassageId()), failed: act > 0 && !technicalSuccess }
     const before = body.snapshot().patternsBorn
-    body.live(act, x, touch)
+    const { felt } = body.live(act, x, touch)
+    // moved only says the act was answered; an arrival is at another place than before
+    const here = this.reader.getCurrentPassageId()
+    const states = this.path.getStates()
+    if (here && states.length && states[states.length - 1].passageId !== here) body.rememberPlace(here, felt)
 
     this.recordPathPoint(body, choice.selectedOption.type, before)
 

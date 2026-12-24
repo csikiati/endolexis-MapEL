@@ -67,6 +67,9 @@ export interface ActionOutcome {
   newObservation: ReaderInput | null
 }
 
+/** "Return" offers this many of the last different places it was at. */
+export const RETURN_PLACES = 5
+
 export interface ActionSelectorConfig {
   temperature: number // Softmax temperature
   explorationRate: number // Epsilon for epsilon-greedy
@@ -101,7 +104,10 @@ export class ActionSelector {
       pressureThreshold: 0.1,
       uncertaintyThreshold: 0.9,
       minOptions: 2,
-      maxOptions: 9, // one more than before look_back, so the other options keep their room
+      // Room for everything a place can offer: continue, look back, 4 neighbours,
+      // 3 links, RETURN_PLACES returns, 3 to explore, stop and wait. A shorter
+      // list silently cut returns and exploring wherever links were many.
+      maxOptions: 14 + RETURN_PLACES,
       ...config
     }
     let rngState = Date.now()
@@ -118,7 +124,8 @@ export class ActionSelector {
   generateOptions(
     currentObservation: ReaderInput,
     currentPassageId: string,
-    visitedPassages: Set<string>
+    visitedPassages: Set<string>,
+    recentPlaces: string[]
   ): ActionOption[] {
     const options: ActionOption[] = []
     const navContext = this.worldMap.getNavigationContext(
@@ -142,8 +149,7 @@ export class ActionSelector {
     options.push(...referenceOptions)
 
     // 4. Return to previous
-    const returnOption = this.createReturnOption(visitedPassages)
-    if (returnOption) options.push(returnOption)
+    options.push(...this.createReturnOptions(currentPassageId, recentPlaces))
 
     // 5. Explore unvisited neighbors
     const exploreOptions = this.createExploreOptions(navContext, visitedPassages)
@@ -245,21 +251,20 @@ export class ActionSelector {
     return options.slice(0, 3)
   }
 
-  private createReturnOption(visited: Set<string>): ActionOption | null {
-    if (visited.size < 2) return null
-
-    // Return to most recent non-current
-    const visitedArray = Array.from(visited)
-    const targetId = visitedArray[visitedArray.length - 2] // Previous
-    
-    return {
+  /**
+   * Back to one of the last different places it was at, latest first. (Before,
+   * "return" always led to the last-but-one newly discovered place, which
+   * stands still once nothing new is found and so made a home by itself.)
+   */
+  private createReturnOptions(currentPassageId: string, recentPlaces: string[]): ActionOption[] {
+    return recentPlaces.filter(p => p !== currentPassageId).slice(0, RETURN_PLACES).map(targetPassageId => ({
       actionId: `act_return_${uuidv4().slice(0, 6)}`,
       type: 'return',
-      targetPassageId: targetId,
-      label: 'Return to previous passage',
+      targetPassageId,
+      label: 'Return to an earlier place',
       features: this.encodeActionFeatures('return', true, 0.8),
       metadata: { relationType: 'return', confidence: 0.8, distance: 0, isVisited: true }
-    }
+    }))
   }
 
   private createExploreOptions(navContext: NavigationContext, visited: Set<string>): ActionOption[] {
@@ -331,10 +336,11 @@ export class ActionSelector {
   selectAction(
     currentObservation: ReaderInput,
     currentPassageId: string,
-    visitedPassages: Set<string>
+    visitedPassages: Set<string>,
+    recentPlaces: string[]
   ): ActionChoice {
     const state = this.stateManager.getState()
-    const options = this.generateOptions(currentObservation, currentPassageId, visitedPassages)
+    const options = this.generateOptions(currentObservation, currentPassageId, visitedPassages, recentPlaces)
     
     if (options.length < this.config.minOptions) {
       // Add dummy options if needed

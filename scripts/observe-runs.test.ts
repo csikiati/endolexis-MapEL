@@ -4,11 +4,15 @@
  *   OBSERVE=1 npx vitest run scripts/observe-runs.test.ts
  *   OBSERVE=1 STEPS=2000 SEEDS=1,2,3,4,5 CORPORA=sample,references npx vitest run scripts/observe-runs.test.ts
  *
- * For each corpus and seed three walkers live STEPS steps on the same body:
- *   wanting        the body chooses
- *   random         acts drawn uniformly from the offered ones
- *   rest-matched   rests as often as the wanting life of the same seed did, and
- *                  draws only its moves uniformly
+ * For each corpus and seed these walkers live STEPS steps on the same body
+ * (WALKERS picks some of them; wanting always runs first):
+ *   wanting         Olvasó: the body chooses the act, and the place by how it felt
+ *   place-chance    the body chooses the act, chance the place
+ *   place-shuffled  the body chooses the act, and the place by the memory of
+ *                   another, fixed place: firm habits without knowing places
+ *   rest-matched    rests as often as the wanting life of the same seed did, and
+ *                   draws only its moves uniformly
+ *   random          acts drawn uniformly from the offered ones
  * A claim about what Olvasó chooses should hold against rest-matched; a
  * difference from random alone may only be an effect of resting.
  *
@@ -27,7 +31,16 @@ const STEPS = Number(process.env.STEPS ?? 2000)
 const SEEDS = (process.env.SEEDS ?? '1,2,3,4,5').split(',').map(Number)
 const CORPORA = (process.env.CORPORA ?? 'sample,references').split(',')
 const DUMP = process.env.DUMP
-const POLICIES = ['wanting', 'random', 'rest-matched'] as const // wanting first: rest-matched needs its rest share
+const WALKERS = {
+  'wanting': { bodyPolicy: 'wanting', placePolicy: 'memory' },
+  'place-chance': { bodyPolicy: 'wanting', placePolicy: 'chance' },
+  'place-shuffled': { bodyPolicy: 'wanting', placePolicy: 'shuffled' },
+  'rest-matched': { bodyPolicy: 'rest-matched', placePolicy: 'chance' },
+  'random': { bodyPolicy: 'random', placePolicy: 'chance' }
+} as const
+const ASKED = process.env.WALKERS?.split(',')
+// wanting first and always: rest-matched needs its rest share
+const POLICIES = (Object.keys(WALKERS) as Array<keyof typeof WALKERS>).filter(w => w === 'wanting' || !ASKED || ASKED.includes(w))
 const ROOT = join(__dirname, '..')
 
 describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
@@ -39,9 +52,9 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
       const docs = corpus(c)
       for (const seed of SEEDS) {
         let restShare = 0
-        for (const bodyPolicy of POLICIES) {
+        for (const walker of POLICIES) {
           const t0 = Date.now()
-          const e = createEngine({ seed, enableVisualization: false, bodyPolicy, restShare })
+          const e = createEngine({ seed, enableVisualization: false, ...WALKERS[walker], restShare })
           e.loadDocuments(docs)
           e.startSession()
           for (let i = 0; i < STEPS; i++) await e.step()
@@ -49,7 +62,7 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           const body = e.getBodySnapshot()
           const lived = m.states.slice(1) // without the starting point, which is no act
           const rested = lived.filter(s => s.act === 'rest').length / lived.length
-          if (bodyPolicy === 'wanting') restShare = rested
+          if (walker === 'wanting') restShare = rested
           // Home: where it stood most often, as a place in its own document (0 = first, 1 = last).
           const stood = new Map<string, number>()
           m.states.forEach(s => stood.set(s.passageId, (stood.get(s.passageId) ?? 0) + 1))
@@ -83,7 +96,7 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           const tenth = Math.floor(m.states.length / 10)
           const deciles = Array.from({ length: 10 }, (_, i) => share(i * tenth, i === 9 ? m.states.length : (i + 1) * tenth))
           const row = {
-            corpus: c, seed, policy: bodyPolicy, steps: STEPS, passages: total,
+            corpus: c, seed, policy: walker, steps: STEPS, passages: total,
             coverage: +(m.signature.places / total).toFixed(3),
             restShare: +rested.toFixed(3),
             distress: +(lived.reduce((n, s) => n + s.distress, 0) / lived.length).toFixed(4),
@@ -100,14 +113,14 @@ describe.skipIf(!process.env.OBSERVE)('observation runs', () => {
           }
           out.push(row)
           if (DUMP) {
-            writeFileSync(join(DUMP, `${c}_${bodyPolicy}_${seed}.json`), JSON.stringify({
-              corpus: c, seed, policy: bodyPolicy,
+            writeFileSync(join(DUMP, `${c}_${walker}_${seed}.json`), JSON.stringify({
+              corpus: c, seed, policy: walker,
               s: m.states.map(s => [s.passageId, s.act, s.reading, s.moved ? 1 : 0, s.slept ? 1 : 0, +s.distress.toFixed(3), s.textPosition])
             }))
           }
           // Progress goes to a file too: vitest holds console output until the end.
-          appendFileSync(join(ROOT, 'reports', '.observe-progress.log'), JSON.stringify({ corpus: c, seed, policy: bodyPolicy, coverage: row.coverage, seconds: row.seconds }) + '\n')
-          console.log(JSON.stringify({ corpus: c, seed, policy: bodyPolicy, coverage: row.coverage, seconds: row.seconds }))
+          appendFileSync(join(ROOT, 'reports', '.observe-progress.log'), JSON.stringify({ corpus: c, seed, policy: walker, coverage: row.coverage, seconds: row.seconds }) + '\n')
+          console.log(JSON.stringify({ corpus: c, seed, policy: walker, coverage: row.coverage, seconds: row.seconds }))
         }
       }
     }
