@@ -1,5 +1,5 @@
 /** Corpora for the observation runs (observer-side tooling, not part of the app). */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { SAMPLE_DOCS } from '../src/sample_docs'
 
@@ -27,15 +27,22 @@ function literature() {
   return docs
 }
 
+const markdown = (dir: string) => readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => ({
+  title: f.replace(/\.md$/, ''),
+  content: readFileSync(join(dir, f), 'utf-8'),
+  metadata: { source: f }
+}))
+
+/**
+ * 'sample', 'literature', 'references', or the name of a folder of .md files in
+ * TEXTS=<dir>, for private texts that must stay outside the repository.
+ */
 export function corpus(name: string) {
   if (name === 'sample') return SAMPLE_DOCS
   if (name === 'literature') return literature()
   // 'references': Attila's own Hungarian notes on Olvasó: a larger, real, heading-structured corpus.
-  const dir = join(ROOT, 'References')
-  return readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => ({
-    title: f.replace(/\.md$/, ''),
-    content: readFileSync(join(dir, f), 'utf-8'),
-    metadata: { source: f }
-  }))
+  if (name === 'references') return markdown(join(ROOT, 'References'))
+  const own = join(process.env.TEXTS ?? '', name)
+  if (!process.env.TEXTS || !existsSync(own)) throw new Error(`Unknown text: ${name} (own texts are read from TEXTS=<dir>)`)
+  return markdown(own)
 }
-
